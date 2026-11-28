@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.modulos.proyectos.adaptadores.memoria import RepositorioProyectosMemoria
-from app.modulos.proyectos.rutas import obtener_servicio
+from app.modulos.proyectos.rutas import docente_actual, obtener_servicio
 from app.modulos.proyectos.servicio import ServicioProyectos
 
 PROYECTO_VALIDO = {
@@ -31,6 +31,7 @@ PROYECTO_VALIDO = {
 def cliente():
     servicio = ServicioProyectos(RepositorioProyectosMemoria())
     app.dependency_overrides[obtener_servicio] = lambda: servicio
+    app.dependency_overrides[docente_actual] = lambda: 1  # sesión del docente 1
     yield TestClient(app)
     app.dependency_overrides.clear()
 

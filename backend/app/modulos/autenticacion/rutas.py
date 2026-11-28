@@ -6,8 +6,8 @@ GET  /auth/me       docente de la sesión actual
 POST /auth/logout   cierra la sesión
 
 `docente_actual` protege las demás rutas: lee el token Bearer y devuelve el id
-del docente (401 si falta o no es válido). `proyectos.rutas.docente_actual`
-(temporal) puede reemplazarse por esta función sin tocar el resto del módulo.
+del docente (401 si falta o no es válido). La usan proyectos, evidencias,
+supervisión y validación.
 """
 from __future__ import annotations
 

@@ -7,7 +7,7 @@ import { Aviso, Boton, EnlaceExterno, Encabezado, Estadistica, Pill, Tabla, Tabs
 import { COMMITS, DOCUMENTOS, TAREAS, tonoEstado } from '../datos/demo.js'
 import { fechaCorta16 } from '../datos/proyectos_api.js'
 import { fechaHoraUtc } from '../datos/indicadores.js'
-import { enlaceEvidencia, mensajeError, tipoArchivo } from '../datos/supervision_api.js'
+import { duracion, enlaceEvidencia, mensajeError, tipoArchivo } from '../datos/supervision_api.js'
 
 const PESTANAS = {
   resumen: 'Resumen',
@@ -253,7 +253,7 @@ function ValidacionApi({ proyecto }) {
       {ejecutando && (
         <p role="status" className="validacion-resultado">
           <Pill tono="warn">En ejecución</Pill>
-          El workflow de GitHub Actions está verificando la URL; puede tardar uno o dos minutos.
+          Se está verificando la URL pública; puede tardar uno o dos minutos.
         </p>
       )}
 
@@ -270,7 +270,7 @@ function ValidacionApi({ proyecto }) {
           <div className="validacion-resultado">
             <Pill tono={ultima.resultado === 'PASS' ? 'ok' : 'bad'}>{ultima.resultado}</Pill>
             <span>{fechaHoraUtc(ultima.ejecutada_en)}</span>
-            <span>Duración: {(ultima.duracion_ms / 1000).toFixed(1)} s</span>
+            <span>Duración: {duracion(ultima.duracion_ms)}</span>
             {ultima.captura_url && (
               <a href={ultima.captura_url} target="_blank" rel="noopener noreferrer">Ver captura del fallo</a>
             )}
@@ -283,8 +283,9 @@ function ValidacionApi({ proyecto }) {
             filas={datos.items.map(v => [
               fechaHoraUtc(v.ejecutada_en),
               <Pill key={v.id} tono={v.resultado === 'PASS' ? 'ok' : 'bad'}>{v.resultado}</Pill>,
-              `${(v.duracion_ms / 1000).toFixed(1)} s`,
-              String(v.run_id_actions),
+              duracion(v.duracion_ms),
+              // El ejecutor local usa ids negativos para no confundirse con un run de Actions.
+              v.run_id_actions < 0 ? 'Local' : String(v.run_id_actions),
               v.captura_url
                 ? <a key={`c${v.id}`} href={v.captura_url} target="_blank" rel="noopener noreferrer">Abrir</a>
                 : '—',

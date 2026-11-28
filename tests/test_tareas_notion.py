@@ -55,6 +55,7 @@ def cliente():
     servicio = ServicioProyectos(RepositorioProyectosMemoria())
     app.dependency_overrides[obtener_servicio] = lambda: servicio
     app.dependency_overrides[obtener_fuente_tareas] = lambda: FuenteEvidenciaDataset("notion")
+    app.dependency_overrides[docente_actual] = lambda: 1  # sesión del docente 1
     c = TestClient(app)
     assert c.post("/proyectos", json=PROYECTO).status_code == 201
     yield c

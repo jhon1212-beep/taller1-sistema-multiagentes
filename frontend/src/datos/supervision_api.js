@@ -114,6 +114,12 @@ export const ESTADO_FUENTE = {
   no_configurada: { texto: 'No configurada', tono: 'neutro' },
 }
 
+/** «1200» ms → «1,2 s», con coma decimal como el resto de la interfaz. */
+export const duracion = ms => `${(ms / 1000).toFixed(1).replace('.', ',')} s`
+
+/** Error de una fuente sin el nombre técnico de la excepción («ValueError: …»). */
+export const errorFuente = texto => String(texto ?? '').replace(/^\w+(Error|Exception):\s*/, '')
+
 /** Mensaje claro para el docente a partir de un ApiError. */
 export function mensajeError(e, contexto) {
   if (!e) return ''

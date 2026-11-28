@@ -98,6 +98,11 @@
         ],
         "summary": "Registrar",
         "operationId": "registrar_proyectos_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -137,6 +142,11 @@
         ],
         "summary": "Listar",
         "operationId": "listar_proyectos_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "incluir_inactivos",
@@ -184,6 +194,11 @@
         ],
         "summary": "Ver",
         "operationId": "ver_proyectos__proyecto_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "proyecto_id",
@@ -224,6 +239,11 @@
         ],
         "summary": "Editar",
         "operationId": "editar_proyectos__proyecto_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "proyecto_id",
@@ -276,6 +296,58 @@
         ],
         "summary": "Desactivar",
         "operationId": "desactivar_proyectos__proyecto_id__desactivar_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proyecto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Proyecto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProyectoOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/proyectos/{proyecto_id}/reactivar": {
+      "patch": {
+        "tags": [
+          "proyectos"
+        ],
+        "summary": "Reactivar",
+        "operationId": "reactivar_proyectos__proyecto_id__reactivar_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "proyecto_id",
@@ -318,6 +390,11 @@
         ],
         "summary": "Listar Tareas",
         "operationId": "listar_tareas_proyectos__proyecto_id__tareas_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "proyecto_id",
@@ -358,6 +435,11 @@
         ],
         "summary": "Listar Commits",
         "operationId": "listar_commits_proyectos__proyecto_id__commits_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "proyecto_id",
@@ -398,6 +480,11 @@
         ],
         "summary": "Listar Documentos",
         "operationId": "listar_documentos_proyectos__proyecto_id__documentos_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "proyecto_id",

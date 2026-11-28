@@ -20,7 +20,7 @@ import Alerta from './paginas/Alerta.jsx'
 import { Aviso, Boton, Encabezado } from './componentes/UI.jsx'
 import {
   API_ACTIVA, alExpirarSesion, cerrarSesionApi, crearProyecto, desactivarProyecto, editarProyecto,
-  establecerToken, obtenerProyectos,
+  establecerToken, hayTokenGuardado, obtenerProyectos, reactivarProyecto,
 } from './api.js'
 import { PROYECTOS_INICIALES } from './datos/demo.js'
 import { aApi, deApi } from './datos/proyectos_api.js'
@@ -46,9 +46,13 @@ const TITULOS = {
 /** La ruta vive en el hash de la URL; esta es la única lectura de esa fuente. */
 const rutaDeHash = () => window.location.hash.slice(1) || 'login'
 
+// Correo de la sesión abierta, para retomarla tras recargar (el token lo guarda api.js).
+const CLAVE_CORREO = 'sesion.correo'
+const sesionGuardada = () => (API_ACTIVA && hayTokenGuardado() ? sessionStorage.getItem(CLAVE_CORREO) : null)
+
 export default function App() {
   const [ruta, setRuta] = useState(rutaDeHash)
-  const [sesion, setSesion] = useState(null)
+  const [sesion, setSesion] = useState(sesionGuardada)
   // TA-039 · Con API activa los proyectos salen del servidor; si no, de la demostración.
   const [proyectos, setProyectos] = useState(API_ACTIVA ? [] : PROYECTOS_INICIALES)
   const [cargandoProyectos, setCargandoProyectos] = useState(false)
@@ -99,6 +103,7 @@ export default function App() {
   useEffect(() => {
     alExpirarSesion(() => {
       establecerToken(null)
+      sessionStorage.removeItem(CLAVE_CORREO)
       setProyectos([])
       setSesion(null)
       setAviso('Tu sesión venció. Vuelve a iniciar sesión.')
@@ -113,11 +118,17 @@ export default function App() {
     if (API_ACTIVA) {
       cerrarSesionApi().catch(() => {}) // la petición sale con el token antes de borrarlo
       establecerToken(null)
+      sessionStorage.removeItem(CLAVE_CORREO)
       setProyectos([])
     }
     setSesion(null)
     navegar('login')
   }
+
+  // Tras recargar con la sesión guardada, se vuelven a pedir los proyectos.
+  useEffect(() => {
+    if (sesion && API_ACTIVA) cargarProyectos()
+  }, [])
 
   async function cargarProyectos() {
     setCargandoProyectos(true)
@@ -164,17 +175,15 @@ export default function App() {
 
   async function alternarProyecto(id) {
     if (API_ACTIVA) {
-      // El backend solo expone «desactivar» (PATCH /proyectos/{id}/desactivar).
-      if (!proyectos.find(p => p.id === id)?.activo) {
-        setAviso('El servidor todavía no permite reactivar un proyecto.')
-        return
-      }
+      const activo = !proyectos.find(p => p.id === id)?.activo
       try {
-        await desactivarProyecto(id)
-        setProyectos(ps => ps.map(p => (p.id === id ? { ...p, activo: false } : p)))
-        setAviso('Proyecto desactivado en el servidor.')
+        await (activo ? reactivarProyecto(id) : desactivarProyecto(id))
+        setProyectos(ps => ps.map(p => (p.id === id ? { ...p, activo } : p)))
+        setAviso(activo ? 'Proyecto reactivado en el servidor.' : 'Proyecto desactivado en el servidor.')
       } catch {
-        setAviso('No se pudo desactivar el proyecto en el servidor.')
+        setAviso(activo
+          ? 'No se pudo reactivar el proyecto en el servidor.'
+          : 'No se pudo desactivar el proyecto en el servidor.')
       }
       return
     }
@@ -221,7 +230,10 @@ export default function App() {
           bloqueado={requiereSesion}
           onEntrar={correo => {
             setSesion(correo)
-            if (API_ACTIVA) cargarProyectos()
+            if (API_ACTIVA) {
+              sessionStorage.setItem(CLAVE_CORREO, correo)
+              cargarProyectos()
+            }
             navegar('proyectos')
           }}
         />

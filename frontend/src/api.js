@@ -12,10 +12,16 @@ export class ApiError extends Error {
   }
 }
 
-// TA-039 · Token de la sesión. Vive solo en memoria: se pierde al recargar la
-// página, igual que el resto del estado de la sesión.
-let tokenSesion = null
-export const establecerToken = token => { tokenSesion = token }
+// TA-039 · Token de la sesión. Se guarda en sessionStorage para que recargar la
+// página (F5) no cierre la sesión; se borra al cerrar sesión o la pestaña.
+const CLAVE_TOKEN = 'sesion.token'
+let tokenSesion = sessionStorage.getItem(CLAVE_TOKEN)
+export const establecerToken = token => {
+  tokenSesion = token
+  if (token) sessionStorage.setItem(CLAVE_TOKEN, token)
+  else sessionStorage.removeItem(CLAVE_TOKEN)
+}
+export const hayTokenGuardado = () => Boolean(tokenSesion)
 
 // TA-040 · Si el servidor responde 401 con una sesión abierta (token vencido o
 // servidor reiniciado con otro JWT_SECRET), App cierra la sesión y avisa.
@@ -83,6 +89,7 @@ export const obtenerProyectos = (opciones) =>
 export const crearProyecto = (cuerpo) => api.post('/proyectos', cuerpo)
 export const editarProyecto = (id, cuerpo) => api.put(`/proyectos/${id}`, cuerpo)
 export const desactivarProyecto = (id) => api.patch(`/proyectos/${id}/desactivar`)
+export const reactivarProyecto = (id) => api.patch(`/proyectos/${id}/reactivar`)
 
 /**
  * HU-004 · Tareas del proyecto desde Notion.

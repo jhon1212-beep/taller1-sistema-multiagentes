@@ -18,6 +18,14 @@ const esURL = valor => {
   }
 }
 
+// Cada fuente debe apuntar a su servicio; GitHub además a un repositorio (usuario/repositorio).
+const SERVICIO = {
+  github: url => /(^|\.)github\.com$/.test(url.hostname) && url.pathname.split('/').filter(Boolean).length >= 2,
+  notion: url => /(^|\.)notion\.(so|site|com)$/.test(url.hostname),
+  drive: url => url.hostname === 'drive.google.com',
+}
+const esDelServicio = (clave, valor) => SERVICIO[clave](new URL(valor))
+
 export default function Formulario({ proyecto, onGuardar, onCancelar }) {
   const [datos, setDatos] = useState({ ...VACIO, ...(proyecto || {}) })
   const [error, setError] = useState('')
@@ -65,6 +73,11 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
     const urlsMalas = ['github', 'notion', 'url', 'drive'].filter(k => limpio[k] && !esURL(limpio[k]))
     if (urlsMalas.length) {
       marcar(urlsMalas, 'Las referencias de fuentes y la URL pública deben ser direcciones HTTP o HTTPS válidas.')
+    }
+    const ajenas = ['github', 'notion', 'drive']
+      .filter(k => limpio[k] && !urlsMalas.includes(k) && !esDelServicio(k, limpio[k]))
+    if (ajenas.length) {
+      marcar(ajenas, 'Cada fuente debe ser un enlace de su servicio: github.com/usuario/repositorio, una página de Notion y una carpeta de drive.google.com.')
     }
 
     if (mensajes.length) {
@@ -141,7 +154,11 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
 
         <div className="acciones">
           <Boton type="submit">Guardar proyecto</Boton>
-          <Boton variante="secundario" type="button" onClick={() => setDatos({ ...VACIO, ...(proyecto || {}) })}>
+          <Boton
+            variante="secundario"
+            type="button"
+            onClick={() => { setDatos({ ...VACIO, ...(proyecto || {}) }); setError(''); setInvalidos({}) }}
+          >
             Limpiar cambios
           </Boton>
         </div>

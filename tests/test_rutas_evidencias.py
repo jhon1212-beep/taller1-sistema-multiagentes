@@ -35,6 +35,8 @@ def cliente():
     app = FastAPI()
     app.include_router(rutas.router)
     app.dependency_overrides[obtener_sesion] = lambda: None
+    # La pertenencia del proyecto al docente se prueba en test_proyectos_requieren_sesion.py.
+    app.dependency_overrides[rutas.proyecto_del_docente] = lambda proyecto_id: proyecto_id
     return TestClient(app)
 
 

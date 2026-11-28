@@ -76,3 +76,7 @@ class ServicioProyectos:
     def desactivar(self, docente_id: int, proyecto_id: int) -> Proyecto:
         actual = self.obtener(docente_id, proyecto_id)
         return self._repo.actualizar(replace(actual, activo=False))
+
+    def reactivar(self, docente_id: int, proyecto_id: int) -> Proyecto:
+        actual = self.obtener(docente_id, proyecto_id)
+        return self._repo.actualizar(replace(actual, activo=True))

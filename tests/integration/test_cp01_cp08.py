@@ -153,6 +153,7 @@ def api():
     servicio = ServicioProyectos(RepositorioProyectosMemoria())
     app.dependency_overrides[obtener_servicio] = lambda: servicio
     app.dependency_overrides[obtener_fuente_tareas] = lambda: NotionConCasosLimite()
+    app.dependency_overrides[docente_actual] = lambda: 1  # sesión del docente 1
     cliente = TestClient(app)
     cliente.post("/proyectos", json={
         "nombre": "Proyecto CP-03", "curso": "Taller", "fecha_inicio": "2026-09-21",
@@ -341,7 +342,7 @@ def test_cp08_sin_sesion_valida_no_hay_docente():
         auth.obtener_docente(sesion.token)
 
 
-@pytest.mark.skip(reason="BLOQUEADO: el servidor aún usa docente_actual() = 1 (temporal) y no "
-                         "hay rol estudiante; falta enlazar AR-04 a las rutas y el control por rol.")
+@pytest.mark.skip(reason="BLOQUEADO: no hay rol estudiante; las rutas ya exigen el token del "
+                         "docente, falta el control por rol.")
 def test_cp08_estudiante_solo_consulta_su_equipo_y_anonimo_es_rechazado():
     ...

@@ -6,6 +6,9 @@ GET    /proyectos                   listar los del docente
 GET    /proyectos/{id}              ver uno
 PUT    /proyectos/{id}              editar
 PATCH  /proyectos/{id}/desactivar   desactivar (no se borra)
+PATCH  /proyectos/{id}/reactivar    volver a activar
+
+Todas exigen el token de sesión: el docente sale del token (HU-001).
 """
 from __future__ import annotations
 
@@ -16,6 +19,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.compartido.db import obtener_sesion
+from app.modulos.autenticacion.rutas import docente_actual
 from app.modulos.proyectos.adaptadores.sql import RepositorioProyectosSQL
 from app.modulos.proyectos.dominio import (
     Integrante,
@@ -58,13 +62,9 @@ class ProyectoOut(ProyectoIn):
 
 
 # -- dependencias ------------------------------------------------------------
-def docente_actual() -> int:
-    """TEMPORAL: devuelve el docente 1 hasta que HU-001 (Castro) entregue el JWT.
-
-    Cuando exista la autenticación, esta función pasa a leer el docente del
-    token. El resto del módulo no cambia.
-    """
-    return 1
+# `docente_actual` viene de autenticacion: lee el token Bearer y responde 401 si
+# falta o no es válido. Antes era una función temporal que devolvía siempre el
+# docente 1, y así cualquiera podía listar o desactivar proyectos sin sesión.
 
 
 def obtener_servicio(sesion: Session = Depends(obtener_sesion)) -> ServicioProyectos:
@@ -158,5 +158,17 @@ def desactivar(
 ):
     try:
         return _a_salida(servicio.desactivar(docente_id, proyecto_id))
+    except ProyectoNoEncontrado as error:
+        raise HTTPException(status_code=404, detail=str(error))
+
+
+@router.patch("/{proyecto_id}/reactivar", response_model=ProyectoOut)
+def reactivar(
+    proyecto_id: int,
+    docente_id: int = Depends(docente_actual),
+    servicio: ServicioProyectos = Depends(obtener_servicio),
+):
+    try:
+        return _a_salida(servicio.reactivar(docente_id, proyecto_id))
     except ProyectoNoEncontrado as error:
         raise HTTPException(status_code=404, detail=str(error))

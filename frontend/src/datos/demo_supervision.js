@@ -7,10 +7,10 @@
 export const FECHA_CORTE = "2026-10-13T04:59:59Z"
 
 export const DESCRIPCION_REGLAS = {
-  "R1": "Tarea no completada con fecha limite anterior al corte.",
-  "R2": "Tarea en curso sin ediciones durante mas de 7 dias.",
-  "R3": "Repositorio sin commits en los 7 dias previos al corte.",
-  "R4": "Carpeta sin documentos modificados en los 14 dias previos al corte.",
+  "R1": "Tarea no completada con fecha límite anterior al corte.",
+  "R2": "Tarea en curso sin ediciones durante más de 7 días.",
+  "R3": "Repositorio sin commits en los 7 días previos al corte.",
+  "R4": "Carpeta sin documentos modificados en los 14 días previos al corte.",
   "R5": "Commit con posible incoherencia entre su mensaje y los archivos que modifica."
 }
 
@@ -41,7 +41,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "tarea-p1-09"
         ],
-        "explicacion": "Regla R1: Tarea no completada con fecha limite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p1-09.",
+        "explicacion": "Regla R1: Tarea no completada con fecha límite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p1-09.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "tarea-p1-09",
@@ -60,7 +60,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "tarea-p1-12"
         ],
-        "explicacion": "Regla R1: Tarea no completada con fecha limite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p1-12.",
+        "explicacion": "Regla R1: Tarea no completada con fecha límite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p1-12.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "tarea-p1-12",
@@ -79,7 +79,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "tarea-p1-15"
         ],
-        "explicacion": "Regla R1: Tarea no completada con fecha limite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p1-15.",
+        "explicacion": "Regla R1: Tarea no completada con fecha límite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p1-15.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "tarea-p1-15",
@@ -98,7 +98,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "tarea-p1-16"
         ],
-        "explicacion": "Regla R1: Tarea no completada con fecha limite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p1-16.",
+        "explicacion": "Regla R1: Tarea no completada con fecha límite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p1-16.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "tarea-p1-16",
@@ -117,7 +117,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "tarea-p1-09"
         ],
-        "explicacion": "Regla R2: Tarea en curso sin ediciones durante mas de 7 dias. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p1-09.",
+        "explicacion": "Regla R2: Tarea en curso sin ediciones durante más de 7 días. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p1-09.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "tarea-p1-09",
@@ -136,7 +136,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "tarea-p1-10"
         ],
-        "explicacion": "Regla R2: Tarea en curso sin ediciones durante mas de 7 dias. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p1-10.",
+        "explicacion": "Regla R2: Tarea en curso sin ediciones durante más de 7 días. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p1-10.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "tarea-p1-10",
@@ -176,7 +176,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "tarea-p2-04"
         ],
-        "explicacion": "Regla R1: Tarea no completada con fecha limite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p2-04.",
+        "explicacion": "Regla R1: Tarea no completada con fecha límite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p2-04.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "tarea-p2-04",
@@ -195,7 +195,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "tarea-p2-07"
         ],
-        "explicacion": "Regla R1: Tarea no completada con fecha limite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p2-07.",
+        "explicacion": "Regla R1: Tarea no completada con fecha límite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p2-07.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "tarea-p2-07",
@@ -214,7 +214,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "tarea-p2-04"
         ],
-        "explicacion": "Regla R2: Tarea en curso sin ediciones durante mas de 7 dias. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p2-04.",
+        "explicacion": "Regla R2: Tarea en curso sin ediciones durante más de 7 días. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p2-04.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "tarea-p2-04",
@@ -233,7 +233,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "tarea-p2-05"
         ],
-        "explicacion": "Regla R2: Tarea en curso sin ediciones durante mas de 7 dias. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p2-05.",
+        "explicacion": "Regla R2: Tarea en curso sin ediciones durante más de 7 días. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p2-05.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "tarea-p2-05",
@@ -252,7 +252,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "tarea-p2-06"
         ],
-        "explicacion": "Regla R2: Tarea en curso sin ediciones durante mas de 7 dias. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p2-06.",
+        "explicacion": "Regla R2: Tarea en curso sin ediciones durante más de 7 días. Fuente: notion. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: tarea-p2-06.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "tarea-p2-06",
@@ -271,7 +271,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "31f68efa64c129a123afda04f2f1c97aa737cc46"
         ],
-        "explicacion": "Regla R3: Repositorio sin commits en los 7 dias previos al corte. Fuente: github. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: 31f68efa64c129a123afda04f2f1c97aa737cc46.",
+        "explicacion": "Regla R3: Repositorio sin commits en los 7 días previos al corte. Fuente: github. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: 31f68efa64c129a123afda04f2f1c97aa737cc46.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "31f68efa64c129a123afda04f2f1c97aa737cc46",
@@ -289,7 +289,7 @@ export const SUPERVISION_DEMO = {
         "evidencia_ids": [
           "archivo-p2-06"
         ],
-        "explicacion": "Regla R4: Carpeta sin documentos modificados en los 14 dias previos al corte. Fuente: drive. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: archivo-p2-06.",
+        "explicacion": "Regla R4: Carpeta sin documentos modificados en los 14 días previos al corte. Fuente: drive. Fecha de corte: 2026-10-13T04:59:59Z. Referencias de evidencia: archivo-p2-06.",
         "origen_explicacion": "plantilla",
         "evidencia": {
           "id": "archivo-p2-06",
