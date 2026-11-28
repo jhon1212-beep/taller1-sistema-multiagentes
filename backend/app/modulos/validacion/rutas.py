@@ -70,7 +70,9 @@ def crear_ejecutor() -> EjecutorE2E:
     try:
         return EjecutorE2EGitHubActions(
             repositorio=os.getenv("GITHUB_REPO_E2E", ""),
-            token=os.getenv("GITHUB_TOKEN", ""),
+            # Disparar el workflow necesita permiso Actions: write en el repo del grupo;
+            # GITHUB_TOKEN_E2E permite separarlo del token de lectura de los repos.
+            token=os.getenv("GITHUB_TOKEN_E2E") or os.getenv("GITHUB_TOKEN", ""),
             ref=os.getenv("GITHUB_REF_E2E", "main"),
         )
     except ErrorInfraestructuraValidacion as error:

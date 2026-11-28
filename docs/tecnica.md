@@ -263,7 +263,9 @@ causan errores conocidos:
 | `SUPERVISION_EXPLAINER` | No | `gemini` o `template` (por defecto) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Con Gemini | Explicaciones |
 | `GITHUB_TOKEN`, `NOTION_TOKEN` / `NOTION_TOKENS` | Sí con fuentes reales | Lectura de evidencias |
-| `GOOGLE_SERVICE_ACCOUNT_JSON` | Solo si algún proyecto usa Drive | Lectura de carpetas |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | Solo si algún proyecto usa Drive | Lectura de carpetas. En Render, el **contenido** del JSON (empieza con `{`) |
+| `E2E_EJECUTOR`, `GITHUB_REPO_E2E`, `GITHUB_REF_E2E` | Sí para la validación web | `actions`, el repo con `e2e.yml` y su rama |
+| `GITHUB_TOKEN_E2E` | No | Token con *Actions: Read and write* en `GITHUB_REPO_E2E`; si falta se usa `GITHUB_TOKEN` |
 | `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT` | No | Trazas |
 | `SUPERVISION_SOURCE_ATTEMPTS`, `SUPERVISION_RETRY_BACKOFF_S`, `SUPERVISION_SOURCE_TIMEOUT_S` | No | Estabilidad (TA-030) |
 
@@ -278,5 +280,10 @@ python backend/scripts/ta025_medir_arranque.py --url https://<servicio>.onrender
 ```
 
 Escribe `docs/sprint2/evidencias/TA-025_arranque.json` y `.md`. Luego, en *Actions →
-E2E contra produccion → Run workflow*, con la URL del frontend y `CP-API1|CP-API2|CP-API3|CP-API4|CP-API5|CP-API6`
-como casos; el artefacto `reporte-e2e-produccion` es la evidencia del reporte Playwright.
+E2E contra produccion → Run workflow*, con la URL del frontend, el nombre de un proyecto
+con fuentes reales y `CP-API1|CP-API2|CP-API3|CP-API4|CP-API5|CP-API6` como casos; el
+artefacto `reporte-e2e-produccion` es la evidencia del reporte Playwright. En producción
+CP-API2 a CP-API4 corren su versión «fuentes reales» (`E2E_DATOS=real`): ejecutan un corte
+de hoy (o de la fecha del campo «corte») y comprueban que se guarde y se muestre, sin los
+valores fijos del dataset TA-017. El corte diario (`corte.yml`) lee el secreto opcional
+`NOTION_TOKENS` para las bases de Notion de otros espacios.

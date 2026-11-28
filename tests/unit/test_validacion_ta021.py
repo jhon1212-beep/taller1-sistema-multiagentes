@@ -121,3 +121,18 @@ def test_un_fallo_de_infraestructura_no_se_registra():
     with pytest.raises(ErrorInfraestructuraValidacion):
         agente.validar(SOLICITUD)
     assert registro.filas == []
+
+
+@pytest.mark.parametrize("e2e,general,esperado", [
+    ("token-actions", "token-lectura", "token-actions"),  # el de Actions tiene prioridad
+    ("", "token-lectura", "token-lectura"),               # sin él, se usa GITHUB_TOKEN
+])
+def test_crear_ejecutor_usa_el_token_de_actions_si_existe(monkeypatch, e2e, general, esperado):
+    from app.modulos.validacion.rutas import crear_ejecutor
+
+    monkeypatch.setenv("E2E_EJECUTOR", "actions")
+    monkeypatch.setenv("GITHUB_REPO_E2E", "org/repo")
+    monkeypatch.setenv("GITHUB_TOKEN_E2E", e2e)
+    monkeypatch.setenv("GITHUB_TOKEN", general)
+
+    assert crear_ejecutor()._token == esperado

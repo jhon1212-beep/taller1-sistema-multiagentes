@@ -11,12 +11,23 @@
  *   CP-API3 · Las alertas del corte abren su detalle con regla, explicación y evidencia.
  *   CP-API4 · El Historial compara al menos 2 cortes y ofrece el reporte imprimible.
  *   CP-API5 · La pestaña Validación web muestra el último CP-17 y permite reejecutarlo.
+ *
+ * En producción (SUPERVISION_SOURCES=real) no hay proyecto «dataset:1»: con
+ * E2E_DATOS=real, CP-API2 a CP-API4 corren su versión para un proyecto con
+ * fuentes reales (E2E_PROYECTO) y un corte de hoy o de E2E_CORTE (AAAA-MM-DD).
+ * No comparan valores fijos: comprueban que el corte se guarde y se muestre.
  */
 import { expect, test } from '@playwright/test'
 
 const CORREO = process.env.E2E_CORREO ?? 'docente@upao.test'
 const CLAVE = process.env.E2E_CLAVE ?? 'Demo-2026'
 const PROYECTO = process.env.E2E_PROYECTO ?? 'Proyecto demo Grupo 8'
+const REAL = process.env.E2E_DATOS === 'real'
+const SOLO_DATASET = 'Usa los valores fijos del dataset TA-017; en producción corre su versión con fuentes reales.'
+const SOLO_REAL = 'Solo con E2E_DATOS=real (proyecto con fuentes reales).'
+const hoyEnLima = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date())
+const CORTE_REAL = process.env.E2E_CORTE || hoyEnLima()
+const diaTexto = dia => dia.split('-').reverse().join('/')
 
 async function entrar(page) {
   await page.goto('/')
@@ -65,6 +76,7 @@ test('CP-API1 · inicia sesión contra el backend y lista los proyectos reales',
 })
 
 test('CP-API2 · ejecutar la supervisión guarda el corte y muestra I1–I4 de TA-017', async ({ page }) => {
+  test.skip(REAL, SOLO_DATASET)
   await entrar(page)
   await abrirDashboard(page)
   await ejecutarCorte(page, '2026-10-06')
@@ -80,6 +92,7 @@ test('CP-API2 · ejecutar la supervisión guarda el corte y muestra I1–I4 de T
 })
 
 test('CP-API3 · cada alerta abre su detalle con regla, explicación y evidencia', async ({ page }) => {
+  test.skip(REAL, SOLO_DATASET)
   await entrar(page)
   await abrirDashboard(page)
   await expect(page.getByRole('heading', { name: /^Alertas · \d+$/ })).toBeVisible()
@@ -95,6 +108,7 @@ test('CP-API3 · cada alerta abre su detalle con regla, explicación y evidencia
 })
 
 test('CP-API4 · el historial compara cortes y ofrece el reporte imprimible', async ({ page }) => {
+  test.skip(REAL, SOLO_DATASET)
   await entrar(page)
   await abrirDashboard(page)
   await page.getByRole('button', { name: 'Ver historial de cortes' }).click()
@@ -222,4 +236,47 @@ test('CP-API8 · R5 muestra el motivo de la incoherencia y abre el commit en Git
 
   await page.getByRole('button', { name: /Mis proyectos/ }).first().click()
   await page.locator('.card', { hasText: nombre }).first().getByRole('button', { name: 'Desactivar' }).click()
+})
+
+// -- Producción: proyecto con fuentes reales (E2E_DATOS=real) -------------------
+
+test('CP-API2 · (fuentes reales) la supervisión guarda el corte y muestra I1–I4', async ({ page }) => {
+  test.skip(!REAL, SOLO_REAL)
+  await entrar(page)
+  await abrirDashboard(page)
+  await ejecutarCorte(page, CORTE_REAL)
+
+  await expect(page.getByText(`${diaTexto(CORTE_REAL)} · 23:59 (hora de Lima)`).first()).toBeVisible()
+  for (const id of ['I1', 'I2', 'I3', 'I4']) await expect(tarjeta(page, `(${id})`)).toBeVisible()
+  await expect(page.locator('.traza')).toContainText('PostgreSQL:')
+  await page.screenshot({ path: 'test-results-api/02_dashboard_real.png', fullPage: true })
+})
+
+test('CP-API3 · (fuentes reales) una alerta abre su detalle con regla, explicación y evidencia', async ({ page }) => {
+  test.skip(!REAL, SOLO_REAL)
+  await entrar(page)
+  await abrirDashboard(page)
+  const titulo = await page.getByRole('heading', { name: /^Alertas · \d+$/ }).textContent()
+  test.skip(titulo.endsWith(' 0'), 'El último corte no generó alertas; no hay detalle que abrir.')
+  await page.getByRole('button', { name: /^Ver detalle y evidencia: R\d/ }).first().click()
+
+  await expect(page.getByRole('heading', { name: '¿Por qué se generó?' })).toBeVisible()
+  await expect(page.getByText(/^Regla R\d$/).first()).toBeVisible()
+  await expect(page.getByText(/Explicación: (plantilla|Gemini)/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Evidencia de origen' })).toBeVisible()
+  await expect(page.getByText('no asigna notas')).toBeVisible()
+  await page.screenshot({ path: 'test-results-api/03_alerta_real.png', fullPage: true })
+})
+
+test('CP-API4 · (fuentes reales) el historial muestra el corte y ofrece el reporte imprimible', async ({ page }) => {
+  test.skip(!REAL, SOLO_REAL)
+  await entrar(page)
+  await abrirDashboard(page)
+  await page.getByRole('button', { name: 'Ver historial de cortes' }).click()
+  await expect(page.getByRole('heading', { name: 'Historial de supervisión' })).toBeVisible()
+  await expect(page.getByRole('cell', { name: diaTexto(CORTE_REAL) }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Imprimir reporte' })).toBeEnabled()
+  await page.screenshot({ path: 'test-results-api/04_historial_real.png', fullPage: true })
+  await page.emulateMedia({ media: 'print' })
+  await page.screenshot({ path: 'test-results-api/05_reporte_impresion_real.png', fullPage: true })
 })

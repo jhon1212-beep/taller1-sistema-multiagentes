@@ -30,7 +30,16 @@ services:
         value: gemini
       - key: GEMINI_API_KEY
         sync: false
-      - key: GITHUB_TOKEN
+      - key: GITHUB_TOKEN         # lectura de commits (Contents: read) de los repos supervisados
+        sync: false
+      # Validación web (CP-17): el backend dispara .github/workflows/e2e.yml de este repo.
+      - key: E2E_EJECUTOR
+        value: actions
+      - key: GITHUB_REPO_E2E
+        value: jhon1212-beep/taller1-sistema-multiagentes
+      - key: GITHUB_REF_E2E
+        value: main
+      - key: GITHUB_TOKEN_E2E     # token con Actions: Read and write en GITHUB_REPO_E2E (si falta, usa GITHUB_TOKEN)
         sync: false
       - key: NOTION_TOKEN
         sync: false
