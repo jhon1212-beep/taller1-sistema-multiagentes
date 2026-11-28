@@ -1,7 +1,8 @@
 name: E2E contra produccion (TA-025)
 
-# Ejecuta el inicio de sesion real (CP-API1, equivalente a CP-01 con la API)
-# contra el frontend desplegado. Se lanza a mano desde la pestana Actions.
+# Ejecuta CP-API1 a CP-API6 contra el frontend desplegado, con un proyecto de
+# fuentes reales (E2E_DATOS=real: CP-API2 a CP-API4 no esperan el dataset TA-017).
+# Se lanza a mano desde la pestana Actions.
 # Secrets necesarios: E2E_CORREO y E2E_CLAVE (docente de prueba en produccion).
 
 on:
@@ -14,8 +15,11 @@ on:
         description: Nombre de un proyecto que ese docente tiene registrado
         required: true
       casos:
-        description: Casos a ejecutar (expresion de --grep)
+        description: Casos a ejecutar (expresion de --grep), p. ej. CP-API1|CP-API2|CP-API3|CP-API4
         default: CP-API1
+      corte:
+        description: Fecha de corte AAAA-MM-DD para CP-API2 (vacio = hoy en Lima)
+        required: false
 
 permissions:
   contents: read
@@ -31,6 +35,8 @@ jobs:
     env:
       E2E_FRONT_URL: ${{ inputs.front_url }}
       E2E_PROYECTO: ${{ inputs.proyecto }}
+      E2E_DATOS: real
+      E2E_CORTE: ${{ inputs.corte }}
       E2E_CORREO: ${{ secrets.E2E_CORREO }}
       E2E_CLAVE: ${{ secrets.E2E_CLAVE }}
     steps:
