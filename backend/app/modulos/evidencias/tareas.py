@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from app.modulos.evidencias.adaptadores.notion.cliente import NotionAuthError, NotionError
+from app.modulos.evidencias.adaptadores.notion.cliente import NotionAuthError, NotionError, NotionSinToken
 from app.modulos.evidencias.puertos import FuenteEvidencia
 
 
@@ -40,6 +40,11 @@ def consultar_tareas(
 ) -> ConsultaTareas:
     try:
         evidencias = fuente.obtener_evidencias(referencia, proyecto_id, limite=limite)
+    except NotionSinToken:
+        return ConsultaTareas(
+            "fallo",
+            error="Integración fallida: El servidor no tiene un token de Notion configurado. No se cargaron tareas.",
+        )
     except NotionAuthError:
         return ConsultaTareas(
             "fallo",

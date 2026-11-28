@@ -13,10 +13,9 @@ from app.modulos.autenticacion.dominio import (
     Docente,
     SesionInvalida,
 )
-from app.modulos.autenticacion.rutas import docente_actual, obtener_servicio_autenticacion
+from app.modulos.autenticacion.rutas import obtener_servicio_autenticacion
 from app.modulos.autenticacion.servicio import ServicioAutenticacionReal, hashear_password
 from app.modulos.proyectos.adaptadores.memoria import RepositorioProyectosMemoria
-from app.modulos.proyectos.rutas import docente_actual as docente_temporal
 from app.modulos.proyectos.rutas import obtener_servicio
 from app.modulos.proyectos.servicio import ServicioProyectos
 
@@ -145,11 +144,10 @@ def test_logout_cierra_la_sesion(cliente):
 
 
 def test_cp08_rutas_de_proyectos_protegidas_y_aisladas_por_docente(cliente):
-    """Cierra el bloqueo de CP-08: al cambiar docente_actual temporal por el real,
-    sin token no hay acceso y cada docente solo ve sus proyectos."""
+    """CP-08: las rutas de proyectos usan el docente del token; sin token no hay
+    acceso y cada docente solo ve sus proyectos."""
     proyectos = ServicioProyectos(RepositorioProyectosMemoria())
     app.dependency_overrides[obtener_servicio] = lambda: proyectos
-    app.dependency_overrides[docente_temporal] = docente_actual
     cuerpo = {
         "nombre": "P", "curso": "C", "fecha_inicio": "2026-09-28", "fecha_fin": "2026-11-20",
         "url_publica": "https://x.example.com", "elemento_verificar": "#a",

@@ -9,7 +9,7 @@ Todas exigen el token JWT de HU-001 y solo muestran proyectos del docente.
 """
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -27,7 +27,8 @@ from app.modulos.supervision.contrato import (
     HistorialOut,
     IndicadoresCorteOut,
 )
-from app.modulos.supervision.service import SupervisionService
+from app.modulos.supervision.dominio import cutoff_day
+from app.modulos.supervision.service import LIMA, SupervisionService
 from app.modulos.supervision.sources import build_explainer, build_source_adapters
 
 router = APIRouter(prefix="/proyectos/{proyecto_id}", tags=["supervision"])
@@ -85,6 +86,27 @@ def _day(value: str | None) -> str | None:
         raise HTTPException(status_code=422, detail="fecha_corte debe tener el formato AAAA-MM-DD.")
 
 
+def _check_cutoff_in_range(cutoff: str | None, project: orm.Proyecto) -> None:
+    """Rechaza un corte futuro o anterior al inicio del proyecto (422).
+
+    El selector del Dashboard ya limita la fecha, pero escrita a mano pasaba y
+    guardaba cortes imposibles (p. ej. 31/12/2026 con I4 = 87 días).
+    """
+    if not cutoff:
+        return  # sin fecha = fin del día de hoy
+    try:
+        day = cutoff_day(cutoff)
+    except ValueError:
+        return  # el formato lo valida el servicio con su propio mensaje
+    if day > datetime.now(LIMA).date():
+        raise HTTPException(status_code=422, detail="La fecha de corte no puede ser posterior a hoy.")
+    if day < project.fecha_inicio:
+        raise HTTPException(
+            status_code=422,
+            detail=f"La fecha de corte es anterior al inicio del proyecto ({project.fecha_inicio:%d/%m/%Y}).",
+        )
+
+
 # -- rutas -------------------------------------------------------------------
 @router.post("/consolidacion", response_model=ConsolidacionOut)
 def run_consolidation(
@@ -95,6 +117,7 @@ def run_consolidation(
 ) -> dict[str, Any]:
     if not project.activo:
         raise HTTPException(status_code=409, detail="El proyecto está desactivado.")
+    _check_cutoff_in_range(body.fecha_corte if body else None, project)
     references = dict(session.execute(
         select(orm.Fuente.tipo, orm.Fuente.referencia).where(orm.Fuente.proyecto_id == project.id)
     ).all())

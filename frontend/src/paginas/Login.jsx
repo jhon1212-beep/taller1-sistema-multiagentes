@@ -86,8 +86,7 @@ export default function Login({ bloqueado = false, onEntrar }) {
 
         {bloqueado && (
           <Aviso tipo="error">
-            Debes iniciar sesión para acceder a Mis proyectos. Estado visual equivalente a
-            acceso no autorizado; no es una respuesta HTTP real.
+            Debes iniciar sesión para acceder a Mis proyectos.
           </Aviso>
         )}
 

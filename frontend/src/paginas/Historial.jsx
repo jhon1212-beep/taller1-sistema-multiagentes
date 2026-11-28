@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react'
 import { API_ACTIVA, obtenerHistorial } from '../api.js'
 import { Aviso, Boton, Encabezado, Pill, Tabla } from '../componentes/UI.jsx'
 import { INDICADORES, REGLAS, formatoIndicador } from '../datos/indicadores.js'
-import { diaCorte, mensajeError } from '../datos/supervision_api.js'
+import { diaCorte, duracion, mensajeError } from '../datos/supervision_api.js'
 
 const IDS = ['I1', 'I2', 'I3', 'I4']
 
@@ -55,7 +55,7 @@ const textoAlertas = c =>
     ? '0'
     : `${c.total_alertas} (${Object.entries(c.alertas_por_regla).map(([r, n]) => `${r}: ${n}`).join(', ')})`
 
-const textoValidacion = v => (v ? `${v.resultado} · ${(v.duracion_ms / 1000).toFixed(1)} s` : 'Sin ejecutar')
+const textoValidacion = v => (v ? `${v.resultado} · ${duracion(v.duracion_ms)}` : 'Sin ejecutar')
 
 function HistorialApi({ proyecto, onDashboard }) {
   const [datos, setDatos] = useState(null)
@@ -131,7 +131,7 @@ function HistorialApi({ proyecto, onDashboard }) {
         <article className="card" aria-labelledby="hist-cortes">
           <div className="head">
             <h2 id="hist-cortes">Cortes del proyecto</h2>
-            <Pill tono="ok">{datos.total_cortes} cortes</Pill>
+            <Pill tono="ok">{datos.total_cortes} {datos.total_cortes === 1 ? 'corte' : 'cortes'}</Pill>
           </div>
           <Tabla
             columnas={['Fecha de corte', 'I1', 'I2', 'I3', 'I4', 'Alertas', 'Validación CP-17']}

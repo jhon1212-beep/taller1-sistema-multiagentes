@@ -34,6 +34,10 @@ class NotionAuthError(NotionError):
     """Token inválido o sin acceso a la base (HTTP 401/403)."""
 
 
+class NotionSinToken(NotionAuthError):
+    """El servidor no tiene un token de Notion configurado para esta base."""
+
+
 def cargar_config() -> dict:
     """Lee NOTION_TOKEN y NOTION_DATABASE_ID del entorno (.env ya cargado)."""
     return {
@@ -71,7 +75,7 @@ class NotionClient:
     # -- interno ----------------------------------------------------------
     def _request(self, metodo: str, ruta: str, cuerpo: dict | None = None) -> dict:
         if not self.token:
-            raise NotionAuthError("Falta NOTION_TOKEN.")
+            raise NotionSinToken("Falta NOTION_TOKEN.")
         datos = json.dumps(cuerpo).encode("utf-8") if cuerpo is not None else None
         peticion = urllib.request.Request(
             f"{self.api_url}{ruta}",

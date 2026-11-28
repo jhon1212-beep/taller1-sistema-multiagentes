@@ -11,6 +11,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
+from app.modulos.evidencias.adaptadores.dataset import FuenteEvidenciaDataset
 from app.modulos.evidencias.adaptadores.notion.adaptador import FuenteEvidenciaNotion
 from app.modulos.evidencias.puertos import FuenteEvidencia
 from app.modulos.evidencias.tareas import consultar_tareas
@@ -21,6 +22,7 @@ from app.modulos.proyectos.servicio import ServicioProyectos
 router = APIRouter(prefix="/proyectos", tags=["evidencias"])
 
 LIMITE_POR_DEFECTO = 100
+PREFIJO_DATASET = "dataset:"
 
 
 class TareaOut(BaseModel):
@@ -67,7 +69,15 @@ def tareas_del_proyecto(
     except ProyectoNoEncontrado as error:
         raise HTTPException(status_code=404, detail=str(error))
 
-    consulta = consultar_tareas(fuente, proyecto.fuentes["notion"], proyecto.id, limite=limite)
+    referencia = proyecto.fuentes["notion"]
+    id_en_fuente = proyecto.id
+    numero_demo = referencia.removeprefix(PREFIJO_DATASET)
+    if referencia.startswith(PREFIJO_DATASET) and numero_demo.isdigit():
+        # Proyecto demo (TA-017): las tareas salen del dataset, igual que en la
+        # supervisión, y no de la API de Notion. «dataset:2» = proyecto 2 del dataset.
+        fuente = FuenteEvidenciaDataset("notion")
+        id_en_fuente = int(numero_demo)
+    consulta = consultar_tareas(fuente, referencia, id_en_fuente, limite=limite)
     tareas = consulta.tareas
     return TareasOut(
         proyecto_id=proyecto.id,

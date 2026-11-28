@@ -17,7 +17,8 @@ import { Aviso, Ayuda, Barra, Boton, Encabezado, Estadistica, Pill } from '../co
 import ListaAlertas from '../componentes/ListaAlertas.jsx'
 import { INDICADORES, fechaHoraUtc, formatoIndicador } from '../datos/indicadores.js'
 import {
-  ESTADO_FUENTE, alertaDeApi, corteFinDeDia, diaCorte, hoyEnLima, mensajeError, textoCorte,
+  ESTADO_FUENTE, alertaDeApi, corteFinDeDia, diaCorte, duracion, errorFuente, hoyEnLima, mensajeError,
+  textoCorte,
 } from '../datos/supervision_api.js'
 
 const FUENTES = [
@@ -45,7 +46,7 @@ function trazaDe(r) {
     const nombre = FUENTES.find(x => x.id === id).nombre
     if (f.estado === 'ok') return `${nombre}: ${f.evidencias} evidencias · OK`
     if (f.estado === 'no_configurada') return `${nombre}: no configurada en el proyecto · se omite`
-    return `${nombre}: ${f.error ?? 'fallo'} · fallo controlado`
+    return `${nombre}: ${f.error ? errorFuente(f.error) : 'fallo'} · fallo controlado`
   }
   const origenes = [...new Set((r.alertas ?? []).map(a => a.origen_explicacion))].join(', ') || '—'
   return [
@@ -281,7 +282,7 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
                     : leida
                       ? leida.estado === 'ok'
                         ? `${leida.evidencias} ${f.aporta} leídos en esta ejecución`
-                        : leida.error
+                        : errorFuente(leida.error)
                       : 'Estado registrado en la última sincronización.'}
                 </p>
                 <small className="muted">Referencia: {proyecto[f.id] || '—'}</small>
@@ -312,7 +313,7 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
           {validacion && (
             <p>
               <Pill tono={validacion.resultado === 'PASS' ? 'ok' : 'bad'}>{validacion.resultado}</Pill>{' '}
-              {fechaHoraUtc(validacion.ejecutada_en)} · {(validacion.duracion_ms / 1000).toFixed(1)} s
+              {fechaHoraUtc(validacion.ejecutada_en)} · {duracion(validacion.duracion_ms)}
             </p>
           )}
           <Boton variante="secundario" onClick={onValidacion}>Ver validación</Boton>
