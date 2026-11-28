@@ -17,6 +17,7 @@ import Dashboard from './paginas/Dashboard.jsx'
 import Historial from './paginas/Historial.jsx'
 import SistemaVisual from './paginas/SistemaVisual.jsx'
 import Alerta from './paginas/Alerta.jsx'
+import Cuenta from './paginas/Cuenta.jsx'
 import { Aviso, Boton, Encabezado } from './componentes/UI.jsx'
 import {
   API_ACTIVA, alExpirarSesion, cerrarSesionApi, crearProyecto, desactivarProyecto, editarProyecto,
@@ -27,20 +28,21 @@ import { aApi, deApi } from './datos/proyectos_api.js'
 
 const RUTAS_PRIVADAS = [
   'proyectos', 'nuevo', 'editar', 'detalle',
-  'dashboard', 'historial', 'sistema', 'alerta',
+  'dashboard', 'historial', 'sistema', 'alerta', 'cuenta',
 ]
 
 /** Sección del menú lateral que corresponde a cada ruta. */
 const SECCION = {
   proyectos: 'proyectos', nuevo: 'proyectos', editar: 'proyectos', detalle: 'proyectos',
   dashboard: 'dashboard', alerta: 'dashboard',
-  historial: 'historial', sistema: 'sistema',
+  historial: 'historial', sistema: 'sistema', cuenta: 'cuenta',
 }
 
 const TITULOS = {
   login: 'Iniciar sesión', proyectos: 'Mis proyectos', nuevo: 'Registrar proyecto',
   editar: 'Editar proyecto', detalle: 'Detalle del proyecto', dashboard: 'Dashboard',
   alerta: 'Detalle de alerta', historial: 'Historial', sistema: 'Sistema visual',
+  cuenta: 'Cambiar contraseña',
 }
 
 /** La ruta vive en el hash de la URL; esta es la única lectura de esa fuente. */
@@ -299,6 +301,7 @@ export default function App() {
     alerta: <Alerta proyecto={proyecto} alerta={alertaActual} onVolver={() => navegar('dashboard')} />,
     historial: <Historial proyecto={proyecto} corridas={corridas} onDashboard={() => navegar('dashboard')} />,
     sistema: <SistemaVisual onEjemplo={() => setAviso('Ejemplo del componente botón')} />,
+    cuenta: <Cuenta correo={sesion} />,
   }
 
   return (

@@ -16,6 +16,12 @@ class RepositorioDocentesMemoria:
         encontrado = self._por_correo.get(correo.strip().lower())
         return (Docente(**vars(encontrado[0])), encontrado[1]) if encontrado else None
 
+    def actualizar_password(self, docente_id: int, password_hash: str) -> None:
+        for correo, (docente, _) in self._por_correo.items():
+            if docente.id == docente_id:
+                self._por_correo[correo] = (docente, password_hash)
+                return
+
     def obtener(self, docente_id: int) -> Docente | None:
         for docente, _ in self._por_correo.values():
             if docente.id == docente_id:

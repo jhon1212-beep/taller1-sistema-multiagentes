@@ -20,8 +20,10 @@ import jwt
 from app.modulos.autenticacion.dominio import (
     CredencialesInvalidas,
     Docente,
+    PasswordInvalida,
     Sesion,
     SesionInvalida,
+    validar_password_nueva,
 )
 from app.modulos.autenticacion.puertos import RepositorioDocentes
 
@@ -105,3 +107,15 @@ class ServicioAutenticacionReal:
             self._cerradas.add(self._leer(token)["jti"])
         except SesionInvalida:
             pass  # cerrar una sesión inexistente no es un error
+
+    def cambiar_password(self, docente_id: int, actual: str, nueva: str) -> None:
+        docente = self._repo.obtener(docente_id)
+        encontrado = self._repo.buscar_por_correo(docente.correo) if docente else None
+        hash_guardado = encontrado[1] if encontrado else _HASH_RELLENO
+        clave_ok = bcrypt.checkpw(actual.encode("utf-8"), hash_guardado.encode("ascii"))
+        if encontrado is None or not clave_ok:
+            raise CredencialesInvalidas("La contraseña actual no es correcta.")
+        validar_password_nueva(nueva)
+        if nueva == actual:
+            raise PasswordInvalida("La contraseña nueva debe ser distinta de la actual.")
+        self._repo.actualizar_password(docente_id, hashear_password(nueva))

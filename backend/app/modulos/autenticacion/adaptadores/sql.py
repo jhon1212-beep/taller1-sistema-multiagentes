@@ -26,3 +26,8 @@ class RepositorioDocentesSQL:
     def obtener(self, docente_id: int) -> Docente | None:
         fila = self._sesion.get(DocenteORM, docente_id)
         return _a_dominio(fila) if fila else None
+
+    def actualizar_password(self, docente_id: int, password_hash: str) -> None:
+        fila = self._sesion.get(DocenteORM, docente_id)
+        fila.password_hash = password_hash
+        self._sesion.commit()

@@ -272,6 +272,19 @@ causan errores conocidos:
 Ningún valor real se sube al repositorio (RN-001): `.env` está en `.gitignore` y
 `gitleaks` corre en el CI.
 
+### 2.3.1 Cuentas de docente
+
+No hay registro público. El equipo crea cada cuenta, o restablece su contraseña, con:
+
+```powershell
+python backend/scripts/crear_docente.py --correo docente@upao.edu.pe --nombre "Nombre del docente"
+python backend/scripts/crear_docente.py --correo docente@upao.edu.pe --restablecer
+```
+
+La contraseña se pide oculta y dos veces; mínimo 8 caracteres, distingue mayúsculas.
+Usa la `DATABASE_URL` del `.env` (la de Neon para producción). Luego el docente la cambia
+desde la aplicación: «Cambiar contraseña» en la barra lateral (`POST /auth/password`).
+
 ### 2.4 Comprobación del despliegue (TA-025)
 
 ```powershell

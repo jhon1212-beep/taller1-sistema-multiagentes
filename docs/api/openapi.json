@@ -91,6 +91,45 @@
         ]
       }
     },
+    "/auth/password": {
+      "post": {
+        "tags": [
+          "autenticacion"
+        ],
+        "summary": "Cambiar Password",
+        "operationId": "cambiar_password_auth_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambioPasswordIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/proyectos": {
       "post": {
         "tags": [
@@ -1114,6 +1153,24 @@
           "alertas"
         ],
         "title": "AlertasCorteOut"
+      },
+      "CambioPasswordIn": {
+        "properties": {
+          "actual": {
+            "type": "string",
+            "title": "Actual"
+          },
+          "nueva": {
+            "type": "string",
+            "title": "Nueva"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actual",
+          "nueva"
+        ],
+        "title": "CambioPasswordIn"
       },
       "ConsolidacionOut": {
         "properties": {

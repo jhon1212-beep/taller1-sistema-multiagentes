@@ -5,7 +5,7 @@
  * construirse con estas piezas para que el estilo quede en un solo lugar.
  */
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 const clases = (...xs) => xs.filter(Boolean).join(' ')
 
@@ -169,6 +169,48 @@ export function Campo({ etiqueta, as = 'input', ayuda, ...props }) {
       <Etiqueta {...props} />
       {ayuda && <span className="small muted">{ayuda}</span>}
     </label>
+  )
+}
+
+/**
+ * Campo de contraseña con botón para mostrarla u ocultarla y aviso de Bloq Mayús.
+ * Empieza oculta. El botón queda fuera del <label> para que el nombre accesible
+ * del campo siga siendo solo la etiqueta.
+ */
+export function CampoClave({ etiqueta, ayuda, ...props }) {
+  const id = useId()
+  const [visible, setVisible] = useState(false)
+  const [mayusculas, setMayusculas] = useState(false)
+  const revisarMayusculas = e => setMayusculas(Boolean(e.getModifierState?.('CapsLock')))
+  return (
+    <div className="campo-clave">
+      <label htmlFor={id}>{etiqueta}</label>
+      <div className="campo-clave-entrada">
+        <input
+          id={id}
+          {...props}
+          type={visible ? 'text' : 'password'}
+          onKeyDown={revisarMayusculas}
+          onKeyUp={revisarMayusculas}
+        />
+        <button
+          type="button"
+          className="ver-clave"
+          aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          aria-pressed={visible}
+          onClick={() => setVisible(v => !v)}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+            {visible && <path d="M3 3l18 18" />}
+          </svg>
+        </button>
+      </div>
+      {mayusculas && <p className="small aviso-mayus" role="status">Bloq Mayús está activado.</p>}
+      {ayuda && <span className="small muted">{ayuda}</span>}
+    </div>
   )
 }
 

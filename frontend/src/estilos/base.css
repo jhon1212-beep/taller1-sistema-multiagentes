@@ -461,3 +461,27 @@ h2.seccion {
     max-width: none;
   }
 }
+
+/* Campo de contraseña con botón para mostrarla (Login y Cambiar contraseña). */
+.campo-clave { margin: 0 0 var(--sp-4); }
+.campo-clave > label { margin: 0; }
+.campo-clave-entrada { position: relative; margin-top: var(--sp-1); }
+.campo-clave-entrada input { margin-top: 0; padding-right: 44px; }
+.ver-clave {
+  position: absolute;
+  top: 50%;
+  right: var(--sp-1);
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ver-clave:hover { color: var(--ink); background: var(--soft); }
+.aviso-mayus { margin: var(--sp-1) 0 0; color: var(--warn); font-weight: var(--fw-semibold); }
