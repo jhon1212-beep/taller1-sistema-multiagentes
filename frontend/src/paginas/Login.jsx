@@ -1,6 +1,6 @@
 /** HU-001 · Inicio de sesión del docente. */
 import { useEffect, useState } from 'react'
-import { Aviso, Boton, Campo } from '../componentes/UI.jsx'
+import { Aviso, Boton, Campo, CampoClave } from '../componentes/UI.jsx'
 import { API_ACTIVA, establecerToken, iniciarSesion, obtenerEstado } from '../api.js'
 import { CLAVE_DEMO, CUENTAS } from '../datos/demo.js'
 
@@ -101,9 +101,8 @@ export default function Login({ bloqueado = false, onEntrar }) {
             value={correo}
             onChange={e => setCorreo(e.target.value)}
           />
-          <Campo
+          <CampoClave
             etiqueta="Contraseña"
-            type="password"
             autoComplete="current-password"
             required
             placeholder="Contraseña de demostración"

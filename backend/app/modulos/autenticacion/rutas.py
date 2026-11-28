@@ -4,6 +4,7 @@
 POST /auth/login    inicia sesión y devuelve el token
 GET  /auth/me       docente de la sesión actual
 POST /auth/logout   cierra la sesión
+POST /auth/password cambia la contraseña del docente de la sesión
 
 `docente_actual` protege las demás rutas: lee el token Bearer y devuelve el id
 del docente (401 si falta o no es válido). La usan proyectos, evidencias,
@@ -20,7 +21,12 @@ from sqlalchemy.orm import Session
 
 from app.compartido.db import obtener_sesion
 from app.modulos.autenticacion.adaptadores.sql import RepositorioDocentesSQL
-from app.modulos.autenticacion.dominio import CredencialesInvalidas, Docente, SesionInvalida
+from app.modulos.autenticacion.dominio import (
+    CredencialesInvalidas,
+    Docente,
+    PasswordInvalida,
+    SesionInvalida,
+)
 from app.modulos.autenticacion.puertos import ServicioAutenticacion
 from app.modulos.autenticacion.servicio import ServicioAutenticacionReal
 
@@ -34,6 +40,11 @@ _SESIONES_CERRADAS: set[str] = set()
 class LoginIn(BaseModel):
     correo: str
     password: str
+
+
+class CambioPasswordIn(BaseModel):
+    actual: str
+    nueva: str
 
 
 class DocenteOut(BaseModel):
@@ -111,3 +122,19 @@ def cerrar_sesion(
 ):
     if credenciales is not None:
         servicio.cerrar_sesion(credenciales.credentials)
+
+
+@router.post("/password", status_code=204)
+def cambiar_password(
+    datos: CambioPasswordIn,
+    credenciales: HTTPAuthorizationCredentials | None = Depends(_esquema),
+    servicio: ServicioAutenticacion = Depends(obtener_servicio_autenticacion),
+):
+    docente = _docente_de(credenciales, servicio)
+    try:
+        servicio.cambiar_password(docente.id, datos.actual, datos.nueva)
+    except CredencialesInvalidas as error:
+        # 400 y no 401: la sesión sigue vigente, solo la contraseña actual no coincide.
+        raise HTTPException(status_code=400, detail=str(error))
+    except PasswordInvalida as error:
+        raise HTTPException(status_code=422, detail=str(error))

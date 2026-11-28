@@ -33,7 +33,17 @@ export default function Shell({ ruta, email, onNavegar, onSalir, children }) {
         <div className="perfil">
           <b>Cuenta docente</b>
           <small>{email}</small>
-          <Boton variante="secundario" onClick={onSalir} style={{ marginTop: 'var(--sp-4)' }}>
+          {API_ACTIVA && (
+            <Boton
+              variante="secundario"
+              aria-current={ruta === 'cuenta' ? 'page' : undefined}
+              onClick={() => onNavegar('cuenta')}
+              style={{ marginTop: 'var(--sp-4)' }}
+            >
+              Cambiar contraseña
+            </Boton>
+          )}
+          <Boton variante="secundario" onClick={onSalir} style={{ marginTop: 'var(--sp-2)' }}>
             Cerrar sesión
           </Boton>
         </div>

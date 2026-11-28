@@ -83,6 +83,9 @@ export const iniciarSesion = (correo, password) => api.post('/auth/login', { cor
 /** HU-001 · Cierra la sesión en el servidor (204). */
 export const cerrarSesionApi = () => api.post('/auth/logout')
 
+/** HU-001 · Cambia la contraseña del docente de la sesión (204). */
+export const cambiarPassword = (actual, nueva) => api.post('/auth/password', { actual, nueva })
+
 /** HU-002 · Proyectos del docente (con los desactivados, para el filtro de la lista). */
 export const obtenerProyectos = (opciones) =>
   api.get('/proyectos', { ...opciones, parametros: { incluir_inactivos: true } })

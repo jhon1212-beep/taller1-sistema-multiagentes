@@ -23,6 +23,27 @@ class SesionInvalida(LookupError):
     """El token no existe, expiró o la sesión ya fue cerrada."""
 
 
+class PasswordInvalida(ValueError):
+    """La contraseña nueva no cumple las reglas mínimas."""
+
+
+LONGITUD_MINIMA_PASSWORD = 8
+MAXIMO_BYTES_PASSWORD = 72  # bcrypt ignora lo que pase de 72 bytes
+
+
+def validar_password_nueva(password: str) -> None:
+    """Reglas para crear o cambiar una contraseña (no se aplican al iniciar sesión).
+
+    Distingue mayúsculas y minúsculas, como cualquier contraseña.
+    """
+    if len(password.strip()) < LONGITUD_MINIMA_PASSWORD:
+        raise PasswordInvalida(
+            f"La contraseña debe tener al menos {LONGITUD_MINIMA_PASSWORD} caracteres."
+        )
+    if len(password.encode("utf-8")) > MAXIMO_BYTES_PASSWORD:
+        raise PasswordInvalida("La contraseña es demasiado larga (máximo 72 bytes).")
+
+
 @dataclass
 class Docente:
     """Único usuario directo del MVP. No incluye el hash de la contraseña:

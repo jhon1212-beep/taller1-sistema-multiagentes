@@ -31,6 +31,14 @@ class ServicioAutenticacion(Protocol):
         """Invalida el token. Cerrar una sesión inexistente no es un error."""
         ...
 
+    def cambiar_password(self, docente_id: int, actual: str, nueva: str) -> None:
+        """Cambia la contraseña del docente de la sesión.
+
+        Lanza CredencialesInvalidas si `actual` no es correcta y PasswordInvalida
+        si `nueva` no cumple las reglas o es igual a la actual.
+        """
+        ...
+
 
 
 class RepositorioDocentes(Protocol):
@@ -42,4 +50,8 @@ class RepositorioDocentes(Protocol):
 
     def obtener(self, docente_id: int) -> Docente | None:
         """Devuelve el docente o None si no existe."""
+        ...
+
+    def actualizar_password(self, docente_id: int, password_hash: str) -> None:
+        """Guarda el nuevo hash de la contraseña del docente."""
         ...

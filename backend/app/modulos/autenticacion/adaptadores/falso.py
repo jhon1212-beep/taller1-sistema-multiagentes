@@ -20,8 +20,10 @@ from typing import Callable
 from app.modulos.autenticacion.dominio import (
     CredencialesInvalidas,
     Docente,
+    PasswordInvalida,
     Sesion,
     SesionInvalida,
+    validar_password_nueva,
 )
 
 CLAVE_DEMO = "DemoDocente2026!"
@@ -92,3 +94,12 @@ class ServicioAutenticacionFalso:
 
     def cerrar_sesion(self, token: str) -> None:
         self._sesiones.pop(token, None)
+
+    def cambiar_password(self, docente_id: int, actual: str, nueva: str) -> None:
+        clave = next((c for c, d in self._docentes.items() if d.id == docente_id), None)
+        if clave is None or not hmac.compare_digest(_hash(actual, self._sal), self._hashes[clave]):
+            raise CredencialesInvalidas("La contraseña actual no es correcta.")
+        validar_password_nueva(nueva)
+        if nueva == actual:
+            raise PasswordInvalida("La contraseña nueva debe ser distinta de la actual.")
+        self._hashes[clave] = _hash(nueva, self._sal)
