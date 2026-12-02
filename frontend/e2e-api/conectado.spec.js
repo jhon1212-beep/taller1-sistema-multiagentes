@@ -308,8 +308,8 @@ test('CP-API10 · avance por integrante con porcentajes, filtro y resumen', asyn
   await page.screenshot({ path: 'test-results-api/11_integrantes.png', fullPage: true })
 
   // El filtro deja solo a esa persona y abre su resumen.
-  const opciones = await page.getByLabel('Integrante').locator('option').allTextContents()
-  await page.getByLabel('Integrante').selectOption(opciones[1])
+  const opciones = await page.getByRole('combobox', { name: /^Integrante/ }).locator('option').allTextContents()
+  await page.getByRole('combobox', { name: /^Integrante/ }).selectOption(opciones[1])
   await expect(page.getByLabel(`Resumen de ${opciones[1]}`)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Tareas de Notion' })).toBeVisible()
   await page.screenshot({ path: 'test-results-api/12_resumen_integrante.png', fullPage: true })

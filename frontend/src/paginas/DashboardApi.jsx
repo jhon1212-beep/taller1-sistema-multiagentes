@@ -13,7 +13,7 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   ejecutarConsolidacion, obtenerAlertas, obtenerHistorial, obtenerIndicadores, obtenerValidaciones,
 } from '../api.js'
-import { Aviso, Ayuda, Barra, Boton, Encabezado, Estadistica, Pill } from '../componentes/UI.jsx'
+import { Aviso, Ayuda, Barra, Boton, Encabezado, Estadistica, Pill, TituloConAyuda } from '../componentes/UI.jsx'
 import ListaAlertas from '../componentes/ListaAlertas.jsx'
 import { INDICADORES, fechaHoraUtc, formatoIndicador } from '../datos/indicadores.js'
 import {
@@ -263,9 +263,14 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
       </section>
 
       <section aria-labelledby="dash-fuentes">
-        <h2 id="dash-fuentes" className="seccion">
+        <TituloConAyuda
+          id="dash-fuentes"
+          className="seccion"
+          texto="Estado de las fuentes"
+          ayuda="«Disponible»: la fuente se leyó bien en la última supervisión. «Integración fallida»: no se pudo leer (falta de permiso, enlace o token); las demás fuentes siguen. «Sin sincronizar»: todavía no se ejecuta la supervisión. «No configurada»: el proyecto no la registró."
+        >
           Estado de las fuentes{ind ? ` · ${disponibles} de ${configuradas} disponibles` : ''}
-        </h2>
+        </TituloConAyuda>
         <div className="grid tres">
           {FUENTES.map(f => {
             const e = ESTADO_FUENTE[estados[f.id]] ?? ESTADO_FUENTE.pendiente
@@ -293,9 +298,14 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
       </section>
 
       <section aria-labelledby="dash-alerta">
-        <h2 id="dash-alerta" className="seccion">
+        <TituloConAyuda
+          id="dash-alerta"
+          className="seccion"
+          texto="Alertas"
+          ayuda="R1: tarea vencida y no terminada. R2: tarea en curso sin ediciones por más de 7 días. R3: repositorio sin commits en los 7 días previos al corte. R4: carpeta de Drive sin cambios en 14 días. R5: commit de la última semana cuyo mensaje no coincide con lo que cambió. Las calcula el sistema con reglas fijas; el texto de cada alerta solo las explica."
+        >
           Alertas{datos ? ` · ${datos.alertas.length}` : ''}
-        </h2>
+        </TituloConAyuda>
         {datos && datos.alertas.length > 0 ? (
           <ListaAlertas alertas={datos.alertas} onAlerta={onAlerta} />
         ) : (
@@ -307,7 +317,13 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
 
       <div className="grid dos" style={{ alignItems: 'start' }}>
         <article className="card">
-          <h3>Validación funcional · CP-17</h3>
+          <TituloConAyuda
+            as="h3"
+            texto="Validación funcional · CP-17"
+            ayuda="El sistema abre la URL pública del proyecto con un navegador y comprueba que aparezca el elemento registrado (selector CSS). PASS: apareció. FAIL: la página no cargó o el elemento no estaba."
+          >
+            Validación funcional · CP-17
+          </TituloConAyuda>
           {validacion === undefined && <p className="muted">Consultando…</p>}
           {validacion === null && <p className="muted">Todavía no hay validaciones de la URL pública.</p>}
           {validacion && (
@@ -320,7 +336,13 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
         </article>
 
         <article className="card">
-          <h3>Flujo de supervisión · 5 agentes</h3>
+          <TituloConAyuda
+            as="h3"
+            texto="Flujo de supervisión · 5 agentes"
+            ayuda="El Supervisor pide la evidencia a los agentes de GitHub, Notion y Drive; con ella el Analista calcula los indicadores y las alertas, y se guarda el corte. La traza muestra lo que pasó en la última ejecución."
+          >
+            Flujo de supervisión · 5 agentes
+          </TituloConAyuda>
           <p>Supervisor → GitHub + Notion + Drive → Analista → resultado para el docente.</p>
           {ejecucion ? (
             <div className="traza" role="status">

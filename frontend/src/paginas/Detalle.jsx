@@ -4,7 +4,7 @@ import {
   API_ACTIVA, ejecutarValidacion, obtenerCommits, obtenerDocumentos,
   obtenerIntegrantes, obtenerTareas, obtenerValidaciones,
 } from '../api.js'
-import { Aviso, Boton, EnlaceExterno, Encabezado, Estadistica, Pill, Tabla, Tabs, fechaCorta } from '../componentes/UI.jsx'
+import { Aviso, Ayuda, Boton, ConAyuda, EnlaceExterno, TituloConAyuda, Encabezado, Estadistica, Pill, Tabla, Tabs, fechaCorta } from '../componentes/UI.jsx'
 import { COMMITS, DOCUMENTOS, TAREAS, tonoEstado } from '../datos/demo.js'
 import { fechaCorta16 } from '../datos/proyectos_api.js'
 import { fechaHoraUtc } from '../datos/indicadores.js'
@@ -60,7 +60,13 @@ function ResumenIntegrante({ integrante, proyecto, onCerrar }) {
         <Boton variante="secundario" onClick={onCerrar}>Cerrar resumen</Boton>
       </div>
 
-      <h3>Tareas de Notion</h3>
+      <TituloConAyuda
+        as="h3"
+        texto="Tareas de Notion"
+        ayuda="Tareas de la base de Notion donde figura como responsable. «Vencida»: la fecha límite ya pasó y la tarea no está en «Listo»."
+      >
+        Tareas de Notion
+      </TituloConAyuda>
       <Tabla
         columnas={['Tarea', 'Estado', 'Fecha límite', 'Notion']}
         vacio="No tiene tareas asignadas en Notion."
@@ -135,7 +141,29 @@ function IntegrantesApi({ proyecto }) {
         </div>
 
         <Tabla
-          columnas={['Integrante', 'Avance de sus tareas', 'Participación', 'Commits', 'Documentos', '']}
+          columnas={[
+            <ConAyuda key="i" texto="Integrante">
+              Personas que aparecen como responsables en Notion, autores en GitHub o editores en
+              Drive, más los integrantes registrados en el proyecto. Los nombres se unen solo si
+              coinciden; un usuario de GitHub con otro nombre aparece en su propia fila.
+            </ConAyuda>,
+            <ConAyuda key="a" texto="Avance de sus tareas">
+              Tareas en «Listo» dividido entre las tareas que tiene asignadas en Notion. Si una
+              tarea tiene dos responsables, cuenta para los dos.
+            </ConAyuda>,
+            <ConAyuda key="p" texto="Participación">
+              Sus tareas, commits y documentos dividido entre el total de la evidencia del equipo
+              guardada en la última supervisión.
+            </ConAyuda>,
+            <ConAyuda key="c" texto="Commits">
+              Commits de GitHub cuyo autor coincide con esta persona, guardados en la última
+              supervisión.
+            </ConAyuda>,
+            <ConAyuda key="d" texto="Documentos">
+              Documentos de Drive en los que esta persona figura como último editor.
+            </ConAyuda>,
+            '',
+          ]}
           vacio="Todavía no hay evidencia guardada. Ejecuta la supervisión desde el Dashboard."
           filas={visibles.map(i => [
             <div key="n">
@@ -451,17 +479,39 @@ function ResumenApi({ proyecto }) {
   const valor = (dato, f) => (dato ? f(dato) : '…')
   return (
     <div className="grid cuatro">
-      <Estadistica etiqueta="Commits guardados" valor={valor(commits, d => d.total)} />
+      <Estadistica
+        etiqueta="Commits guardados"
+        valor={valor(commits, d => d.total)}
+        ayuda={<Ayuda etiqueta="Commits guardados">
+          Commits del repositorio de GitHub guardados en la última supervisión. Aquí se cuentan
+          los 20 más recientes, los mismos que lista la pestaña GitHub.
+        </Ayuda>}
+      />
       <Estadistica
         etiqueta="Tareas terminadas"
         valor={valor(tareas, d => (d.estado === 'ok' ? `${d.resumen.listo} / ${d.total}` : '—'))}
+        ayuda={<Ayuda etiqueta="Tareas terminadas">
+          Tareas en estado «Listo» sobre el total de tareas leídas de la base de Notion (hasta 100).
+          «Terminado», «Done» o «Closed» también cuentan como «Listo».
+        </Ayuda>}
       />
       <Estadistica
         etiqueta="Documentos guardados"
         valor={proyecto.drive ? valor(documentos, d => d.total) : 'No configurada'}
+        ayuda={<Ayuda etiqueta="Documentos guardados">
+          Archivos de la carpeta de Google Drive del proyecto (y sus subcarpetas) guardados en la
+          última supervisión. Drive es opcional: sin carpeta registrada aparece «No configurada».
+        </Ayuda>}
       />
       {/* Drive es opcional: el proyecto puede tener 2 o 3 fuentes. */}
-      <Estadistica etiqueta="Fuentes previstas" valor={proyecto.drive ? '3' : '2'} />
+      <Estadistica
+        etiqueta="Fuentes previstas"
+        valor={proyecto.drive ? '3' : '2'}
+        ayuda={<Ayuda etiqueta="Fuentes previstas">
+          Fuentes de evidencia registradas en el proyecto: GitHub y Notion siempre, y Google Drive
+          si se registró su carpeta.
+        </Ayuda>}
+      />
     </div>
   )
 }

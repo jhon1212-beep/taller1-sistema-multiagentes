@@ -438,13 +438,21 @@ h2.seccion {
 @media (max-width: 1000px) { .tres { grid-template-columns: 1fr; } }
 
 /* --- HU-006 · Ayuda con la fórmula de un indicador -------- */
-.ayuda { position: relative; display: inline-block; margin-left: var(--sp-2); }
+.ayuda { position: relative; display: inline-block; margin-left: var(--sp-2); vertical-align: middle; }
+.con-ayuda { display: inline-flex; align-items: center; white-space: nowrap; }
+.titulo-ayuda { display: flex; align-items: center; gap: var(--sp-2); }
+.titulo-ayuda > :is(h2, h3) { margin-bottom: 0; }
+.titulo-ayuda .ayuda { margin-left: 0; }
+.titulo-ayuda:has(h2.seccion) { margin: var(--sp-5) 0 var(--sp-3); }
+.titulo-ayuda > h2.seccion { margin: 0; }
+.titulo-ayuda:has(h3) { margin-bottom: var(--sp-3); }
+.ayuda-texto { text-transform: none; white-space: normal; text-align: left; box-shadow: 0 6px 20px rgb(23 32 51 / .18); }
 .ayuda-btn {
   width: 24px;
   height: 24px;
   padding: 0;
   border-radius: var(--r-pill);
-  border: 1px solid var(--brand);
+  border: 1px solid var(--brand2);
   background: var(--panel);
   color: var(--brand);
   font-size: var(--fs-sm);
@@ -561,7 +569,7 @@ h2.seccion {
     right: var(--sp-4) !important;
     top: auto !important;
     bottom: var(--sp-4);
-    width: auto;
+    width: auto !important;
     max-width: none;
   }
 }
