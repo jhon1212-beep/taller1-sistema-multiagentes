@@ -294,3 +294,23 @@ test('CP-API9 · el formulario verifica el enlace de Notion y avisa si el sistem
   await expect(page.locator('.error')).toContainText(/integración|acceso|consultar Notion/)
   await page.screenshot({ path: 'test-results-api/10_verificar_notion.png', fullPage: true })
 })
+
+test('CP-API10 · avance por integrante con porcentajes, filtro y resumen', async ({ page }) => {
+  await entrar(page)
+  await abrirDashboard(page)
+  await ejecutarCorte(page, '2026-10-12')
+  await page.getByRole('button', { name: /Mis proyectos/ }).first().click()
+  await page.locator('tr, .card', { hasText: PROYECTO }).first().getByRole('button', { name: 'Ver proyecto' }).click()
+  await page.getByRole('tab', { name: 'Integrantes' }).click()
+  await expect(page.getByRole('heading', { name: 'Avance por integrante' })).toBeVisible()
+  const filas = page.locator('tbody tr')
+  await expect(filas.first()).toContainText('%')
+  await page.screenshot({ path: 'test-results-api/11_integrantes.png', fullPage: true })
+
+  // El filtro deja solo a esa persona y abre su resumen.
+  const opciones = await page.getByLabel('Integrante').locator('option').allTextContents()
+  await page.getByLabel('Integrante').selectOption(opciones[1])
+  await expect(page.getByLabel(`Resumen de ${opciones[1]}`)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tareas de Notion' })).toBeVisible()
+  await page.screenshot({ path: 'test-results-api/12_resumen_integrante.png', fullPage: true })
+})

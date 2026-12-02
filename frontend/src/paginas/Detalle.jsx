@@ -1,7 +1,8 @@
 /** HU-003 / HU-004 · Detalle del proyecto con sus fuentes de evidencia. */
 import { useEffect, useState } from 'react'
 import {
-  API_ACTIVA, ejecutarValidacion, obtenerCommits, obtenerDocumentos, obtenerTareas, obtenerValidaciones,
+  API_ACTIVA, ejecutarValidacion, obtenerCommits, obtenerDocumentos,
+  obtenerIntegrantes, obtenerTareas, obtenerValidaciones,
 } from '../api.js'
 import { Aviso, Boton, EnlaceExterno, Encabezado, Estadistica, Pill, Tabla, Tabs, fechaCorta } from '../componentes/UI.jsx'
 import { COMMITS, DOCUMENTOS, TAREAS, tonoEstado } from '../datos/demo.js'
@@ -14,15 +15,160 @@ const PESTANAS = {
   github: 'GitHub',
   notion: 'Notion',
   drive: 'Google Drive',
+  integrantes: 'Integrantes',
   validacion: 'Validación web',
 }
 
-const NOTA_DEMO = (
-  <p className="small muted">
-    Conjunto de ejemplo, sin consulta a una API real. La coincidencia con datos de origen se
-    verifica en integración.
-  </p>
+const SOLO_CON_API = (
+  <Aviso>
+    Esta vista lee la evidencia guardada del proyecto desde el servidor; no está
+    disponible en el modo de demostración.
+  </Aviso>
 )
+
+const pct = valor => (valor === null || valor === undefined ? '—' : `${valor.toLocaleString('es-PE')} %`)
+const NOMBRE_FUENTE = { github: 'GitHub', notion: 'Notion', drive: 'Drive' }
+
+/** Barra de porcentaje con su texto (la barra es decorativa: el número es el dato). */
+function Porcentaje({ valor }) {
+  return (
+    <div>
+      <strong>{pct(valor)}</strong>
+      {valor !== null && valor !== undefined && (
+        <div className="barra" aria-hidden="true"><span style={{ width: `${Math.min(valor, 100)}%` }} /></div>
+      )}
+    </div>
+  )
+}
+
+/** Todo lo hecho por una persona: tareas, commits y documentos. */
+function ResumenIntegrante({ integrante, proyecto, onCerrar }) {
+  const { resumen, tareas } = integrante
+  return (
+    <article className="card" aria-label={`Resumen de ${integrante.nombre}`}>
+      <div className="head">
+        <div>
+          <div className="eyebrow">Resumen del integrante</div>
+          <h2>{integrante.nombre}</h2>
+          <p className="muted">
+            {tareas.asignadas} tareas ({tareas.listas} listas, {tareas.en_curso} en curso,
+            {' '}{tareas.sin_empezar} sin empezar{tareas.vencidas ? `, ${tareas.vencidas} vencidas` : ''})
+            {' '}· {integrante.commits} commits · {integrante.documentos} documentos
+            {integrante.alias.length > 0 && ` · también aparece como ${integrante.alias.join(', ')}`}
+          </p>
+        </div>
+        <Boton variante="secundario" onClick={onCerrar}>Cerrar resumen</Boton>
+      </div>
+
+      <h3>Tareas de Notion</h3>
+      <Tabla
+        columnas={['Tarea', 'Estado', 'Fecha límite', 'Notion']}
+        vacio="No tiene tareas asignadas en Notion."
+        filas={resumen.tareas.map(t => [
+          t.tarea,
+          t.vencida ? <Pill key="v" tono="bad">Vencida · {t.estado ?? 'sin estado'}</Pill> : (t.estado ?? 'Sin estado'),
+          t.fecha_limite ? fechaCorta(t.fecha_limite) : '—',
+          <EnlaceExterno key={t.id} href={enlaceEvidencia('notion', t.id, proyecto)}
+            descripcion={`Abrir «${t.tarea}» en Notion`} />,
+        ])}
+      />
+
+      <h3>Commits de GitHub</h3>
+      <Tabla
+        columnas={['Fecha', 'Mensaje', 'GitHub']}
+        vacio="No tiene commits guardados con este nombre."
+        filas={resumen.commits.map(c => [
+          fechaCorta16(c.fecha), c.mensaje,
+          <EnlaceExterno key={c.sha} href={enlaceEvidencia('github', c.sha, proyecto)}
+            descripcion={`Abrir el commit ${c.sha?.slice(0, 7)} en GitHub`} />,
+        ])}
+      />
+
+      <h3>Documentos de Drive</h3>
+      <Tabla
+        columnas={['Nombre', 'Última modificación', 'Tipo', 'Drive']}
+        vacio="No figura como último editor de ningún documento."
+        filas={resumen.documentos.map(d => [
+          d.nombre, fechaCorta16(d.fecha), tipoArchivo(d.tipo),
+          <EnlaceExterno key={d.id} href={enlaceEvidencia('drive', d.id, proyecto)}
+            descripcion={`Abrir «${d.nombre}» en Google Drive`} />,
+        ])}
+      />
+    </article>
+  )
+}
+
+/** Avance por integrante con filtro, porcentajes y la opción «Resumen». */
+function IntegrantesApi({ proyecto }) {
+  const { datos, error } = useConsulta(obtenerIntegrantes, proyecto.id)
+  const [filtro, setFiltro] = useState('')
+  const [resumen, setResumen] = useState(null)
+
+  if (error) return <Aviso tipo="error"><b>No se pudo consultar el servidor</b><br />{error}</Aviso>
+  if (!datos) return <p className="muted">Cargando…</p>
+
+  const visibles = datos.integrantes.filter(i => !filtro || i.nombre === filtro)
+  const seleccionado = datos.integrantes.find(i => i.nombre === resumen)
+  const { totales } = datos
+
+  return (
+    <>
+      <article className="card">
+        <div className="head">
+          <div>
+            <div className="eyebrow">Avance del equipo</div>
+            <h2>Avance por integrante</h2>
+            <p className="muted">
+              Sale de la evidencia guardada en la última supervisión: {totales.tareas} tareas de Notion,
+              {' '}{totales.commits} commits y {totales.documentos} documentos
+              {totales.tareas_sin_responsable === 1 && ' (1 tarea sin responsable)'}
+              {totales.tareas_sin_responsable > 1 && ` (${totales.tareas_sin_responsable} tareas sin responsable)`}.
+            </p>
+          </div>
+          <label>
+            Integrante
+            <select value={filtro} onChange={e => { setFiltro(e.target.value); setResumen(e.target.value || null) }}>
+              <option value="">Todos</option>
+              {datos.integrantes.map(i => <option key={i.nombre} value={i.nombre}>{i.nombre}</option>)}
+            </select>
+          </label>
+        </div>
+
+        <Tabla
+          columnas={['Integrante', 'Avance de sus tareas', 'Participación', 'Commits', 'Documentos', '']}
+          vacio="Todavía no hay evidencia guardada. Ejecuta la supervisión desde el Dashboard."
+          filas={visibles.map(i => [
+            <div key="n">
+              <b>{i.nombre}</b>
+              <div className="small muted">
+                {i.fuentes.length ? i.fuentes.map(f => NOMBRE_FUENTE[f]).join(' · ') : 'Sin evidencia'}
+                {i.registrado ? ' · registrado' : ''}
+              </div>
+            </div>,
+            <div key="a">
+              <Porcentaje valor={i.avance_tareas_pct} />
+              <small className="muted">{i.tareas.listas} de {i.tareas.asignadas} listas</small>
+            </div>,
+            <Porcentaje key="p" valor={i.participacion_pct} />,
+            i.commits,
+            i.documentos,
+            <Boton key="r" variante="secundario" onClick={() => setResumen(i.nombre)}>Resumen</Boton>,
+          ])}
+        />
+        <p className="small muted">
+          Avance de sus tareas: tareas en «Listo» sobre las que tiene asignadas en Notion.
+          Participación: parte de la evidencia del equipo (tareas, commits y documentos) que es suya.
+          Los nombres de GitHub y Notion se unen solo cuando coinciden; un usuario de GitHub con otro
+          nombre aparece en su propia fila.
+        </p>
+      </article>
+
+      {seleccionado && (
+        <ResumenIntegrante integrante={seleccionado} proyecto={proyecto} onCerrar={() => setResumen(null)} />
+      )}
+    </>
+  )
+}
 
 /** HU-004 · Tareas de Notion leídas de la API del backend (GET /proyectos/{id}/tareas). */
 function TareasNotionApi({ proyecto }) {
@@ -487,6 +633,8 @@ export default function Detalle({ proyecto, notionFallo, onNotionFallo, onVolver
           />
         </article>
       )}
+
+      {pestana === 'integrantes' && (API_ACTIVA ? <IntegrantesApi proyecto={proyecto} /> : SOLO_CON_API)}
 
       {pestana === 'validacion' && API_ACTIVA && <ValidacionApi proyecto={proyecto} />}
 

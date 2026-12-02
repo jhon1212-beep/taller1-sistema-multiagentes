@@ -78,3 +78,22 @@ def listar_documentos(proyecto_id: int = Depends(proyecto_del_docente), sesion: 
                    "fecha": e.fecha, "tipo": e.tipo_archivo},
         sesion,
     )
+
+
+@router.get("/integrantes")
+def avance_integrantes(proyecto_id: int = Depends(proyecto_del_docente), sesion: Session = Depends(obtener_sesion)):
+    """Avance y participación por integrante, con el detalle de lo que hizo cada uno.
+
+    Usa la evidencia guardada en la última supervisión (la misma de las pestañas
+    GitHub, Notion y Drive) y los integrantes registrados en el proyecto.
+    """
+    from app.modulos.evidencias.integrantes import avance_por_integrante
+
+    return {
+        "proyecto_id": proyecto_id,
+        **avance_por_integrante(
+            servicio.evidencias_del_proyecto(sesion, proyecto_id),
+            servicio.integrantes_registrados(sesion, proyecto_id),
+        ),
+    }
+
