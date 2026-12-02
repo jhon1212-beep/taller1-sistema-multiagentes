@@ -97,6 +97,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Instalar dependencias del lockfile
         run: npm ci
+      - name: Pruebas unitarias de fechas en hora de Lima
+        run: npm run test:unit
       - name: Compilar frontend
         run: npm run build
 

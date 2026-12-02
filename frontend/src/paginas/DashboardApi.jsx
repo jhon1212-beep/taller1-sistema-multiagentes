@@ -13,9 +13,12 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   ejecutarConsolidacion, obtenerAlertas, obtenerHistorial, obtenerIndicadores, obtenerValidaciones,
 } from '../api.js'
-import { Aviso, Ayuda, Barra, Boton, Encabezado, Estadistica, Pill, TituloConAyuda } from '../componentes/UI.jsx'
+import {
+  Aviso, Ayuda, Barra, Boton, Encabezado, ErrorReintentar, Esqueleto, Estadistica, FechaLima, Pill, Tendencia,
+  TituloConAyuda,
+} from '../componentes/UI.jsx'
 import ListaAlertas from '../componentes/ListaAlertas.jsx'
-import { INDICADORES, fechaHoraUtc, formatoIndicador } from '../datos/indicadores.js'
+import { INDICADORES, formatoIndicador } from '../datos/indicadores.js'
 import {
   ESTADO_FUENTE, alertaDeApi, corteFinDeDia, diaCorte, duracion, errorFuente, hoyEnLima, mensajeError,
   textoCorte,
@@ -26,6 +29,23 @@ const FUENTES = [
   { id: 'notion', nombre: 'Notion', aporta: 'tareas' },
   { id: 'drive', nombre: 'Google Drive', aporta: 'documentos' },
 ]
+
+/** Cortes que se dibujan en la tendencia de cada indicador. */
+const CORTES_TENDENCIA = 8
+
+/** Línea con la evolución de un indicador hasta el corte mostrado. */
+function TendenciaIndicador({ id, serie }) {
+  const puntos = serie.filter(c => typeof c.indicadores?.[id] === 'number')
+  if (puntos.length < 2) return null
+  const descripcion = `Evolución de ${id} en los últimos ${puntos.length} cortes: ` +
+    puntos.map(c => `${diaCorte(c.fecha_corte)} ${formatoIndicador(id, c.indicadores[id])}`).join('; ')
+  return (
+    <>
+      <Tendencia valores={serie.map(c => c.indicadores?.[id] ?? null)} descripcion={descripcion} />
+      <span className="tendencia-texto">Últimos {puntos.length} cortes</span>
+    </>
+  )
+}
 
 function AyudaIndicador({ id, valor, dia }) {
   return (
@@ -63,6 +83,7 @@ function trazaDe(r) {
 
 export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHistorial }) {
   const [cortes, setCortes] = useState([])
+  const [historico, setHistorico] = useState([]) // cortes completos, del más antiguo al más reciente
   const [dia, setDia] = useState(null) // null = el corte más reciente
   const [datos, setDatos] = useState(null) // { indicadores, alertas } del corte mostrado
   const [estado, setEstado] = useState('cargando') // cargando | listo | sin_cortes | error
@@ -82,6 +103,7 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
       const historial = await obtenerHistorial(proyecto.id, { senal })
       const dias = historial.cortes.map(c => c.fecha_corte)
       setCortes([...dias].reverse())
+      setHistorico(historial.cortes)
       if (dias.length === 0 || (diaPedido && !dias.includes(diaPedido))) {
         setDatos(null)
         setEstado('sin_cortes')
@@ -150,6 +172,7 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
   const disponibles = FUENTES.filter(f => estados[f.id] === 'ok').length
   // Drive es opcional: si el proyecto no la registró no cuenta en el total.
   const configuradas = FUENTES.filter(f => estados[f.id] !== 'no_configurada').length
+  const serie = historico.filter(c => diaMostrado && c.fecha_corte.slice(0, 10) <= diaMostrado).slice(-CORTES_TENDENCIA)
 
   const accion = (
     <div className="acciones-corte">
@@ -189,9 +212,15 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
         </Aviso>
       )}
 
-      {error && <Aviso tipo="error">{error}</Aviso>}
+      {error && (
+        <ErrorReintentar
+          titulo="No se pudo completar la operación"
+          mensaje={error}
+          onReintentar={estado === 'error' ? () => cargar(dia ?? undefined) : undefined}
+        />
+      )}
 
-      {estado === 'cargando' && <Aviso>Cargando el último corte del proyecto…</Aviso>}
+      {estado === 'cargando' && <Esqueleto etiqueta="Cargando el último corte del proyecto…" lineas={1} tarjetas={4} />}
 
       {estado === 'sin_cortes' && (
         <Aviso>
@@ -237,28 +266,35 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
               ayuda={<AyudaIndicador id="I1" valor={ind.indicadores.I1} dia={diaMostrado} />}
             >
               <Barra porcentaje={ind.indicadores.I1 ?? 0} etiqueta="Indicador I1" />
+              <TendenciaIndicador id="I1" serie={serie} />
             </Estadistica>
             <Estadistica
               etiqueta={`${INDICADORES.I2.etiqueta} (I2)`}
               valor={formatoIndicador('I2', ind.indicadores.I2)}
               detalle="Sin empezar y en curso · Notion"
               ayuda={<AyudaIndicador id="I2" valor={ind.indicadores.I2} dia={diaMostrado} />}
-            />
+            >
+              <TendenciaIndicador id="I2" serie={serie} />
+            </Estadistica>
             <Estadistica
               etiqueta={`${INDICADORES.I3.etiqueta} (I3)`}
               valor={formatoIndicador('I3', ind.indicadores.I3)}
               detalle="Fecha límite anterior al corte · Notion"
               ayuda={<AyudaIndicador id="I3" valor={ind.indicadores.I3} dia={diaMostrado} />}
-            />
+            >
+              <TendenciaIndicador id="I3" serie={serie} />
+            </Estadistica>
             <Estadistica
               etiqueta={`${INDICADORES.I4.etiqueta} (I4)`}
               valor={formatoIndicador('I4', ind.indicadores.I4)}
               detalle="Desde la última evidencia · fuentes registradas"
               ayuda={<AyudaIndicador id="I4" valor={ind.indicadores.I4} dia={diaMostrado} />}
-            />
+            >
+              <TendenciaIndicador id="I4" serie={serie} />
+            </Estadistica>
           </div>
-        ) : (
-          <p className="muted">Sin datos que mostrar.</p>
+        ) : estado === 'cargando' ? null : (
+          <p className="muted">Sin datos que mostrar todavía: ejecuta la supervisión con la fecha de corte de arriba.</p>
         )}
       </section>
 
@@ -324,12 +360,12 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
           >
             Validación funcional · CP-17
           </TituloConAyuda>
-          {validacion === undefined && <p className="muted">Consultando…</p>}
+          {validacion === undefined && <Esqueleto etiqueta="Consultando la última validación…" lineas={1} />}
           {validacion === null && <p className="muted">Todavía no hay validaciones de la URL pública.</p>}
           {validacion && (
             <p>
               <Pill tono={validacion.resultado === 'PASS' ? 'ok' : 'bad'}>{validacion.resultado}</Pill>{' '}
-              {fechaHoraUtc(validacion.ejecutada_en)} · {duracion(validacion.duracion_ms)}
+              <FechaLima valor={validacion.ejecutada_en} /> · {duracion(validacion.duracion_ms)}
             </p>
           )}
           <Boton variante="secundario" onClick={onValidacion}>Ver validación</Boton>
