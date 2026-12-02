@@ -97,7 +97,7 @@ export default function Login({ bloqueado = false, onEntrar }) {
             autoComplete="username"
             required
             autoFocus
-            placeholder="docente1@demo.test"
+            placeholder={API_ACTIVA ? 'nombre@upao.edu.pe' : 'docente1@demo.test'}
             value={correo}
             onChange={e => setCorreo(e.target.value)}
           />
@@ -105,7 +105,7 @@ export default function Login({ bloqueado = false, onEntrar }) {
             etiqueta="Contraseña"
             autoComplete="current-password"
             required
-            placeholder="Contraseña de demostración"
+            placeholder={API_ACTIVA ? undefined : 'Contraseña de demostración'}
             value={clave}
             onChange={e => setClave(e.target.value)}
           />

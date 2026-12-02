@@ -3,6 +3,7 @@ import { Boton, Campo, Encabezado, Pill, Tabla } from '../componentes/UI.jsx'
 
 const COLORES = [
   ['brand', 'Marca'],
+  ['marcador', 'Sección activa'],
   ['brand2', 'Acción'],
   ['ok', 'Éxito'],
   ['warn', 'Atención'],
@@ -10,13 +11,13 @@ const COLORES = [
 ]
 
 const ESCALA = [
-  ['--fs-kpi', '26px', 'Cifras KPI y título de página'],
-  ['--fs-h2', '21px', 'Título de sección'],
-  ['--fs-lg', '15px', 'Subtítulo'],
-  ['--fs-h3', '14.5px', 'Título de tarjeta'],
-  ['--fs-base', '14px', 'Cuerpo'],
-  ['--fs-sm', '12.5px', 'Texto de apoyo'],
-  ['--fs-xs', '11.5px', 'Etiquetas y antetítulos'],
+  ['--fs-kpi', '30px', 'Cifras KPI y título de página'],
+  ['--fs-h2', '22px', 'Título de sección'],
+  ['--fs-lg', '16.5px', 'Subtítulo'],
+  ['--fs-h3', '16px', 'Título de tarjeta'],
+  ['--fs-base', '15px', 'Cuerpo'],
+  ['--fs-sm', '13px', 'Texto de apoyo'],
+  ['--fs-xs', '12px', 'Etiquetas'],
 ]
 
 export default function SistemaVisual({ onEjemplo }) {
@@ -32,7 +33,7 @@ export default function SistemaVisual({ onEjemplo }) {
         <h3>Cinco colores de referencia</h3>
         <div className="muestras">
           {COLORES.map(([token, etiqueta]) => (
-            <div className="muestra" key={token} style={{ background: `var(--${token})` }}>
+            <div className="muestra" key={token} style={{ background: `var(--${token})`, color: token === 'marcador' ? 'var(--ink)' : undefined }}>
               {etiqueta}
               <br />
               <code>--{token}</code>
