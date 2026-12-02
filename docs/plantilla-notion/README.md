@@ -43,13 +43,14 @@ Criterios de aceptación y Lugar. Pueden quedarse en la base sin afectar nada.
 
 ## 4. Conectar la base a la aplicación
 
-1. Se registra el enlace de la base en el formulario del proyecto (campo «Base de tareas de Notion»).
-2. La base tiene que estar compartida con la integración del backend: en la base, menú **…** →
-   **Conexiones** → agregar la integración.
-3. Si la base está en el espacio de trabajo de otro equipo o del docente, la integración del
-   backend no la ve. Ese espacio necesita su propia integración con permiso de lectura,
-   conectada a la base, y su token se agrega en Render en la variable `NOTION_TOKENS`
-   (`{"id de la base": "token"}`). Ver `docs/sprint2/Conectar_fuentes_de_otro_equipo.md`.
+1. En el formulario del proyecto, campo «Notion del proyecto», se pega el enlace de la base o el
+   de la página del grupo que la contiene. Con **«Verificar acceso»** se ve la base encontrada,
+   las columnas que se usarán y lo que le falta.
+2. La página o la base tiene que estar conectada a una integración que el backend conozca: en
+   Notion, menú **…** → **Conexiones** → agregar la integración.
+3. Para el espacio del docente basta **una** integración conectada a la página del curso; su token
+   se registra una vez en Render, en `NOTION_TOKENS`, como `{"docente": "token"}`. El sistema prueba
+   los tokens en orden y usa el que vea el enlace. Ver `docs/sprint2/Conectar_fuentes_de_otro_equipo.md`.
 
 ## 5. Archivos de esta carpeta
 

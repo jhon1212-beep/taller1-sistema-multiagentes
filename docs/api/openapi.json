@@ -557,6 +557,55 @@
         }
       }
     },
+    "/fuentes/notion/verificar": {
+      "post": {
+        "tags": [
+          "evidencias"
+        ],
+        "summary": "Verificar Notion",
+        "description": "Comprueba el enlace (de la base o de la página del grupo) con los tokens del servidor.",
+        "operationId": "verificar_notion_fuentes_notion_verificar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificarNotionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Verificar Notion Fuentes Notion Verificar Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/validaciones": {
       "post": {
         "tags": [
@@ -2147,6 +2196,21 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VerificarNotionIn": {
+        "properties": {
+          "enlace": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Enlace"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enlace"
+        ],
+        "title": "VerificarNotionIn"
       }
     },
     "securitySchemes": {

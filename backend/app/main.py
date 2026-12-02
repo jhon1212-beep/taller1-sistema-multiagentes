@@ -10,6 +10,7 @@ from app.modulos.autenticacion.rutas import router as autenticacion_router
 from app.modulos.evidencias.rutas import router as evidencias_router
 from app.modulos.proyectos.rutas import router as proyectos_router
 from app.modulos.evidencias.rutas_tareas import router as tareas_router
+from app.modulos.evidencias.rutas_notion import router as notion_router
 from app.modulos.validacion.rutas import consulta_router as validacion_consulta_router
 from app.modulos.validacion.rutas import router as validacion_router
 from app.modulos.supervision.rutas import router as supervision_router
@@ -66,6 +67,8 @@ app.include_router(proyectos_router)
 # HU-004 va antes que las rutas de TA-038 (ambas publican GET /proyectos/{id}/tareas).
 app.include_router(tareas_router)
 app.include_router(evidencias_router)
+# Formulario de proyecto: verificar el enlace de Notion antes de guardar.
+app.include_router(notion_router)
 app.include_router(validacion_router)
 app.include_router(validacion_consulta_router)
 

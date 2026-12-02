@@ -61,11 +61,15 @@ async function registrarProyecto(page, nombre, { drive = '' } = {}) {
   await page.getByLabel('Fecha de fin').fill('2026-12-04')
   await page.getByLabel(/Integrantes del equipo/).fill('Integrante 1, Integrante 2')
   await page.getByLabel('Repositorio de GitHub').fill('https://github.com/octocat/Hello-World')
-  await page.getByLabel('Base de tareas de Notion').fill('https://www.notion.so/base-demo-0123456789abcdef0123456789abcdef')
+  await page.getByLabel(/Notion del proyecto/).fill('https://www.notion.so/base-demo-0123456789abcdef0123456789abcdef')
   if (drive) await page.getByLabel(/Carpeta de Google Drive/).fill(drive)
   await page.getByLabel('URL pública de la aplicación').fill('https://example.com')
   await page.getByLabel('Elemento a verificar (selector CSS)').fill('h1')
   await page.getByRole('button', { name: 'Guardar proyecto' }).click()
+  // El enlace de Notion de prueba no existe: el formulario avisa que no pudo
+  // verificarlo y permite guardar igual con un segundo clic.
+  const guardarIgual = page.getByRole('button', { name: 'Guardar de todos modos' })
+  await guardarIgual.waitFor({ timeout: 30_000 }).then(() => guardarIgual.click()).catch(() => {})
 }
 
 const tarjeta = (page, etiqueta) => page.locator('.stat', { hasText: etiqueta })
@@ -279,4 +283,14 @@ test('CP-API4 · (fuentes reales) el historial muestra el corte y ofrece el repo
   await page.screenshot({ path: 'test-results-api/04_historial_real.png', fullPage: true })
   await page.emulateMedia({ media: 'print' })
   await page.screenshot({ path: 'test-results-api/05_reporte_impresion_real.png', fullPage: true })
+})
+
+test('CP-API9 · el formulario verifica el enlace de Notion y avisa si el sistema no lo ve', async ({ page }) => {
+  await entrar(page)
+  await page.getByRole('button', { name: '+ Registrar proyecto' }).click()
+  await page.getByLabel(/Notion del proyecto/).fill('https://app.notion.com/p/grupo-prueba/G99-Proyecto-0123456789abcdef0123456789abcdef')
+  await page.getByRole('button', { name: 'Verificar acceso' }).click()
+  // Sin una integración que vea esa página, el sistema lo dice y explica qué hacer.
+  await expect(page.locator('.error')).toContainText(/integración|acceso|consultar Notion/)
+  await page.screenshot({ path: 'test-results-api/10_verificar_notion.png', fullPage: true })
 })

@@ -2,19 +2,48 @@
 """TA-007 · Adaptador real de Notion.
 
 Implementa el puerto FuenteEvidencia (puertos.py) reutilizando el cliente
-de EN-002. `referencia` es el ID de la base de datos de tareas.
+de EN-002. `referencia` es el enlace (o el id) de la base de tareas o de la
+página que la contiene, por ejemplo la página de un grupo en el Notion del
+docente. Se prueban los tokens configurados en orden (tokens_para_base): el
+primero que ve la base es el que se usa.
 """
 from __future__ import annotations
 
 from app.modulos.evidencias.adaptadores.notion.cliente import (  # noqa: F401
     NotionClient,
+    NotionSinToken,
     cargar_config,  # se conserva: las pruebas lo reemplazan aquí
+    es_sin_acceso,
     token_para_base,
+    tokens_para_base,
 )
 from app.modulos.evidencias.referencias import base_notion
 from app.modulos.evidencias.dominio import EvidenciaNotion
 
 LIMITE_TAREAS = 20  # Criterio de aceptación de TA-007: las 20 tareas demo
+_POR_DEFECTO = object()
+
+
+def con_cada_token(base: str, operacion):
+    """Ejecuta `operacion(cliente)` con cada token hasta que uno tenga acceso.
+
+    Si ningún token ve la base, se lanza el error del último intento (sin el
+    token en el mensaje). Otros errores (red, 5xx) se lanzan de inmediato.
+    """
+    tokens = tokens_para_base(base)
+    if not tokens:
+        tokens = [cargar_config()["token"]] if cargar_config()["token"] else []
+    if not tokens:
+        raise NotionSinToken("Falta NOTION_TOKEN.")
+    ultimo_error: Exception | None = None
+    for token in tokens:
+        try:
+            return operacion(NotionClient(token=token))
+        except Exception as error:  # noqa: BLE001 - se decide abajo si se reintenta
+            if not es_sin_acceso(error):
+                raise
+            ultimo_error = error
+    raise ultimo_error
 
 
 def _normalizar_tarea(tarea: dict, proyecto_id: int) -> EvidenciaNotion:
@@ -37,15 +66,22 @@ class FuenteEvidenciaNotion:
     manejarlo (ver agentes/agente_notion.py).
     """
 
+    def __init__(self, limite_por_defecto: int | None = LIMITE_TAREAS):
+        # El Agente Notion (TA-007) y la pestaña Notion piden pocas tareas; la
+        # supervisión necesita todas para que I1–I3 sean del Backlog completo
+        # (ver supervision/sources.py).
+        self.limite_por_defecto = limite_por_defecto
+
     def obtener_evidencias(
         self,
         referencia: str,
         proyecto_id: int,
         *,
-        limite: int | None = LIMITE_TAREAS,
+        limite: int | None = _POR_DEFECTO,  # type: ignore[assignment]
         desde: str | None = None,
     ) -> list[EvidenciaNotion]:
+        if limite is _POR_DEFECTO:
+            limite = self.limite_por_defecto
         base = base_notion(referencia)
-        cliente = NotionClient(token=token_para_base(base))
-        tareas = cliente.tareas(base, desde=desde, maximo=limite)
+        tareas = con_cada_token(base, lambda cliente: cliente.tareas(base, desde=desde, maximo=limite))
         return [_normalizar_tarea(t, proyecto_id) for t in tareas]

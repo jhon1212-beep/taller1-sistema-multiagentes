@@ -58,7 +58,11 @@ def build_source_adapters(mode: str | None = None) -> Mapping[str, FuenteEvidenc
 
         return {
             "github": FuenteEvidenciaGitHub(),
-            "notion": FuenteEvidenciaNotion(),
+            # La supervisión lee el Backlog completo (no solo las 20 tareas de la
+            # pestaña Notion); si no, I1–I3 saldrían de una muestra parcial.
+            "notion": FuenteEvidenciaNotion(
+                limite_por_defecto=int(os.getenv("SUPERVISION_LIMITE_TAREAS", "500"))
+            ),
             "drive": FuenteEvidenciaDrive(),
         }
     if mode == "dataset":

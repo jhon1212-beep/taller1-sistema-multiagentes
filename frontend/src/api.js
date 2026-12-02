@@ -95,6 +95,13 @@ export const desactivarProyecto = (id) => api.patch(`/proyectos/${id}/desactivar
 export const reactivarProyecto = (id) => api.patch(`/proyectos/${id}/reactivar`)
 
 /**
+ * HU-002 · Verifica el enlace de Notion del formulario (base o página del grupo).
+ * { ok, titulo, tareas, es_pagina, columnas: {...}, avisos: [...] } o { ok: false, motivo, mensaje }
+ */
+export const verificarNotion = (enlace, opciones) =>
+  api.post('/fuentes/notion/verificar', { enlace }, opciones)
+
+/**
  * HU-004 · Tareas del proyecto desde Notion.
  * { estado: 'ok' | 'fallo', error, total, resumen, tareas: [...] }
  */
