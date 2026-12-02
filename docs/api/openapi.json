@@ -557,6 +557,52 @@
         }
       }
     },
+    "/proyectos/{proyecto_id}/integrantes": {
+      "get": {
+        "tags": [
+          "evidencias"
+        ],
+        "summary": "Avance Integrantes",
+        "description": "Avance y participación por integrante, con el detalle de lo que hizo cada uno.\n\nUsa la evidencia guardada en la última supervisión (la misma de las pestañas\nGitHub, Notion y Drive) y los integrantes registrados en el proyecto.",
+        "operationId": "avance_integrantes_proyectos__proyecto_id__integrantes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proyecto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Proyecto Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/fuentes/notion/verificar": {
       "post": {
         "tags": [

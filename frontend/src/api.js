@@ -117,6 +117,14 @@ export const obtenerCommits = (proyectoId, opciones) =>
 export const obtenerDocumentos = (proyectoId, opciones) =>
   api.get(`/proyectos/${proyectoId}/documentos`, opciones)
 
+/**
+ * Avance por integrante (evidencia guardada de GitHub, Notion y Drive).
+ * { totales, integrantes: [{ nombre, alias, fuentes, tareas, avance_tareas_pct, commits,
+ *   documentos, participacion_pct, resumen: { tareas, commits, documentos } }] }
+ */
+export const obtenerIntegrantes = (proyectoId, opciones) =>
+  api.get(`/proyectos/${proyectoId}/integrantes`, opciones)
+
 // -- Sprint 2 · Supervisión (TA-022, módulo supervision) -------------------------
 
 /**

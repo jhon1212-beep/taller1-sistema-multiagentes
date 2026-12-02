@@ -71,3 +71,18 @@ plantilla del docente sin cambiar su enlace:
   «Fecha fin (texto)».
 - **Status** tiene las opciones del docente; cada tarea tomó el estado, las fechas y los SP de la
   base del docente.
+
+## 7. Avance por integrante (pestaña «Integrantes»)
+
+Usa la evidencia guardada en la última supervisión y los integrantes registrados en el proyecto:
+
+| Dato | Cálculo |
+|---|---|
+| Avance de sus tareas | Tareas en «Listo» / tareas que tiene asignadas en Notion |
+| Participación | Tareas, commits y documentos suyos / total del equipo (una tarea con dos responsables cuenta para ambos) |
+| Resumen | Todas sus tareas (con estado, fecha límite y si está vencida), commits y documentos |
+
+Los nombres de GitHub, Notion y Drive se unen solo cuando coinciden (todas las palabras del
+nombre más corto están en el más largo, sin importar mayúsculas ni tildes; un apellido solo se
+une si identifica a una sola persona). Un usuario de GitHub con otro nombre aparece en su propia
+fila: no se adivina a quién corresponde.
