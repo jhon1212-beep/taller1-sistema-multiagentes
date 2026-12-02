@@ -249,8 +249,9 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
             {campo('selector', 'Elemento a verificar (selector CSS)')}
           </div>
           <p className="small muted">
-            Ejemplo: h1 o #formulario-login. La verificación automática se representa con datos
-            simulados.
+            {API_ACTIVA
+              ? 'El sistema abre la URL con un navegador y comprueba que el elemento aparezca. Ejemplo: h1 o #formulario-login.'
+              : 'Ejemplo: h1 o #formulario-login. En la demostración la verificación se representa con datos simulados.'}
           </p>
         </article>
 

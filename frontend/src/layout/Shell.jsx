@@ -1,4 +1,5 @@
 /** TA-005 · Marco de la aplicación: barra lateral + contenido. */
+import { useState } from 'react'
 import { API_ACTIVA } from '../api.js'
 import { Boton } from '../componentes/UI.jsx'
 
@@ -10,20 +11,40 @@ const SECCIONES = [
 ]
 
 export default function Shell({ ruta, email, onNavegar, onSalir, children }) {
+  // En el teléfono el menú se pliega bajo el botón «Menú»; en escritorio siempre se ve.
+  const [abierto, setAbierto] = useState(false)
+  const ir = destino => {
+    setAbierto(false)
+    onNavegar(destino)
+  }
+
   return (
     <div className="shell">
-      <aside>
-        <div className="brand">
-          ◈ AgenteSeguimiento
-          <small>Supervisión académica</small>
+      <a className="saltar" href="#contenido">Saltar al contenido</a>
+      <aside data-abierto={abierto ? 'true' : 'false'}>
+        <div className="aside-cab">
+          <div className="brand">
+            <span className="brand-marca" aria-hidden="true" />
+            AgenteSeguimiento
+            <small>Supervisión académica</small>
+          </div>
+          <button
+            type="button"
+            className="menu-boton"
+            aria-expanded={abierto}
+            aria-controls="menu-docente"
+            onClick={() => setAbierto(a => !a)}
+          >
+            {abierto ? 'Cerrar menú' : 'Menú'}
+          </button>
         </div>
 
-        <nav aria-label="Navegación docente">
+        <nav id="menu-docente" aria-label="Navegación docente">
           {SECCIONES.map(([id, etiqueta]) => (
             <button
               key={id}
               aria-current={ruta === id ? 'page' : undefined}
-              onClick={() => onNavegar(id)}
+              onClick={() => ir(id)}
             >
               {etiqueta}
             </button>
@@ -37,7 +58,7 @@ export default function Shell({ ruta, email, onNavegar, onSalir, children }) {
             <Boton
               variante="secundario"
               aria-current={ruta === 'cuenta' ? 'page' : undefined}
-              onClick={() => onNavegar('cuenta')}
+              onClick={() => ir('cuenta')}
               style={{ marginTop: 'var(--sp-4)' }}
             >
               Cambiar contraseña
@@ -49,7 +70,7 @@ export default function Shell({ ruta, email, onNavegar, onSalir, children }) {
         </div>
       </aside>
 
-      <main>
+      <main id="contenido" tabIndex={-1}>
         {children}
         <div className="pie">
           {API_ACTIVA

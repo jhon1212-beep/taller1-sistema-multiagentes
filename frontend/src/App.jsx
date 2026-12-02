@@ -213,8 +213,11 @@ export default function App() {
 
   const bandaDemo = API_ACTIVA ? (
     <div className="demo">
-      <strong>Conectado al servidor.</strong> Sesión, proyectos, evidencias, indicadores, alertas,
-      historial y validación se leen de la API y de PostgreSQL.
+      <strong>Conectado al servidor.</strong>{' '}
+      <span className="demo-detalle">
+        Sesión, proyectos, evidencias, indicadores, alertas, historial y validación se leen de la API y
+        de PostgreSQL.
+      </span>
     </div>
   ) : (
     <div className="demo">
