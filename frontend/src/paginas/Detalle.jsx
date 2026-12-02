@@ -4,10 +4,11 @@ import {
   API_ACTIVA, ejecutarValidacion, obtenerCommits, obtenerDocumentos,
   obtenerIntegrantes, obtenerTareas, obtenerValidaciones,
 } from '../api.js'
-import { Aviso, Ayuda, Boton, ConAyuda, EnlaceExterno, TituloConAyuda, Encabezado, Estadistica, Pill, Tabla, Tabs, fechaCorta } from '../componentes/UI.jsx'
+import {
+  Aviso, Ayuda, Boton, ConAyuda, EnlaceExterno, Encabezado, ErrorReintentar, Esqueleto, Estadistica, FechaLima,
+  Pill, Tabla, Tabs, TituloConAyuda, Vacio, fechaCorta,
+} from '../componentes/UI.jsx'
 import { COMMITS, DOCUMENTOS, TAREAS, tonoEstado } from '../datos/demo.js'
-import { fechaCorta16 } from '../datos/proyectos_api.js'
-import { fechaHoraUtc } from '../datos/indicadores.js'
 import { duracion, enlaceEvidencia, mensajeError, tipoArchivo } from '../datos/supervision_api.js'
 
 const PESTANAS = {
@@ -84,7 +85,7 @@ function ResumenIntegrante({ integrante, proyecto, onCerrar }) {
         columnas={['Fecha', 'Mensaje', 'GitHub']}
         vacio="No tiene commits guardados con este nombre."
         filas={resumen.commits.map(c => [
-          fechaCorta16(c.fecha), c.mensaje,
+          <FechaLima key="f" valor={c.fecha} />, c.mensaje,
           <EnlaceExterno key={c.sha} href={enlaceEvidencia('github', c.sha, proyecto)}
             descripcion={`Abrir el commit ${c.sha?.slice(0, 7)} en GitHub`} />,
         ])}
@@ -95,7 +96,7 @@ function ResumenIntegrante({ integrante, proyecto, onCerrar }) {
         columnas={['Nombre', 'Última modificación', 'Tipo', 'Drive']}
         vacio="No figura como último editor de ningún documento."
         filas={resumen.documentos.map(d => [
-          d.nombre, fechaCorta16(d.fecha), tipoArchivo(d.tipo),
+          d.nombre, <FechaLima key="f" valor={d.fecha} />, tipoArchivo(d.tipo),
           <EnlaceExterno key={d.id} href={enlaceEvidencia('drive', d.id, proyecto)}
             descripcion={`Abrir «${d.nombre}» en Google Drive`} />,
         ])}
@@ -105,17 +106,18 @@ function ResumenIntegrante({ integrante, proyecto, onCerrar }) {
 }
 
 /** Avance por integrante con filtro, porcentajes y la opción «Resumen». */
-function IntegrantesApi({ proyecto }) {
-  const { datos, error } = useConsulta(obtenerIntegrantes, proyecto.id)
+function IntegrantesApi({ proyecto, onDashboard }) {
+  const { datos, error, reintentar } = useConsulta(obtenerIntegrantes, proyecto.id)
   const [filtro, setFiltro] = useState('')
   const [resumen, setResumen] = useState(null)
 
-  if (error) return <Aviso tipo="error"><b>No se pudo consultar el servidor</b><br />{error}</Aviso>
-  if (!datos) return <p className="muted">Cargando…</p>
+  if (error) return <ErrorReintentar mensaje={error} onReintentar={reintentar} />
+  if (!datos) return <Esqueleto etiqueta="Cargando el avance por integrante…" lineas={5} />
 
   const visibles = datos.integrantes.filter(i => !filtro || i.nombre === filtro)
   const seleccionado = datos.integrantes.find(i => i.nombre === resumen)
   const { totales } = datos
+  const sinEvidencia = totales.tareas + totales.commits + totales.documentos === 0
 
   return (
     <>
@@ -139,6 +141,16 @@ function IntegrantesApi({ proyecto }) {
             </select>
           </label>
         </div>
+
+        {sinEvidencia && (
+          <Vacio
+            titulo="Todavía no hay evidencia guardada"
+            accion={onDashboard && <Boton onClick={onDashboard}>Ir al Dashboard</Boton>}
+          >
+            El avance sale de la última supervisión. Ejecútala desde el Dashboard y vuelve a esta
+            pestaña para ver las tareas, commits y documentos de cada integrante.
+          </Vacio>
+        )}
 
         <Tabla
           columnas={[
@@ -172,6 +184,14 @@ function IntegrantesApi({ proyecto }) {
                 {i.fuentes.length ? i.fuentes.map(f => NOMBRE_FUENTE[f]).join(' · ') : 'Sin evidencia'}
                 {i.registrado ? ' · registrado' : ''}
               </div>
+              {(i.tareas.vencidas > 0 || (i.participacion_pct === 0 && !sinEvidencia)) && (
+                <div className="acciones small">
+                  {i.tareas.vencidas > 0 && (
+                    <Pill tono="bad">{i.tareas.vencidas === 1 ? '1 tarea vencida' : `${i.tareas.vencidas} tareas vencidas`}</Pill>
+                  )}
+                  {i.participacion_pct === 0 && !sinEvidencia && <Pill tono="warn">Sin participación</Pill>}
+                </div>
+              )}
             </div>,
             <div key="a">
               <Porcentaje valor={i.avance_tareas_pct} />
@@ -202,6 +222,7 @@ function IntegrantesApi({ proyecto }) {
 function TareasNotionApi({ proyecto }) {
   const [datos, setDatos] = useState(null)
   const [error, setError] = useState(null)
+  const [intento, setIntento] = useState(0)
 
   useEffect(() => {
     const control = new AbortController()
@@ -213,7 +234,7 @@ function TareasNotionApi({ proyecto }) {
         if (e.name !== 'AbortError') setError(e.message)
       })
     return () => control.abort()
-  }, [proyecto.id])
+  }, [proyecto.id, intento])
 
   return (
     <article className="card">
@@ -226,15 +247,9 @@ function TareasNotionApi({ proyecto }) {
         {datos?.estado === 'ok' && <Pill tono="ok">{datos.total} tareas</Pill>}
       </div>
 
-      {!datos && !error && <p className="muted">Cargando tareas…</p>}
+      {!datos && !error && <Esqueleto etiqueta="Leyendo las tareas de Notion…" lineas={6} />}
 
-      {error && (
-        <Aviso tipo="error">
-          <b>No se pudo consultar el servidor</b>
-          <br />
-          {error}
-        </Aviso>
-      )}
+      {error && <ErrorReintentar mensaje={error} onReintentar={() => setIntento(n => n + 1)} />}
 
       {datos?.estado === 'fallo' && (
         <Aviso tipo="error">
@@ -258,7 +273,7 @@ function TareasNotionApi({ proyecto }) {
               <Pill key={t.id} tono={t.estado === 'Listo' ? 'ok' : t.estado === 'En curso' ? 'warn' : 'neutro'}>
                 {t.estado ?? 'Sin estado'}
               </Pill>,
-              t.fecha_limite ?? '—',
+              t.fecha_limite ? fechaCorta(t.fecha_limite) : '—',
               <EnlaceExterno key={`n-${t.id}`} href={enlaceEvidencia('notion', t.id, proyecto)}
                 descripcion={`Abrir la tarea «${t.tarea}» en Notion`} />,
             ])}
@@ -272,6 +287,7 @@ function TareasNotionApi({ proyecto }) {
 /** TA-039 · Lee una lista del backend y la cancela si cambia el proyecto o se cierra la vista. */
 function useConsulta(consulta, proyectoId) {
   const [estado, setEstado] = useState({ datos: null, error: null })
+  const [intento, setIntento] = useState(0)
   useEffect(() => {
     const control = new AbortController()
     setEstado({ datos: null, error: null })
@@ -281,13 +297,13 @@ function useConsulta(consulta, proyectoId) {
         if (e.name !== 'AbortError') setEstado({ datos: null, error: e.message })
       })
     return () => control.abort()
-  }, [consulta, proyectoId])
-  return estado
+  }, [consulta, proyectoId, intento])
+  return { ...estado, reintentar: () => setIntento(n => n + 1) }
 }
 
 /** Tarjeta común de una fuente leída de la API: cabecera, carga, error y tabla. */
 function FuenteApi({ eyebrow, titulo, descripcion, unidad, estado, columnas, filas }) {
-  const { datos, error } = estado
+  const { datos, error, reintentar } = estado
   return (
     <article className="card">
       <div className="head">
@@ -302,15 +318,9 @@ function FuenteApi({ eyebrow, titulo, descripcion, unidad, estado, columnas, fil
         )}
       </div>
 
-      {!datos && !error && <p className="muted">Cargando…</p>}
+      {!datos && !error && <Esqueleto etiqueta={`Cargando ${unidad}…`} lineas={6} />}
 
-      {error && (
-        <Aviso tipo="error">
-          <b>No se pudo consultar el servidor</b>
-          <br />
-          {error}
-        </Aviso>
-      )}
+      {error && <ErrorReintentar mensaje={error} onReintentar={reintentar} />}
 
       {datos && datos.estado_fuente === 'no_configurada' && (
         <Aviso>
@@ -322,7 +332,7 @@ function FuenteApi({ eyebrow, titulo, descripcion, unidad, estado, columnas, fil
         <Aviso>La fuente todavía no se ha sincronizado con éxito; se muestra lo último guardado.</Aviso>
       )}
 
-      {datos && datos.estado_fuente !== 'no_configurada' && <Tabla columnas={columnas} filas={filas(datos.items)} vacio="Todavía no hay registros guardados." />}
+      {datos && datos.estado_fuente !== 'no_configurada' && <Tabla columnas={columnas} filas={filas(datos.items)} vacio="Todavía no hay registros guardados: se guardan al ejecutar la supervisión desde el Dashboard." />}
     </article>
   )
 }
@@ -333,12 +343,12 @@ function CommitsApi({ proyecto }) {
     <FuenteApi
       eyebrow="HU-003 · CP-06"
       titulo="Commits de GitHub"
-      descripcion="Últimos commits guardados del proyecto, del más reciente al más antiguo. Fechas en UTC."
+      descripcion="Últimos commits guardados del proyecto, del más reciente al más antiguo. Fechas en hora de Lima."
       unidad="commits"
       estado={estado}
       columnas={['Autor', 'Fecha', 'Mensaje', 'SHA corto', 'GitHub']}
       filas={items => items.map(c => [
-        c.autor, fechaCorta16(c.fecha), c.mensaje, <code key={c.sha}>{c.sha.slice(0, 7)}</code>,
+        c.autor, <FechaLima key="f" valor={c.fecha} />, c.mensaje, <code key={c.sha}>{c.sha.slice(0, 7)}</code>,
         <EnlaceExterno key={`g-${c.sha}`} href={enlaceEvidencia('github', c.sha, proyecto)}
           descripcion={`Abrir el commit ${c.sha.slice(0, 7)} en GitHub`} />,
       ])}
@@ -352,12 +362,12 @@ function DocumentosApi({ proyecto }) {
     <FuenteApi
       eyebrow="HU-005 · CP-04"
       titulo="Documentación de Google Drive"
-      descripcion="Documentos guardados de la carpeta del proyecto, del más reciente al más antiguo. Fechas en UTC."
+      descripcion="Documentos guardados de la carpeta del proyecto, del más reciente al más antiguo. Fechas en hora de Lima."
       unidad="documentos"
       estado={estado}
       columnas={['Nombre', 'Último editor', 'Última modificación', 'Tipo', 'Drive']}
       filas={items => items.map(d => [
-        d.nombre, d.ultimo_editor, fechaCorta16(d.fecha), tipoArchivo(d.tipo),
+        d.nombre, d.ultimo_editor, <FechaLima key="f" valor={d.fecha} />, tipoArchivo(d.tipo),
         <EnlaceExterno key={`d-${d.id}`} href={enlaceEvidencia('drive', d.id, proyecto)}
           descripcion={`Abrir «${d.nombre}» en Google Drive`} />,
       ])}
@@ -374,6 +384,7 @@ function ValidacionApi({ proyecto }) {
   const [datos, setDatos] = useState(null)
   const [error, setError] = useState('')
   const [ejecutando, setEjecutando] = useState(false)
+  const [intento, setIntento] = useState(0)
 
   useEffect(() => {
     const control = new AbortController()
@@ -383,7 +394,7 @@ function ValidacionApi({ proyecto }) {
       .then(setDatos)
       .catch(e => { if (e.name !== 'AbortError') setError(mensajeError(e, 'No se pudo leer la validación')) })
     return () => control.abort()
-  }, [proyecto.id])
+  }, [proyecto.id, intento])
 
   async function ejecutar() {
     setEjecutando(true)
@@ -431,11 +442,15 @@ function ValidacionApi({ proyecto }) {
         </p>
       )}
 
-      {error && <Aviso tipo="error">{error}</Aviso>}
-      {!datos && !error && <p className="muted">Cargando validaciones…</p>}
+      {error && <ErrorReintentar titulo="Validación funcional" mensaje={error}
+        onReintentar={datos ? undefined : () => setIntento(n => n + 1)} />}
+      {!datos && !error && <Esqueleto etiqueta="Cargando validaciones…" lineas={3} />}
 
       {datos && !ultima && !ejecutando && (
-        <p className="muted">Todavía no hay validaciones de este proyecto.</p>
+        <Vacio titulo="Todavía no hay validaciones de este proyecto">
+          Pulsa «Ejecutar validación» para comprobar que la URL pública responde y muestra el
+          elemento configurado.
+        </Vacio>
       )}
 
       {ultima && (
@@ -443,7 +458,7 @@ function ValidacionApi({ proyecto }) {
           <h3>Último resultado</h3>
           <div className="validacion-resultado">
             <Pill tono={ultima.resultado === 'PASS' ? 'ok' : 'bad'}>{ultima.resultado}</Pill>
-            <span>{fechaHoraUtc(ultima.ejecutada_en)}</span>
+            <FechaLima valor={ultima.ejecutada_en} />
             <span>Duración: {duracion(ultima.duracion_ms)}</span>
             {ultima.captura_url && (
               <a href={ultima.captura_url} target="_blank" rel="noopener noreferrer">Ver captura del fallo</a>
@@ -455,7 +470,7 @@ function ValidacionApi({ proyecto }) {
           <Tabla
             columnas={['Fecha', 'Resultado', 'Duración', 'Ejecución de Actions', 'Captura']}
             filas={datos.items.map(v => [
-              fechaHoraUtc(v.ejecutada_en),
+              <FechaLima key={`f${v.id}`} valor={v.ejecutada_en} />,
               <Pill key={v.id} tono={v.resultado === 'PASS' ? 'ok' : 'bad'}>{v.resultado}</Pill>,
               duracion(v.duracion_ms),
               // El ejecutor local usa ids negativos para no confundirse con un run de Actions.
@@ -473,11 +488,22 @@ function ValidacionApi({ proyecto }) {
 
 /** Cifras del Resumen leídas de la API (los datos de ejemplo solo valen para la demostración). */
 function ResumenApi({ proyecto }) {
-  const commits = useConsulta(obtenerCommits, proyecto.id).datos
-  const tareas = useConsulta(obtenerTareas, proyecto.id).datos
-  const documentos = useConsulta(obtenerDocumentos, proyecto.id).datos
+  const consultaCommits = useConsulta(obtenerCommits, proyecto.id)
+  const consultaTareas = useConsulta(obtenerTareas, proyecto.id)
+  const consultaDocumentos = useConsulta(obtenerDocumentos, proyecto.id)
+  const commits = consultaCommits.datos
+  const tareas = consultaTareas.datos
+  const documentos = consultaDocumentos.datos
+  const fallidas = [consultaCommits, consultaTareas, consultaDocumentos].filter(c => c.error)
   const valor = (dato, f) => (dato ? f(dato) : '…')
   return (
+    <>
+    {fallidas.length > 0 && (
+      <ErrorReintentar
+        mensaje={fallidas[0].error}
+        onReintentar={() => fallidas.forEach(c => c.reintentar())}
+      />
+    )}
     <div className="grid cuatro">
       <Estadistica
         etiqueta="Commits guardados"
@@ -513,6 +539,7 @@ function ResumenApi({ proyecto }) {
         </Ayuda>}
       />
     </div>
+    </>
   )
 }
 
@@ -684,7 +711,7 @@ export default function Detalle({ proyecto, notionFallo, onNotionFallo, onVolver
         </article>
       )}
 
-      {pestana === 'integrantes' && (API_ACTIVA ? <IntegrantesApi proyecto={proyecto} /> : SOLO_CON_API)}
+      {pestana === 'integrantes' && (API_ACTIVA ? <IntegrantesApi proyecto={proyecto} onDashboard={onDashboard} /> : SOLO_CON_API)}
 
       {pestana === 'validacion' && API_ACTIVA && <ValidacionApi proyecto={proyecto} />}
 

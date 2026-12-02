@@ -18,7 +18,7 @@ import Historial from './paginas/Historial.jsx'
 import SistemaVisual from './paginas/SistemaVisual.jsx'
 import Alerta from './paginas/Alerta.jsx'
 import Cuenta from './paginas/Cuenta.jsx'
-import { Aviso, Boton, Encabezado } from './componentes/UI.jsx'
+import { Aviso, Boton, Encabezado, ErrorReintentar, Esqueleto } from './componentes/UI.jsx'
 import {
   API_ACTIVA, alExpirarSesion, cerrarSesionApi, crearProyecto, desactivarProyecto, editarProyecto,
   establecerToken, hayTokenGuardado, obtenerProyectos, reactivarProyecto,
@@ -58,6 +58,7 @@ export default function App() {
   // TA-039 · Con API activa los proyectos salen del servidor; si no, de la demostración.
   const [proyectos, setProyectos] = useState(API_ACTIVA ? [] : PROYECTOS_INICIALES)
   const [cargandoProyectos, setCargandoProyectos] = useState(false)
+  const [errorProyectos, setErrorProyectos] = useState(false)
   const [actual, setActual] = useState(1)
   const [notionFallo, setNotionFallo] = useState(false)
   const [corridas, setCorridas] = useState([])
@@ -134,12 +135,14 @@ export default function App() {
 
   async function cargarProyectos() {
     setCargandoProyectos(true)
+    setErrorProyectos(false)
     try {
       const lista = (await obtenerProyectos()).map(deApi)
       setProyectos(lista)
       setActual(lista[0]?.id ?? 0)
     } catch {
       setAviso('No se pudieron cargar los proyectos desde el servidor.')
+      setErrorProyectos(true)
     } finally {
       setCargandoProyectos(false)
     }
@@ -261,15 +264,25 @@ export default function App() {
 
   const vistas = {
     proyectos: cargandoProyectos ? (
-      <Aviso>Cargando tus proyectos…</Aviso>
+      <Esqueleto etiqueta="Cargando tus proyectos…" lineas={4} />
     ) : (
+      <>
+      {errorProyectos && (
+        <ErrorReintentar
+          titulo="No se pudieron cargar los proyectos desde el servidor"
+          mensaje="Si el servidor está en el plan gratuito, puede tardar hasta un minuto en despertar."
+          onReintentar={cargarProyectos}
+        />
+      )}
       <Proyectos
         proyectos={proyectos}
         onAbrir={id => { setActual(id); setAlertaActual(null); setPestanaDetalle('resumen'); navegar('detalle') }}
         onEditar={id => { setActual(id); navegar('editar') }}
         onNuevo={() => navegar('nuevo')}
         onAlternar={alternarProyecto}
+        onDashboard={id => { setActual(id); navegar('dashboard') }}
       />
+      </>
     ),
     nuevo: <Formulario onGuardar={guardarProyecto} onCancelar={() => navegar('proyectos')} />,
     editar: (

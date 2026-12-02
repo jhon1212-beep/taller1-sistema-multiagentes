@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useId, useRef, useState } from 'react'
+import { fechaHoraLima, haceCuanto } from '../datos/fechas.js'
 
 const clases = (...xs) => xs.filter(Boolean).join(' ')
 
@@ -217,6 +218,73 @@ export function Aviso({ tipo = 'info', children }) {
   )
 }
 
+/**
+ * Marcador de carga con la forma del contenido que viene. El texto queda para
+ * lectores de pantalla; las barras grises son decorativas.
+ */
+export function Esqueleto({ etiqueta = 'Cargando…', lineas = 3, tarjetas = 0 }) {
+  return (
+    <div className="esqueleto" role="status" aria-live="polite">
+      <span className="solo-lector">{etiqueta}</span>
+      {tarjetas > 0 && (
+        <div className="grid cuatro" aria-hidden="true">
+          {Array.from({ length: tarjetas }, (_, i) => <div key={i} className="card esq-tarjeta" />)}
+        </div>
+      )}
+      {Array.from({ length: lineas }, (_, i) => (
+        <div key={i} className="esq-linea" aria-hidden="true" style={{ width: `${92 - (i % 3) * 14}%` }} />
+      ))}
+    </div>
+  )
+}
+
+/** Error de conexión con la opción de volver a pedir los datos. */
+export function ErrorReintentar({ titulo = 'No se pudo consultar el servidor', mensaje, onReintentar }) {
+  return (
+    <div className="error error-reintentar" role="alert">
+      <div>
+        <b>{titulo}</b>
+        {mensaje && <><br />{mensaje}</>}
+      </div>
+      {onReintentar && <Boton variante="secundario" onClick={onReintentar}>Reintentar</Boton>}
+    </div>
+  )
+}
+
+/** Estado vacío: qué falta y qué hacer, con una acción opcional. */
+export function Vacio({ titulo, children, accion }) {
+  return (
+    <div className="vacio">
+      <b>{titulo}</b>
+      {children && <p className="muted">{children}</p>}
+      {accion}
+    </div>
+  )
+}
+
+/**
+ * Serie corta de valores como línea (sparkline). La descripción con todos los
+ * valores va en aria-label, así que el dibujo no es la única forma de leerla.
+ */
+export function Tendencia({ valores, descripcion, ancho = 120, alto = 28 }) {
+  const puntos = valores.map((v, i) => [i, v]).filter(([, v]) => typeof v === 'number')
+  if (puntos.length < 2) return null
+  const ys = puntos.map(([, v]) => v)
+  const min = Math.min(...ys)
+  const max = Math.max(...ys)
+  const rango = max - min || 1
+  const paso = (ancho - 4) / Math.max(valores.length - 1, 1)
+  const xy = puntos.map(([i, v]) => [2 + i * paso, alto - 3 - ((v - min) / rango) * (alto - 6)])
+  const [ux, uy] = xy[xy.length - 1]
+  return (
+    <svg className="tendencia" viewBox={`0 0 ${ancho} ${alto}`} width={ancho} height={alto}
+      role="img" aria-label={descripcion}>
+      <polyline points={xy.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')} />
+      <circle cx={ux} cy={uy} r="2.5" />
+    </svg>
+  )
+}
+
 /** Campo de formulario con etiqueta asociada. */
 export function Campo({ etiqueta, as = 'input', ayuda, ...props }) {
   const Etiqueta = as
@@ -289,4 +357,16 @@ export function Encabezado({ antetitulo, titulo, descripcion, accion }) {
 export function fechaCorta(iso) {
   const [a, m, d] = String(iso ?? '').split('-')
   return a && m && d ? `${d}/${m}/${a}` : String(iso ?? '')
+}
+
+/** Fecha y hora en Lima con el tiempo transcurrido: «12/10/2026 10:30 · hace 3 días». */
+export function FechaLima({ valor }) {
+  if (!valor) return <span className="muted">—</span>
+  const relativa = haceCuanto(valor)
+  return (
+    <time dateTime={valor} className="fecha-lima">
+      {fechaHoraLima(valor)}
+      {relativa && <small className="muted"> · {relativa}</small>}
+    </time>
+  )
 }

@@ -12,13 +12,15 @@
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:api": "playwright test -c playwright.api.config.js"
+    "test:e2e:api": "playwright test -c playwright.api.config.js",
+    "test:unit": "node --test src/datos/fechas.test.js"
   },
   "dependencies": {
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
     "@vitejs/plugin-react": "^6.1.1",
     "vite": "^8.3.1"

@@ -17,6 +17,7 @@
  * fuentes reales (E2E_PROYECTO) y un corte de hoy o de E2E_CORTE (AAAA-MM-DD).
  * No comparan valores fijos: comprueban que el corte se guarde y se muestre.
  */
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 const CORREO = process.env.E2E_CORREO ?? 'docente@upao.test'
@@ -155,6 +156,7 @@ test('CP-API6 · un proyecto sin carpeta de Drive se registra y la muestra como 
   // Se desactiva para no dejar el proyecto de prueba activo en la lista del docente.
   await page.getByRole('button', { name: /Mis proyectos/ }).first().click()
   await page.locator('.card', { hasText: nombre }).first().getByRole('button', { name: 'Desactivar' }).click()
+  await page.getByRole('button', { name: 'Sí, desactivar' }).click()
 })
 
 test('CP-API7 · commits, tareas y documentos tienen un botón para abrir el original', async ({ page }) => {
@@ -200,6 +202,7 @@ test('CP-API7 · commits, tareas y documentos tienen un botón para abrir el ori
 
   await page.getByRole('button', { name: /Mis proyectos/ }).first().click()
   await page.locator('.card', { hasText: nombre }).first().getByRole('button', { name: 'Desactivar' }).click()
+  await page.getByRole('button', { name: 'Sí, desactivar' }).click()
 })
 
 test('CP-API8 · R5 muestra el motivo de la incoherencia y abre el commit en GitHub', async ({ page }) => {
@@ -240,6 +243,7 @@ test('CP-API8 · R5 muestra el motivo de la incoherencia y abre el commit en Git
 
   await page.getByRole('button', { name: /Mis proyectos/ }).first().click()
   await page.locator('.card', { hasText: nombre }).first().getByRole('button', { name: 'Desactivar' }).click()
+  await page.getByRole('button', { name: 'Sí, desactivar' }).click()
 })
 
 // -- Producción: proyecto con fuentes reales (E2E_DATOS=real) -------------------
@@ -313,4 +317,38 @@ test('CP-API10 · avance por integrante con porcentajes, filtro y resumen', asyn
   await expect(page.getByLabel(`Resumen de ${opciones[1]}`)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Tareas de Notion' })).toBeVisible()
   await page.screenshot({ path: 'test-results-api/12_resumen_integrante.png', fullPage: true })
+})
+
+test('CP-API11 · panel de proyectos, tendencias y accesibilidad WCAG A/AA con datos del servidor', async ({ page }) => {
+  const sinViolaciones = async vista => {
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+    expect(violations.map(v => `${v.id} (${v.impact})`), `Accesibilidad en ${vista}`).toEqual([])
+  }
+  await entrar(page)
+  await abrirDashboard(page)
+  if (!REAL) {
+    await ejecutarCorte(page, '2026-10-06')
+    await ejecutarCorte(page, '2026-10-12')
+    // Con dos cortes o más cada indicador dibuja su evolución y la describe en texto.
+    await expect(page.getByRole('img', { name: /^Evolución de I1 en los últimos \d+ cortes/ })).toBeVisible()
+  }
+  await sinViolaciones('Dashboard')
+  await page.screenshot({ path: 'test-results-api/13_dashboard_tendencias.png', fullPage: true })
+
+  // La tarjeta del proyecto resume la última supervisión guardada.
+  await page.getByRole('button', { name: /Mis proyectos/ }).first().click()
+  const tarjetaProyecto = page.locator('.card', { hasText: PROYECTO }).first()
+  await expect(tarjetaProyecto.getByText(/Último corte: \d{2}\/\d{2}\/\d{4}/)).toBeVisible()
+  await expect(tarjetaProyecto.getByText('Avance (I1)')).toBeVisible()
+  await sinViolaciones('Mis proyectos')
+  await page.screenshot({ path: 'test-results-api/14_mis_proyectos_panel.png', fullPage: true })
+
+  await tarjetaProyecto.getByRole('button', { name: 'Ver proyecto' }).click()
+  await page.getByRole('tab', { name: 'Integrantes' }).click()
+  await expect(page.getByRole('heading', { name: 'Avance por integrante' })).toBeVisible()
+  await sinViolaciones('Integrantes')
+  await page.getByRole('tab', { name: 'GitHub' }).click()
+  await expect(page.getByRole('heading', { name: 'Commits de GitHub' })).toBeVisible()
+  await sinViolaciones('GitHub')
 })

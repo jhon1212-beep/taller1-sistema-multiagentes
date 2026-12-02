@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from 'react'
 import { API_ACTIVA, obtenerHistorial } from '../api.js'
-import { Aviso, Boton, Encabezado, Pill, Tabla } from '../componentes/UI.jsx'
+import { Aviso, Boton, Encabezado, ErrorReintentar, Esqueleto, Pill, Tabla, Vacio } from '../componentes/UI.jsx'
 import { INDICADORES, REGLAS, formatoIndicador } from '../datos/indicadores.js'
 import { diaCorte, duracion, mensajeError } from '../datos/supervision_api.js'
 
@@ -61,6 +61,7 @@ function HistorialApi({ proyecto, onDashboard }) {
   const [datos, setDatos] = useState(null)
   const [error, setError] = useState('')
   const [comparar, setComparar] = useState({ a: null, b: null })
+  const [intento, setIntento] = useState(0)
 
   useEffect(() => {
     if (!proyecto) return undefined
@@ -75,7 +76,7 @@ function HistorialApi({ proyecto, onDashboard }) {
       })
       .catch(e => { if (e.name !== 'AbortError') setError(mensajeError(e, 'No se pudo leer el historial')) })
     return () => control.abort()
-  }, [proyecto])
+  }, [proyecto, intento])
 
   if (!proyecto) {
     return (
@@ -117,14 +118,16 @@ function HistorialApi({ proyecto, onDashboard }) {
         Reporte emitido el {emitido} (hora de Lima). Cada corte corresponde al fin del día indicado.
       </p>
 
-      {error && <Aviso tipo="error">{error}</Aviso>}
-      {!datos && !error && <Aviso>Cargando los cortes del proyecto…</Aviso>}
+      {error && <ErrorReintentar titulo="No se pudo leer el historial" mensaje={error} onReintentar={() => setIntento(n => n + 1)} />}
+      {!datos && !error && <Esqueleto etiqueta="Cargando los cortes del proyecto…" lineas={5} />}
 
       {datos && cortes.length === 0 && (
-        <Aviso>
-          Todavía no hay cortes guardados. Ejecuta la supervisión desde el Dashboard para crear el
-          primero.
-        </Aviso>
+        <Vacio
+          titulo="Todavía no hay cortes guardados"
+          accion={onDashboard && <Boton onClick={onDashboard}>Ir al Dashboard</Boton>}
+        >
+          Ejecuta la supervisión desde el Dashboard para crear el primero.
+        </Vacio>
       )}
 
       {cortes.length > 0 && (
