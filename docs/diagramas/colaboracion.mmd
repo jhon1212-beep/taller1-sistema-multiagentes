@@ -1,0 +1,12 @@
+flowchart LR
+  R[":rutas<br/>POST /consolidacion"] -- "1: run_cutoff(id, refs, corte)" --> S[":SupervisionService"]
+  S -- "2: invoke(estado)" --> G[":Grafo supervisor"]
+  G -- "3a: Send" --> A1[":github_agent"]
+  G -- "3b: Send" --> A2[":notion_agent"]
+  G -- "3c: Send" --> A3[":drive_agent"]
+  A1 -. "4a: evidencias" .-> G
+  A2 -. "4b: evidencias" .-> G
+  A3 -. "4c: evidencias" .-> G
+  G -- "5: calcular(evidencias, corte)" --> M[":motor_indicadores"]
+  G -- "6: generar_lote(alertas)" --> X[":Explicador resiliente"]
+  S -- "7: guardar(indicadores, alertas)" --> Q[":Repositorio SQL"]

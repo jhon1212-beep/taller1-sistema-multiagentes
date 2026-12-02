@@ -1,0 +1,13 @@
+digraph G { rankdir=TB; graph [fontname="Arial", fontsize=12, pad=0.3, nodesep=0.4, ranksep=0.5];
+node [fontname="Courier", fontsize=9, shape=record, style=filled, fillcolor="#eef4fb", color="#1168bd"];
+edge [fontname="Arial", fontsize=8];
+st [label="{SupervisorState (TypedDict)|proyecto_id: int\lfecha_corte: str\lreferencias: dict\levidencias: list (reducer)\lestado_fuentes: dict\lindicadores: dict\lalertas: list\l}"];
+bld [label="{build_supervisor_graph()|adapters: dict[str, FuenteEvidencia]\lexplainer: GeneradorExplicacion\l|returns CompiledGraph\l}"];
+sup [label="{supervisor(state)|valida fecha de corte y referencias\l}"];
+dis [label="{dispatch(state)|plan_sources(state)\l→ list[Send] por fuente\l}"];
+ag [label="{agent node ×3|github_agent · notion_agent · drive_agent\lcall_with_retry(policy)\l}"];
+co [label="{consolidate(state)|deduplica (fuente, id_externo)\lordena por fecha\l}"];
+ev [label="{evaluate(state)|motor_indicadores.calcular()\lI1–I4, R1–R5\l}"];
+ex [label="{explain(state)|Pseudonymizer · generar_lote()\lGemini o plantilla\l}"];
+bld -> sup [label="START"]; sup -> dis [label="conditional_edges"]; dis -> ag [label="Send (paralelo)"]; ag -> co; co -> ev; ev -> ex; ex -> st [label="estado final", style=dashed]; st -> sup [style=invis];
+}

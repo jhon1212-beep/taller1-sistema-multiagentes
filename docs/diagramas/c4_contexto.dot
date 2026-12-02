@@ -1,0 +1,18 @@
+digraph G { rankdir=TB; graph [fontname="Arial", fontsize=12, pad=0.3, nodesep=0.6, ranksep=0.8];
+node [fontname="Arial", fontsize=11, shape=box, style="rounded,filled", penwidth=1.2];
+edge [fontname="Arial", fontsize=9, color="#444444"];
+docente [label="Docente supervisor\n[Persona]\nRevisa el avance y las alertas\nde cada equipo capstone", fillcolor="#08427b", fontcolor=white, shape=box];
+equipo [label="Equipo de estudiantes\n[Persona]\nRegistra su trabajo en\nGitHub, Notion y Drive", fillcolor="#6b8fb5", fontcolor=white];
+sis [label="Sistema multiagente de supervisión\n[Sistema de software]\nIntegra las evidencias, calcula indicadores I1–I4,\nalertas R1–R5 y valida la URL pública", fillcolor="#1168bd", fontcolor=white, width=3.6];
+gh [label="GitHub\n[Sistema externo]\nRepositorio y API REST", fillcolor="#999999", fontcolor=white];
+no [label="Notion\n[Sistema externo]\nTablero de tareas", fillcolor="#999999", fontcolor=white];
+dr [label="Google Drive\n[Sistema externo]\nCarpeta de documentos", fillcolor="#999999", fontcolor=white];
+ge [label="Gemini API\n[Sistema externo]\nRedacta explicaciones", fillcolor="#999999", fontcolor=white];
+ls [label="LangSmith\n[Sistema externo]\nTrazas del grafo", fillcolor="#999999", fontcolor=white];
+web [label="Aplicación pública del equipo\n[Sistema externo]\nURL que se verifica (CP-17)", fillcolor="#999999", fontcolor=white];
+docente -> sis [label="Registra proyectos, ejecuta cortes\ny consulta alertas [HTTPS]"];
+equipo -> gh [label="commits"]; equipo -> no [label="tareas"]; equipo -> dr [label="documentos"];
+sis -> gh [label="Lee commits\n(solo lectura)"]; sis -> no [label="Lee tareas\n(solo lectura)"]; sis -> dr [label="Lee archivos\n(solo lectura)"];
+sis -> ge [label="Envía alertas\nseudonimizadas"]; sis -> ls [label="Registra trazas"]; sis -> web [label="Abre y verifica\n(Playwright)"];
+{rank=same; gh; no; dr;} {rank=same; ge; ls; web;}
+}

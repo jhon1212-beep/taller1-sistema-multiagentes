@@ -1,0 +1,19 @@
+digraph G { rankdir=LR; compound=true; graph [fontname="Arial", fontsize=12, pad=0.3, nodesep=0.25, ranksep=0.6];
+node [fontname="Arial", fontsize=9, shape=box, style="rounded,filled", fillcolor="#85bbf0", penwidth=1];
+edge [fontname="Arial", fontsize=8, color="#444444"];
+spa [label="SPA React", fillcolor="#438dd5", fontcolor=white];
+db [label="PostgreSQL", shape=cylinder, fillcolor="#438dd5", fontcolor=white];
+subgraph cluster_auth { label="Módulo autenticacion (437 líneas)"; style=rounded; color="#1168bd";
+ a_r [label="rutas.py\n/auth/login, /me, /logout, /password"]; a_s [label="servicio.py\nbcrypt + JWT"]; a_p [label="puertos.py\nRepositorioDocentes"]; a_a [label="adaptadores\nsql · memoria · falso"]; a_r->a_s->a_p->a_a; }
+subgraph cluster_proy { label="Módulo proyectos (360 líneas)"; style=rounded; color="#1168bd";
+ p_r [label="rutas.py\nCRUD, desactivar/reactivar"]; p_s [label="servicio.py"]; p_p [label="puertos.py"]; p_a [label="adaptadores\nsql · memoria"]; p_r->p_s->p_p->p_a; }
+subgraph cluster_evi { label="Módulo evidencias (1 763 líneas)"; style=rounded; color="#1168bd";
+ e_r [label="rutas.py · rutas_tareas.py\nrutas_notion.py"]; e_s [label="servicio.py · integrantes.py\nnormalizacion.py · esquema.py"]; e_p [label="puertos.py\nFuenteEvidencia"]; e_a [label="adaptadores\ngithub · notion · drive\ndataset · compuesta · postgres"]; e_r->e_s->e_p->e_a; }
+subgraph cluster_sup { label="Módulo supervision (2 217 líneas)"; style=rounded; color="#1168bd";
+ s_r [label="rutas.py\n/consolidacion, /indicadores\n/alertas, /historial"]; s_sv [label="service.py\nSupervisionService"]; s_g [label="grafo/supervisor.py\nLangGraph (Send)"]; s_m [label="motor_indicadores.py\nI1–I4, R1–R5"]; s_x [label="pseudonymizer.py · explicacion.py\nadaptadores gemini · plantilla · resilient"]; s_q [label="adaptadores/sql.py\nrepositorio de cortes"]; s_r->s_sv->s_g; s_g->s_m; s_g->s_x; s_sv->s_q; }
+subgraph cluster_val { label="Módulo validacion (631 líneas)"; style=rounded; color="#1168bd";
+ v_r [label="rutas.py\n/validaciones"]; v_s [label="servicio.py · revision.py"]; v_a [label="adaptadores\nlocal (Playwright) · github_actions\nsql · memoria · falso"]; v_r->v_s->v_a; }
+spa -> a_r [lhead=cluster_auth]; spa -> p_r [lhead=cluster_proy]; spa -> e_r [lhead=cluster_evi]; spa -> s_r [lhead=cluster_sup]; spa -> v_r [lhead=cluster_val];
+s_g -> e_p [label="usa puerto\nFuenteEvidencia"];
+a_a -> db; p_a -> db; e_a -> db; s_q -> db; v_a -> db;
+}
