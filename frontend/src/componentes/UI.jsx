@@ -5,7 +5,7 @@
  * construirse con estas piezas para que el estilo quede en un solo lugar.
  */
 
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 const clases = (...xs) => xs.filter(Boolean).join(' ')
 
@@ -43,27 +43,84 @@ export function Tarjeta({ titulo, children, ...props }) {
  * aria-describedby lo lea un lector de pantalla.
  */
 export function Ayuda({ id, etiqueta, children }) {
+  // Se muestra al pasar el cursor, al enfocar con el teclado o al tocar (teléfono).
+  // Va en posición fija para que no la recorte una tabla con desplazamiento lateral.
+  const idPropio = useId()
+  const idTexto = id ?? `ayuda${idPropio.replace(/:/g, '')}`
   const [visible, setVisible] = useState(false)
+  const [posicion, setPosicion] = useState(null)
+  const boton = useRef(null)
+
+  useEffect(() => {
+    if (!visible) return undefined
+    const ubicar = () => {
+      const r = boton.current?.getBoundingClientRect()
+      if (!r) return
+      const ancho = Math.min(280, window.innerWidth - 16)
+      setPosicion({ top: r.bottom + 8, left: Math.max(8, Math.min(r.left, window.innerWidth - ancho - 8)), width: ancho })
+    }
+    ubicar()
+    window.addEventListener('scroll', ubicar, true)
+    window.addEventListener('resize', ubicar)
+    return () => {
+      window.removeEventListener('scroll', ubicar, true)
+      window.removeEventListener('resize', ubicar)
+    }
+  }, [visible])
+
   return (
     <span
       className="ayuda"
-      onMouseEnter={() => setVisible(true)}
-      onMouseLeave={() => setVisible(false)}
+      // Solo el ratón abre y cierra al pasar; en pantallas táctiles se abre al tocar
+      // y se cierra al tocar fuera (blur) o con Esc.
+      onPointerEnter={e => { if (e.pointerType === 'mouse') setVisible(true) }}
+      onPointerLeave={e => { if (e.pointerType === 'mouse') setVisible(false) }}
     >
       <button
+        ref={boton}
         type="button"
         className="ayuda-btn"
         aria-label={`Cómo se calcula: ${etiqueta}`}
-        aria-describedby={id}
+        aria-describedby={idTexto}
+        aria-expanded={visible}
         onFocus={() => setVisible(true)}
         onBlur={() => setVisible(false)}
+        onClick={() => setVisible(true)}
         onKeyDown={e => { if (e.key === 'Escape') setVisible(false) }}
       >
         ?
       </button>
-      <span role="tooltip" id={id} className={clases('ayuda-texto', visible && 'ayuda-visible')}>
+      <span
+        role="tooltip"
+        id={idTexto}
+        className={clases('ayuda-texto', visible && 'ayuda-visible')}
+        style={visible && posicion ? { position: 'fixed', top: posicion.top, left: posicion.left, width: posicion.width } : undefined}
+      >
         {children}
       </span>
+    </span>
+  )
+}
+
+/**
+ * Título de sección con su «?» al lado. La ayuda va fuera del título para que
+ * el nombre accesible del título siga siendo solo su texto.
+ */
+export function TituloConAyuda({ as: Etiqueta = 'h2', texto, ayuda, children, ...props }) {
+  return (
+    <div className="titulo-ayuda">
+      <Etiqueta {...props}>{children}</Etiqueta>
+      <Ayuda etiqueta={texto}>{ayuda}</Ayuda>
+    </div>
+  )
+}
+
+/** Título de columna con su «?» al lado. */
+export function ConAyuda({ texto, children }) {
+  return (
+    <span className="con-ayuda">
+      {texto}
+      <Ayuda etiqueta={texto}>{children}</Ayuda>
     </span>
   )
 }
@@ -107,7 +164,7 @@ export function Tabla({ columnas, filas, vacio = 'Sin datos para mostrar.' }) {
     <div className="tabla-wrap">
       <table>
         <thead>
-          <tr>{columnas.map(c => <th key={c}>{c}</th>)}</tr>
+          <tr>{columnas.map((c, i) => <th key={typeof c === 'string' ? c : i}>{c}</th>)}</tr>
         </thead>
         <tbody>
           {filas.map((fila, i) => (
