@@ -136,14 +136,18 @@ class NotionClient:
 NOMBRES_RESPONSABLE = (PROP_RESPONSABLE, "Responsables", "Asignado", "Asignados",
                        "Encargado", "Assignee", "Assignees", "Assign", "Owner", "Person")
 NOMBRES_ESTADO = (PROP_ESTADO, "Estatus", "Status", "State")
-NOMBRES_FECHA_LIMITE = (PROP_FECHA_LIMITE, "Fecha limite", "Fecha de entrega", "Vencimiento",
-                        "Fecha", "Due", "Due date", "Deadline", "Date")
+NOMBRES_FECHA_LIMITE = (PROP_FECHA_LIMITE, "Fecha Fin", "Fecha limite", "Fecha de entrega",
+                        "Vencimiento", "Fecha", "Due", "Due date", "Deadline", "End date", "Date")
+# La plantilla del docente tiene dos fechas (Fecha Inicio y Fecha Fin). Si no hay
+# una columna con nombre conocido, la fecha de inicio nunca se toma como límite.
+_PALABRAS_INICIO = ("inicio", "start", "comienzo")
 
 # Estados equivalentes a los 3 del modelo de datos (Sin empezar, En curso, Listo).
 # Se comparan en minúsculas y sin tildes. Un estado desconocido queda en None.
 ESTADOS = {
     "Listo": ("listo", "done", "complete", "completed", "completado", "completada",
-              "terminado", "terminada", "hecho", "finalizado", "finalizada", "cerrado"),
+              "terminado", "terminada", "hecho", "finalizado", "finalizada", "cerrado",
+              "cerrada", "closed"),
     "En curso": ("en curso", "in progress", "doing", "en progreso", "en proceso",
                  "haciendo", "en revision", "in review", "review"),
     "Sin empezar": ("sin empezar", "not started", "to do", "todo", "to-do", "por hacer",
@@ -181,6 +185,43 @@ def _propiedad(props: dict, nombres: tuple[str, ...], tipos: tuple[str, ...]) ->
     return {}
 
 
+def _fecha_limite(props: dict) -> dict:
+    """Fecha límite por nombre conocido o, si no, la primera fecha que no sea de inicio."""
+    por_nombre = {_sin_tildes(k).lower(): v for k, v in props.items()}
+    for nombre in NOMBRES_FECHA_LIMITE:
+        valor = por_nombre.get(_sin_tildes(nombre).lower())
+        if valor is not None and valor.get("type", "date") == "date":
+            return valor
+    for nombre, valor in props.items():
+        clave = _sin_tildes(nombre).lower()
+        if valor.get("type") == "date" and not any(p in clave for p in _PALABRAS_INICIO):
+            return valor
+    return {}
+
+
+def _responsable_como_texto(props: dict) -> list[str]:
+    """Respaldo cuando el responsable no es de tipo Persona (selección o texto).
+
+    Algunas bases guardan el responsable como una selección con el apellido. Solo
+    se usa si la columna de tipo Persona no existe o está vacía.
+    """
+    claves = {_sin_tildes(n).lower() for n in NOMBRES_RESPONSABLE}
+    for nombre, valor in props.items():
+        clave = _sin_tildes(nombre).lower()
+        if clave not in claves and not clave.startswith("responsable"):
+            continue
+        tipo = valor.get("type")
+        if tipo == "select" and valor.get("select"):
+            return [valor["select"].get("name")]
+        if tipo == "multi_select":
+            return [o.get("name") for o in valor.get("multi_select", []) if o.get("name")]
+        if tipo == "rich_text":
+            texto = "".join(t.get("plain_text", "") for t in valor.get("rich_text", [])).strip()
+            if texto:
+                return [texto]
+    return []
+
+
 def _normalizar_pagina(pagina: dict) -> dict:
     """Página de Notion -> dict plano con las 4 propiedades + fecha de edición."""
     props = pagina.get("properties", {})
@@ -189,12 +230,12 @@ def _normalizar_pagina(pagina: dict) -> dict:
     titulo = "".join(t.get("plain_text", "") for t in titulo_prop.get("title", []))
 
     personas = _propiedad(props, NOMBRES_RESPONSABLE, ("people",)).get("people", [])
-    nombres = [p.get("name") for p in personas if p.get("name")]
+    nombres = [p.get("name") for p in personas if p.get("name")] or _responsable_como_texto(props)
 
     estado_prop = _propiedad(props, NOMBRES_ESTADO, ("status", "select"))
     estado_crudo = (estado_prop.get("status") or estado_prop.get("select") or {}).get("name")
 
-    fecha_prop = _propiedad(props, NOMBRES_FECHA_LIMITE, ("date",))
+    fecha_prop = _fecha_limite(props)
     fecha_limite = (fecha_prop.get("date") or {}).get("start")
 
     return {
