@@ -22,9 +22,12 @@ GitHub y Notion son obligatorias. **Drive es opcional**: si el equipo no usa una
 - Se leen los commits de la rama principal.
 
 ### Notion
-Una integración interna de Notion solo ve su propio espacio de trabajo. Por eso:
+En el formulario se puede pegar el enlace de la **base de tareas** o el de la **página del grupo** que la contiene (por ejemplo, la página de cada grupo en el Notion del docente). Si es una página, el sistema busca dentro la base de tareas (la que se llama Backlog o Tareas; si no hay, la primera), también dentro de columnas. El botón **«Verificar acceso»** del formulario muestra la base encontrada, qué columna se usará para cada dato y qué le falta.
+
+Una integración interna de Notion solo ve su propio espacio de trabajo. El sistema prueba, en orden, los tokens configurados (`NOTION_TOKEN` y los de `NOTION_TOKENS`) y usa el primero que vea el enlace. Por eso:
+- **Páginas del curso en el espacio del docente (recomendado para el piloto):** el docente crea **una** integración interna de solo lectura en su espacio y la conecta a la página principal del curso. Al conectarla a una página, también ve todas sus subpáginas, es decir, las de todos los grupos. Su token se agrega una sola vez en `NOTION_TOKENS` con una clave que no sea un id de base, por ejemplo `{"docente": "<token>"}`. Desde ahí, cualquier enlace de un grupo de ese espacio funciona sin pasos adicionales.
 - **Base dentro del espacio del Grupo 8:** basta con conectarle la integración del sistema (menú «…» → Conexiones). Usa `NOTION_TOKEN`.
-- **Base en el espacio del propio equipo** (lo normal):
+- **Base en el espacio del propio equipo:**
   1. El equipo crea una integración interna en su espacio (Configuración → Conexiones → Desarrollar integraciones), con permiso de solo lectura.
   2. La conecta a su base de tareas (menú «…» → Conexiones).
   3. Entrega el token de la integración por un canal privado.

@@ -1,0 +1,82 @@
+ID,Tareas,Responsable,Status,N° Fase,Fecha Inicio,Fecha Fin,SP
+AR-01,Contrato del módulo evidencias,Chávez,Terminado,Sprint 1,,,0.75
+AR-02,Contrato del módulo supervision,Reyes,Terminado,Sprint 1,,,1
+AR-03,Cliente de API con datos falsos,Mondragón,,Sprint 1,,,0.75
+AR-04,Contrato del módulo autenticacion,Castro,Terminado,Sprint 1,,,0.75
+AR-05,Contrato del módulo validacion,Castro,,Sprint 1,,,0.75
+AR-06,Diseño del estado del grafo,Reyes,Terminado,Sprint 1,,,0.5
+DO-001,Documento de arquitectura y reglas de dependencia,Chávez,Terminado,Sprint 1,2026-10-06,2026-10-07,0.75
+DO-004,Informe del piloto,Chávez,Terminado,Sprint 2,,,1
+DO-005,Documentación técnica del sistema multiagente,Reyes,Sin Empezar,Sprint 2,,,1
+DO-006,Guía de uso para el docente,Mondragón,Sin Empezar,Sprint 2,,,0.75
+DO-007,Documentación técnica de integraciones y despliegue,Chávez,Terminado,Sprint 2,,,0.75
+EN-001,Configurar GitHub REST API,Chávez,Terminado,Sprint 1,2026-09-23,2026-09-24,0.25
+EN-002,Configurar Notion API,Chávez,Terminado,Sprint 1,2026-09-23,2026-09-26,0.25
+EN-003,Configurar Playwright en GitHub Actions,Castro,Terminado,Sprint 1,2026-09-30,2026-10-06,0.5
+EN-004,Configurar Google Drive API v3,Chávez,Terminado,Sprint 2,2026-10-29,2026-11-03,0.5
+EN-UI-001,Definir sistema visual y hoja de estilos base,Mondragón,Terminado,Sprint 1,,,1
+HU-001,Inicio de sesión docente,Castro,Terminado,Sprint 1,2026-10-05,2026-10-06,1.75
+HU-002,Registrar proyecto académico,Chávez,Terminado,Sprint 1,2026-10-12,2026-10-13,1
+HU-003,Consultar commits de GitHub,Mondragón,Terminado,Sprint 1,2026-10-13,2026-10-14,0.5
+HU-004,Consultar tareas de Notion,Mondragón,Terminado,Sprint 1,2026-10-19,2026-10-20,0.25
+HU-005,Consultar documentos de Google Drive,Mondragón,Terminado,Sprint 1,2026-10-26,2026-10-28,0.25
+HU-006,Consultar indicadores I1–I4,Mondragón,Terminado,Sprint 2,2026-11-16,2026-11-17,0.5
+HU-007,Recibir alertas explicables R1–R4,Mondragón,Terminado,Sprint 2,,,1
+HU-008,Consultar validación funcional (CP-17),Castro,Terminado,Sprint 2,,,0.5
+HU-009,Consultar historial y reporte imprimible,Mondragón,Terminado,Sprint 2,,,1
+RN-001,Seguridad de secretos,Reyes y Castro,Terminado,Sprint 1,2026-09-30,2026-10-01,0.5
+RN-002,"Manejo de fallos de GitHub, Notion y Google Drive",Chávez,Terminado,Sprint 2,2026-11-15,2026-11-16,0.75
+RN-003,Trazabilidad de resultados,Castro,Terminado,Sprint 2,,,1
+SP-001,Evaluar LangGraph vs. CrewAI y el uso gratuito de Gemini y LangSmith,Reyes,Terminado,Sprint 1,2026-09-23,2026-09-24,1.5
+SP-002,Confirmar Google Drive como tercera fuente (vs. Jira Cloud),Chávez,Terminado,Sprint 1,2026-09-23,2026-09-24,1
+TA-001,Repositorio base con estructura hexagonal,Chávez,Terminado,Sprint 1,2026-09-24,2026-09-25,1
+TA-002,Prototipo navegable del flujo docente (Figma),Mondragón,Terminado,Sprint 1,2026-09-29,2026-09-30,1.5
+TA-003,Plan de pruebas del Sprint 1 y plantilla de horas,Castro,Terminado,Sprint 1,2026-09-30,2026-11-02,1
+TA-004,Diseñar modelo de datos en PostgreSQL,Chávez,Terminado,Sprint 1,2026-09-28,2026-09-29,1.5
+TA-005,Frontend base y navegación (React),Mondragón,Terminado,Sprint 1,2026-10-07,2026-10-07,2
+TA-006,Adaptador y Agente GitHub,Chávez,Terminado,Sprint 1,2026-10-08,2026-10-08,1
+TA-007,Adaptador y Agente Notion,Chávez,Terminado,Sprint 1,2026-10-12,2026-10-13,1
+TA-008,Casos E2E de inicio de sesión (Playwright),Castro,Terminado,Sprint 1,2026-10-12,2026-10-13,0.5
+TA-010,Normalización y repositorio de evidencias,Chávez,Terminado,Sprint 1,2026-10-13,2026-10-14,1
+TA-011,Revisión de consistencia UI de las pantallas del Sprint 1,Mondragón,Terminado,Sprint 2,2026-10-09,2026-10-12,0.25
+TA-012,POC del grafo con la fuente falsa,Reyes,Terminado,Sprint 1,2026-10-21,2026-10-28,2.5
+TA-013,Pruebas de integración del Sprint 1 (CP-01 a CP-08),Castro,Terminado,Sprint 1,2026-10-29,2026-10-30,1.0
+TA-014,Adaptador y Agente Drive,Chávez,Terminado,Sprint 2,2026-11-04,2026-11-05,1
+TA-015,Implementar Agente Supervisor,Reyes,Terminado,Sprint 1,2026-10-26,2026-10-27,2.5
+TA-016,"Prototipo de Dashboard, Detalle de alerta e Historial (Figma)",Mondragón,Terminado,Sprint 2,2026-10-27,2026-10-29,0.75
+TA-017,Dataset controlado del proyecto demo con fecha de corte fija,Castro,Terminado,Sprint 1,2026-10-22,2026-10-23,1.5
+TA-018,Historial por fecha de corte,Reyes,Terminado,Sprint 2,2026-10-29,2026-11-05,0.75
+TA-019,Motor de indicadores I1–I4 y reglas R1–R4,Reyes,Terminado,Sprint 1,2026-10-30,2026-11-04,2.25
+TA-020,Dashboard consolidado (React),Mondragón,Terminado,Sprint 2,2026-11-06,2026-11-09,1.25
+TA-021,Implementar Agente de Validación,Castro,Terminado,Sprint 2,2026-11-06,2026-11-09,1.5
+TA-022,API de consulta consolidada (FastAPI),Reyes,Terminado,Sprint 2,2026-11-09,2026-11-10,1
+TA-023,Servicio de alertas explicables con datos seudonimizados,Reyes,Terminado,Sprint 2,2026-11-12,2026-11-15,2.25
+TA-024,Revisión de consistencia UI (Sprint 2),Mondragón,Terminado,Sprint 2,,,0.25
+TA-025,"Despliegue gratuito en Vercel, Render y Neon",Chávez,Terminado,Sprint 2,,,1.5
+TA-026,Corrección de defectos críticos del núcleo,Reyes,Terminado,Sprint 2,,,0.5
+TA-027,Pruebas de integración del Sprint 2 (CP-09 a CP-19),Castro,Terminado,Sprint 2,,,1.5
+TA-028,Protocolo de la prueba piloto,Castro,Terminado,Sprint 2,,,0.75
+TA-029,Registrar los 2 proyectos piloto y verificar sus fuentes,Chávez,Terminado,Sprint 2,,,0.75
+TA-030,Ajustes de estabilidad con datos reales,Reyes,Terminado,Sprint 2,,,1.25
+TA-031,Ajustes de usabilidad previos al piloto,Mondragón,Sin Empezar,Sprint 2,,,1
+TA-032,Ejecutar la prueba piloto con el docente Walter Cueva,Castro,Sin Empezar,Sprint 2,,,2.5
+TA-033,Workflow de corte diario (corte.yml),Chávez,Terminado,Sprint 2,,,0.5
+TA-034,Corrección de defectos del módulo evidencias,Chávez,Terminado,Sprint 2,,,0.5
+TA-035,Integración continua (ci.yml),Castro,Terminado,Sprint 1,,,0.75
+TA-036,Conectar los adaptadores reales al Supervisor,Chávez,Terminado,Sprint 2,,,0.75
+TA-037,Pruebas del Supervisor con fuentes reales (CP-10),Reyes,Terminado,Sprint 2,,,0.5
+TA-038,Rutas del módulo evidencias,Chávez,Terminado,Sprint 2,,,0.75
+TA-039,"Conectar inicio de sesión, proyectos y evidencias a la API real",Mondragón,Terminado,Sprint 2,,,0.75
+TA-040,"Conectar dashboard, alertas e historial a la API real",Mondragón,Terminado,Sprint 2,,,0.5
+TA-041,Componentes base,Mondragón,Terminado,Sprint 1,,,1.25
+TA-042,Pantalla de inicio de sesión,Mondragón,Terminado,Sprint 1,,,1
+TA-043,Pantallas Mis proyectos y registro de proyecto,Mondragón,,Sprint 1,,,1.25
+TA-044,Vista de validación funcional,Mondragón,Terminado,Sprint 2,,,0.5
+TA-045,Ajustes de contrato para el frontend,Reyes,Terminado,Sprint 2,,,0.5
+TA-046,Agrupar llamadas a Gemini por proyecto,Reyes,Terminado,Sprint 2,,,0.75
+TA-047,Workflow E2E con parámetros,Castro,,Sprint 2,,,0.75
+TA-048,Repositorio de validaciones,Castro,Terminado,Sprint 2,,,0.5
+TA-049,Automatización de CP-12 a CP-19,Castro,Terminado,Sprint 2,,,1.25
+TA-050,Observación de usabilidad en el piloto,Mondragón,,Sprint 2,,,0.5
+TA-051,Tabulación de resultados del piloto,Castro,,Sprint 2,,,0.5
+TA-052,Regresión final y escaneo de secretos,Castro,,Sprint 2,,,0.75

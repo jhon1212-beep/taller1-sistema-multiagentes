@@ -43,7 +43,7 @@ services:
         sync: false
       - key: NOTION_TOKEN
         sync: false
-      - key: NOTION_TOKENS        # opcional: {"id de base": "token"} para bases de otros equipos
+      - key: NOTION_TOKENS        # opcional: {"docente": "token"} (compartido) o {"id de base": "token"}
         sync: false
       - key: GOOGLE_SERVICE_ACCOUNT_JSON   # opcional: solo si algún proyecto usa Drive
         sync: false

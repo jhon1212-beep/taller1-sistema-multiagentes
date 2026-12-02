@@ -1,5 +1,6 @@
 /** HU-002 · Alta y edición de un proyecto académico. */
 import { useState } from 'react'
+import { API_ACTIVA, verificarNotion } from '../api.js'
 import { Aviso, Boton, Campo, Encabezado } from '../componentes/UI.jsx'
 
 const VACIO = {
@@ -26,11 +27,76 @@ const SERVICIO = {
 }
 const esDelServicio = (clave, valor) => SERVICIO[clave](new URL(valor))
 
+// Qué columna de la base usa el sistema para cada dato (respuesta de la verificación).
+const DATOS_NOTION = [
+  ['tarea', 'Tarea'],
+  ['responsable', 'Responsable'],
+  ['estado', 'Estado'],
+  ['fecha_limite', 'Fecha límite'],
+]
+
+/** Resultado de «Verificar acceso» debajo del campo de Notion. */
+function ResultadoNotion({ verificacion }) {
+  if (verificacion.estado === 'cargando') {
+    return <p className="small muted" role="status">Consultando Notion…</p>
+  }
+  if (verificacion.estado === 'error') {
+    return <Aviso tipo="error">{verificacion.mensaje}</Aviso>
+  }
+  if (verificacion.estado !== 'ok') return null
+  const r = verificacion.datos
+  const columna = clave => {
+    if (clave === 'responsable' && !r.columnas.responsable && r.columnas.responsable_respaldo) {
+      return `${r.columnas.responsable_respaldo} (texto)`
+    }
+    return r.columnas[clave] ?? 'no encontrada'
+  }
+  return (
+    <div className="aviso" role="status">
+      <p>
+        <strong>Base encontrada: «{r.titulo}»</strong> ({r.tareas} tareas)
+        {r.es_pagina ? ' · se tomó de la página que pegaste' : ''}
+      </p>
+      <p className="small">
+        {DATOS_NOTION.map(([clave, nombre]) => `${nombre} → ${columna(clave)}`).join(' · ')}
+      </p>
+      {r.avisos.length > 0 && (
+        <ul className="small">
+          {r.avisos.map(aviso => <li key={aviso}>{aviso}</li>)}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 export default function Formulario({ proyecto, onGuardar, onCancelar }) {
   const [datos, setDatos] = useState({ ...VACIO, ...(proyecto || {}) })
   const [error, setError] = useState('')
   const [invalidos, setInvalidos] = useState({})
+  // Verificación del enlace de Notion: { estado: 'sin' | 'cargando' | 'ok' | 'error', datos, mensaje, enlace }
+  const [verificacion, setVerificacion] = useState({ estado: 'sin' })
+  const [confirmarSinNotion, setConfirmarSinNotion] = useState(false)
   const editando = Boolean(proyecto)
+
+  async function verificarEnlaceNotion(enlace = String(datos.notion ?? '').trim()) {
+    if (!enlace || !esURL(enlace) || !esDelServicio('notion', enlace)) {
+      const resultado = { estado: 'error', enlace, mensaje: 'Pega primero un enlace de Notion (de la base o de la página del grupo).' }
+      setVerificacion(resultado)
+      return resultado
+    }
+    setVerificacion({ estado: 'cargando', enlace })
+    let resultado
+    try {
+      const datosVerificacion = await verificarNotion(enlace)
+      resultado = datosVerificacion.ok
+        ? { estado: 'ok', enlace, datos: datosVerificacion }
+        : { estado: 'error', enlace, mensaje: datosVerificacion.mensaje }
+    } catch (fallo) {
+      resultado = { estado: 'error', enlace, mensaje: `No se pudo verificar: ${fallo.detalle || fallo.message}` }
+    }
+    setVerificacion(resultado)
+    return resultado
+  }
 
   const campo = (clave, etiqueta, type = 'text', ayuda) => (
     <Campo
@@ -41,12 +107,19 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
       aria-invalid={invalidos[clave] ? 'true' : undefined}
       ayuda={ayuda}
       value={datos[clave] ?? ''}
-      onChange={e => setDatos({ ...datos, [clave]: e.target.value })}
+      onChange={e => {
+        setDatos({ ...datos, [clave]: e.target.value })
+        if (clave === 'notion') {
+          setVerificacion({ estado: 'sin' })
+          setConfirmarSinNotion(false)
+        }
+      }}
     />
   )
 
-  function enviar(e) {
+  async function enviar(e) {
     e.preventDefault()
+    const formulario = e.target
     const limpio = Object.fromEntries(
       Object.keys(VACIO).map(k => [k, String(datos[k] ?? '').trim()]),
     )
@@ -84,12 +157,25 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
       setInvalidos(errs)
       setError(mensajes.join(' '))
       const primero = Object.keys(VACIO).find(k => errs[k])
-      requestAnimationFrame(() => e.target.elements[primero]?.focus())
+      requestAnimationFrame(() => formulario.elements[primero]?.focus())
       return
     }
 
     setInvalidos({})
     setError('')
+
+    // Con la API real se comprueba que el sistema vea la base de Notion. Si no la
+    // ve, se avisa y se puede guardar igual con un segundo clic: la fuente quedará
+    // en fallo hasta que se conecte la integración.
+    if (API_ACTIVA && !confirmarSinNotion) {
+      const vigente = verificacion.enlace === limpio.notion && verificacion.estado === 'ok'
+        ? verificacion
+        : await verificarEnlaceNotion(limpio.notion)
+      if (vigente.estado !== 'ok') {
+        setConfirmarSinNotion(true)
+        return
+      }
+    }
     onGuardar(limpio)
   }
 
@@ -129,7 +215,25 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
         <article className="card">
           <h3>2. Fuentes de evidencia</h3>
           {campo('github', 'Repositorio de GitHub', 'url')}
-          {campo('notion', 'Base de tareas de Notion', 'url')}
+          {campo(
+            'notion',
+            'Notion del proyecto',
+            'url',
+            'Pega el enlace de la página del grupo (por ejemplo, la del Notion del docente) o el de su base de tareas (Backlog). La página debe estar conectada a la integración del sistema.',
+          )}
+          {API_ACTIVA && (
+            <div className="acciones">
+              <Boton
+                variante="secundario"
+                type="button"
+                onClick={() => verificarEnlaceNotion()}
+                disabled={verificacion.estado === 'cargando'}
+              >
+                Verificar acceso
+              </Boton>
+            </div>
+          )}
+          <ResultadoNotion verificacion={verificacion} />
           {campo(
             'drive',
             'Carpeta de Google Drive (opcional)',
@@ -151,13 +255,27 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
         </article>
 
         {error && <Aviso tipo="error">{error}</Aviso>}
+        {confirmarSinNotion && (
+          <Aviso>
+            No se pudo verificar Notion. Si guardas igual, la fuente aparecerá como fallida hasta
+            que la página esté conectada a la integración.
+          </Aviso>
+        )}
 
         <div className="acciones">
-          <Boton type="submit">Guardar proyecto</Boton>
+          <Boton type="submit" disabled={verificacion.estado === 'cargando'}>
+            {confirmarSinNotion ? 'Guardar de todos modos' : 'Guardar proyecto'}
+          </Boton>
           <Boton
             variante="secundario"
             type="button"
-            onClick={() => { setDatos({ ...VACIO, ...(proyecto || {}) }); setError(''); setInvalidos({}) }}
+            onClick={() => {
+              setDatos({ ...VACIO, ...(proyecto || {}) })
+              setError('')
+              setInvalidos({})
+              setVerificacion({ estado: 'sin' })
+              setConfirmarSinNotion(false)
+            }}
           >
             Limpiar cambios
           </Boton>

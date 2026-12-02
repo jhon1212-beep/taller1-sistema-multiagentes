@@ -27,7 +27,11 @@ PROP_FECHA_LIMITE = "Fecha límite"
 
 
 class NotionError(Exception):
-    """Fallo genérico de la API (red, 404, 500...)."""
+    """Fallo genérico de la API (red, 404, 500...). `status` es el código HTTP, si lo hubo."""
+
+    def __init__(self, mensaje: str = "", status: int | None = None):
+        super().__init__(mensaje)
+        self.status = status
 
 
 class NotionAuthError(NotionError):
@@ -36,6 +40,19 @@ class NotionAuthError(NotionError):
 
 class NotionSinToken(NotionAuthError):
     """El servidor no tiene un token de Notion configurado para esta base."""
+
+
+class NotionSinBase(NotionError):
+    """El enlace es una página de Notion que no contiene ninguna base de datos."""
+
+
+def es_sin_acceso(error: Exception) -> bool:
+    """True si el error significa que este token no ve la base o la página.
+
+    Notion responde 404 (object_not_found) cuando la integración no tiene
+    acceso, igual que cuando el id no existe; 401/403 si el token no sirve.
+    """
+    return isinstance(error, NotionAuthError) or getattr(error, "status", None) == 404
 
 
 def cargar_config() -> dict:
@@ -66,6 +83,39 @@ def token_para_base(database_id: str) -> str:
     return cargar_config()["token"]
 
 
+def tokens_para_base(database_id: str) -> list[str]:
+    """Tokens a probar, en orden, para leer una base o una página.
+
+    1. El token registrado para esa base en NOTION_TOKENS (si lo hay).
+    2. NOTION_TOKEN (la integración del espacio del equipo).
+    3. El resto de tokens de NOTION_TOKENS. Una clave que no sea un id de base
+       (por ejemplo «docente») registra un token compartido: la integración del
+       espacio del docente, conectada a la página del curso, ve las páginas de
+       todos los grupos y sirve para cualquier enlace de ese espacio.
+    """
+    candidatos = [token_para_base(database_id), cargar_config()["token"]]
+    por_base = os.getenv("NOTION_TOKENS", "").strip()
+    if por_base:
+        try:
+            candidatos.extend(str(v) for v in json.loads(por_base).values())
+        except (ValueError, AttributeError) as err:
+            raise NotionError("NOTION_TOKENS debe ser un JSON {\"id de base\": \"token\"}.") from err
+    vistos: list[str] = []
+    for token in (t.strip() for t in candidatos if t):
+        if token and token not in vistos:
+            vistos.append(token)
+    return vistos
+
+
+# Bloques que pueden contener una base de datos dentro de una página (columnas,
+# desplegables, avisos). No se entra a subpáginas: la base debe estar en la
+# página que se registró.
+_BLOQUES_CONTENEDORES = ("column_list", "column", "toggle", "callout", "synced_block", "quote")
+_PALABRAS_BASE_TAREAS = ("backlog", "tareas", "tasks", "tablero", "sprint", "product backlog")
+_MAX_PROFUNDIDAD = 4
+_MAX_CONSULTAS_PAGINA = 40
+
+
 class NotionClient:
     def __init__(self, token: str, api_url: str = API_URL, timeout: int = 20):
         self.token = (token or "").strip()
@@ -93,20 +143,79 @@ class NotionClient:
         except urllib.error.HTTPError as err:
             if err.code in (401, 403):
                 raise NotionAuthError(
-                    f"Notion rechazó el acceso (HTTP {err.code}) en {ruta}."
+                    f"Notion rechazó el acceso (HTTP {err.code}) en {ruta}.", err.code
                 ) from err
-            raise NotionError(f"HTTP {err.code} al consultar Notion en {ruta}.") from err
+            raise NotionError(f"HTTP {err.code} al consultar Notion en {ruta}.", err.code) from err
         except urllib.error.URLError as err:
             raise NotionError(f"Error de red al consultar Notion: {err.reason}") from err
 
     # -- endpoints --------------------------------------------------------
+    def base(self, referencia_id: str) -> dict:
+        """GET /databases/{id}. Si el id es de una página, busca la base de tareas dentro.
+
+        Acepta el enlace de la base o el de la página del grupo (por ejemplo, la
+        página de cada grupo en el Notion del docente). Devuelve la base tal como
+        la entrega Notion, con «id», «title» y «data_sources».
+        """
+        try:
+            return self._request("GET", f"/databases/{referencia_id}")
+        except NotionAuthError:
+            raise
+        except NotionError as error:
+            # 400: el id es de una página, no de una base. 404: no existe o esta
+            # integración no ve la base; puede ser una página que sí ve.
+            if error.status not in (400, 404):
+                raise
+            try:
+                bases = self.bases_en_pagina(referencia_id)
+            except NotionError:
+                raise error from None
+            if not bases:
+                raise NotionSinBase(
+                    "El enlace es una página de Notion sin ninguna base de datos de tareas."
+                ) from None
+            return self._request("GET", f"/databases/{elegir_base_de_tareas(bases)['id']}")
+
+    def bases_en_pagina(self, pagina_id: str) -> list[dict]:
+        """Bases de datos dentro de una página (incluidas las que están en columnas).
+
+        Devuelve [{"id", "titulo"}] en el orden en que aparecen en la página.
+        """
+        bases: list[dict] = []
+        consultas = 0
+        pendientes = [(pagina_id, 0)]
+        while pendientes and consultas < _MAX_CONSULTAS_PAGINA:
+            bloque_id, profundidad = pendientes.pop(0)
+            cursor = None
+            while consultas < _MAX_CONSULTAS_PAGINA:
+                ruta = f"/blocks/{bloque_id}/children?page_size=100"
+                if cursor:
+                    ruta += f"&start_cursor={cursor}"
+                respuesta = self._request("GET", ruta)
+                consultas += 1
+                for hijo in respuesta.get("results", []):
+                    tipo = hijo.get("type")
+                    if tipo == "child_database":
+                        bases.append({"id": hijo["id"],
+                                      "titulo": (hijo.get("child_database") or {}).get("title", "")})
+                    elif (tipo in _BLOQUES_CONTENEDORES and hijo.get("has_children")
+                          and profundidad < _MAX_PROFUNDIDAD):
+                        pendientes.append((hijo["id"], profundidad + 1))
+                if not respuesta.get("has_more"):
+                    break
+                cursor = respuesta.get("next_cursor")
+        return bases
+
     def data_source_id(self, database_id: str) -> str:
-        """GET /databases/{id} -> id del primer data source."""
-        base = self._request("GET", f"/databases/{database_id}")
-        fuentes = base.get("data_sources") or []
+        """Id del primer data source de la base (o de la base de tareas de la página)."""
+        fuentes = self.base(database_id).get("data_sources") or []
         if not fuentes:
             raise NotionError("La base de Notion no tiene data sources.")
         return fuentes[0]["id"]
+
+    def propiedades(self, data_source_id: str) -> dict:
+        """GET /data_sources/{id} -> columnas de la base ({nombre: {"type": ...}})."""
+        return self._request("GET", f"/data_sources/{data_source_id}").get("properties", {})
 
     def tareas(self, database_id: str, desde: str | None = None,
                maximo: int | None = None) -> list[dict]:
@@ -136,14 +245,18 @@ class NotionClient:
 NOMBRES_RESPONSABLE = (PROP_RESPONSABLE, "Responsables", "Asignado", "Asignados",
                        "Encargado", "Assignee", "Assignees", "Assign", "Owner", "Person")
 NOMBRES_ESTADO = (PROP_ESTADO, "Estatus", "Status", "State")
-NOMBRES_FECHA_LIMITE = (PROP_FECHA_LIMITE, "Fecha limite", "Fecha de entrega", "Vencimiento",
-                        "Fecha", "Due", "Due date", "Deadline", "Date")
+NOMBRES_FECHA_LIMITE = (PROP_FECHA_LIMITE, "Fecha Fin", "Fecha limite", "Fecha de entrega",
+                        "Vencimiento", "Fecha", "Due", "Due date", "Deadline", "End date", "Date")
+# La plantilla del docente tiene dos fechas (Fecha Inicio y Fecha Fin). Si no hay
+# una columna con nombre conocido, la fecha de inicio nunca se toma como límite.
+_PALABRAS_INICIO = ("inicio", "start", "comienzo")
 
 # Estados equivalentes a los 3 del modelo de datos (Sin empezar, En curso, Listo).
 # Se comparan en minúsculas y sin tildes. Un estado desconocido queda en None.
 ESTADOS = {
     "Listo": ("listo", "done", "complete", "completed", "completado", "completada",
-              "terminado", "terminada", "hecho", "finalizado", "finalizada", "cerrado"),
+              "terminado", "terminada", "hecho", "finalizado", "finalizada", "cerrado",
+              "cerrada", "closed"),
     "En curso": ("en curso", "in progress", "doing", "en progreso", "en proceso",
                  "haciendo", "en revision", "in review", "review"),
     "Sin empezar": ("sin empezar", "not started", "to do", "todo", "to-do", "por hacer",
@@ -167,6 +280,15 @@ def normalizar_estado(nombre: str | None) -> str | None:
     return None
 
 
+def elegir_base_de_tareas(bases: list[dict]) -> dict:
+    """Entre las bases de una página, la que parece el Backlog; si no, la primera."""
+    for base in bases:
+        titulo = _sin_tildes(base.get("titulo") or "").lower()
+        if any(palabra in titulo for palabra in _PALABRAS_BASE_TAREAS):
+            return base
+    return bases[0]
+
+
 def _propiedad(props: dict, nombres: tuple[str, ...], tipos: tuple[str, ...]) -> dict:
     """Propiedad por nombre preferido (sin distinguir mayúsculas) o, si no, por tipo."""
     por_nombre = {_sin_tildes(k).lower(): v for k, v in props.items()}
@@ -181,6 +303,43 @@ def _propiedad(props: dict, nombres: tuple[str, ...], tipos: tuple[str, ...]) ->
     return {}
 
 
+def _fecha_limite(props: dict) -> dict:
+    """Fecha límite por nombre conocido o, si no, la primera fecha que no sea de inicio."""
+    por_nombre = {_sin_tildes(k).lower(): v for k, v in props.items()}
+    for nombre in NOMBRES_FECHA_LIMITE:
+        valor = por_nombre.get(_sin_tildes(nombre).lower())
+        if valor is not None and valor.get("type", "date") == "date":
+            return valor
+    for nombre, valor in props.items():
+        clave = _sin_tildes(nombre).lower()
+        if valor.get("type") == "date" and not any(p in clave for p in _PALABRAS_INICIO):
+            return valor
+    return {}
+
+
+def _responsable_como_texto(props: dict) -> list[str]:
+    """Respaldo cuando el responsable no es de tipo Persona (selección o texto).
+
+    Algunas bases guardan el responsable como una selección con el apellido. Solo
+    se usa si la columna de tipo Persona no existe o está vacía.
+    """
+    claves = {_sin_tildes(n).lower() for n in NOMBRES_RESPONSABLE}
+    for nombre, valor in props.items():
+        clave = _sin_tildes(nombre).lower()
+        if clave not in claves and not clave.startswith("responsable"):
+            continue
+        tipo = valor.get("type")
+        if tipo == "select" and valor.get("select"):
+            return [valor["select"].get("name")]
+        if tipo == "multi_select":
+            return [o.get("name") for o in valor.get("multi_select", []) if o.get("name")]
+        if tipo == "rich_text":
+            texto = "".join(t.get("plain_text", "") for t in valor.get("rich_text", [])).strip()
+            if texto:
+                return [texto]
+    return []
+
+
 def _normalizar_pagina(pagina: dict) -> dict:
     """Página de Notion -> dict plano con las 4 propiedades + fecha de edición."""
     props = pagina.get("properties", {})
@@ -189,12 +348,12 @@ def _normalizar_pagina(pagina: dict) -> dict:
     titulo = "".join(t.get("plain_text", "") for t in titulo_prop.get("title", []))
 
     personas = _propiedad(props, NOMBRES_RESPONSABLE, ("people",)).get("people", [])
-    nombres = [p.get("name") for p in personas if p.get("name")]
+    nombres = [p.get("name") for p in personas if p.get("name")] or _responsable_como_texto(props)
 
     estado_prop = _propiedad(props, NOMBRES_ESTADO, ("status", "select"))
     estado_crudo = (estado_prop.get("status") or estado_prop.get("select") or {}).get("name")
 
-    fecha_prop = _propiedad(props, NOMBRES_FECHA_LIMITE, ("date",))
+    fecha_prop = _fecha_limite(props)
     fecha_limite = (fecha_prop.get("date") or {}).get("start")
 
     return {
@@ -204,4 +363,37 @@ def _normalizar_pagina(pagina: dict) -> dict:
         "estado": normalizar_estado(estado_crudo),
         "fecha_limite": fecha_limite,
         "editada": pagina.get("last_edited_time"),
+    }
+
+
+def _nombre_de(props: dict, valor: dict) -> str | None:
+    """Nombre de la columna cuyo objeto es `valor` (el que eligió la búsqueda)."""
+    return next((nombre for nombre, v in props.items() if v is valor), None)
+
+
+def columnas_detectadas(props: dict) -> dict:
+    """Qué columna de la base usa el sistema para cada dato.
+
+    `props` son las columnas del data source ({nombre: {"type": ...}}). Aplica las
+    mismas reglas que la lectura de cada tarea (_normalizar_pagina), para que la
+    verificación del formulario muestre exactamente lo que leerán los agentes.
+    """
+    titulo = next((n for n, v in props.items() if v.get("type") == "title"), None)
+    persona = _nombre_de(props, _propiedad(props, NOMBRES_RESPONSABLE, ("people",)))
+    claves = {_sin_tildes(n).lower() for n in NOMBRES_RESPONSABLE}
+    respaldo = next(
+        (n for n, v in props.items()
+         if n != persona
+         and (_sin_tildes(n).lower() in claves or _sin_tildes(n).lower().startswith("responsable"))
+         and v.get("type") in ("select", "multi_select", "rich_text")),
+        None,
+    )
+    estado = _nombre_de(props, _propiedad(props, NOMBRES_ESTADO, ("status", "select")))
+    fecha = _nombre_de(props, _fecha_limite(props))
+    return {
+        "tarea": titulo,
+        "responsable": persona,
+        "responsable_respaldo": respaldo,
+        "estado": estado,
+        "fecha_limite": fecha,
     }
