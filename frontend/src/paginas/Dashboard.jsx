@@ -4,7 +4,8 @@
  * HU-007 · Lista de alertas R1–R4, filtrable por regla.
  */
 import { useState } from 'react'
-import { ChartColumn } from 'lucide-react'
+import { Activity, CalendarX, ChartColumn, CircleCheck, Clock } from 'lucide-react'
+import { LogoFuente } from '../componentes/Marcas.jsx'
 import { API_ACTIVA } from '../api.js'
 import { Aviso, Ayuda, Barra, Boton, Encabezado, Estadistica, Pill } from '../componentes/UI.jsx'
 import ListaAlertas from '../componentes/ListaAlertas.jsx'
@@ -101,6 +102,8 @@ function DashboardDemo({ proyecto, notionFallo, ultimaCorrida, onSimular, onAler
           <div className="grid cuatro">
             <Estadistica
               etiqueta={`${INDICADORES.I1.etiqueta} (I1)`}
+              icono={CircleCheck}
+              tono="verde"
               valor={formatoIndicador('I1', sup.indicadores.I1)}
               detalle={`${sup.detalle.tareas_listas} de ${sup.detalle.tareas_total} tareas · Notion`}
               ayuda={<AyudaIndicador id="I1" sup={sup} />}
@@ -109,18 +112,24 @@ function DashboardDemo({ proyecto, notionFallo, ultimaCorrida, onSimular, onAler
             </Estadistica>
             <Estadistica
               etiqueta={`${INDICADORES.I2.etiqueta} (I2)`}
+              icono={Clock}
+              tono="azul"
               valor={formatoIndicador('I2', sup.indicadores.I2)}
               detalle="Sin empezar y en curso · Notion"
               ayuda={<AyudaIndicador id="I2" sup={sup} />}
             />
             <Estadistica
               etiqueta={`${INDICADORES.I3.etiqueta} (I3)`}
+              icono={CalendarX}
+              tono="rojo"
               valor={formatoIndicador('I3', sup.indicadores.I3)}
               detalle="Fecha límite anterior al corte · Notion"
               ayuda={<AyudaIndicador id="I3" sup={sup} />}
             />
             <Estadistica
               etiqueta={`${INDICADORES.I4.etiqueta} (I4)`}
+              icono={Activity}
+              tono="violeta"
               valor={formatoIndicador('I4', sup.indicadores.I4)}
               detalle={`Última actividad: ${fechaUtc(sup.detalle.ultima_actividad)}`}
               ayuda={<AyudaIndicador id="I4" sup={sup} />}
@@ -142,7 +151,7 @@ function DashboardDemo({ proyecto, notionFallo, ultimaCorrida, onSimular, onAler
             return (
               <article className="card fuente-card" key={f.id}>
                 <div className="fuente-cab">
-                  <h3>{f.nombre}</h3>
+                  <h3><LogoFuente fuente={f.id} />{f.nombre}</h3>
                   <Pill tono={caida ? 'bad' : 'ok'}>{caida ? 'Integración fallida' : 'Disponible'}</Pill>
                 </div>
                 <p className="muted small">

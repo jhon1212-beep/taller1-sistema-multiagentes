@@ -62,3 +62,9 @@ export function MarcaApp({ size = 28 }) {
     </svg>
   )
 }
+
+/** Logotipo de la fuente por su identificador (github, notion o drive). */
+export function LogoFuente({ fuente, size = 22 }) {
+  const Logo = { github: LogoGithub, notion: LogoNotion, drive: LogoDrive }[fuente]
+  return Logo ? <span className="logo-fuente" aria-hidden="true"><Logo size={size} /></span> : null
+}

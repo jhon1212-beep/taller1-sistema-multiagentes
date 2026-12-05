@@ -166,7 +166,7 @@ export function ConAyuda({ texto, children }) {
 /** Cifra destacada con etiqueta, detalle y ayuda opcionales. */
 export function Estadistica({ etiqueta, valor, detalle, ayuda, icono, tono = 'azul', children }) {
   return (
-    <div className={clases('card stat', icono && 'stat-con-icono')}>
+    <div className={clases('card stat', icono && 'stat-con-icono')} data-tono={icono ? tono : undefined}>
       <div className="stat-cab">
         {icono && <IconoCaja icono={icono} tono={tono} size={20} />}
         <small>
@@ -330,12 +330,14 @@ export function Tendencia({ valores, descripcion, ancho = 120, alto = 28 }) {
 }
 
 /** Campo de formulario con etiqueta asociada. */
-export function Campo({ etiqueta, as = 'input', ayuda, ...props }) {
+export function Campo({ etiqueta, as = 'input', ayuda, icono: Icono, ...props }) {
   const Etiqueta = as
   return (
     <label>
       {etiqueta}
-      <Etiqueta {...props} />
+      {Icono
+        ? <span className="campo-con-icono"><Icono size={18} aria-hidden="true" /><Etiqueta {...props} /></span>
+        : <Etiqueta {...props} />}
       {ayuda && <span className="small muted">{ayuda}</span>}
     </label>
   )
@@ -346,7 +348,7 @@ export function Campo({ etiqueta, as = 'input', ayuda, ...props }) {
  * Empieza oculta. El botón queda fuera del <label> para que el nombre accesible
  * del campo siga siendo solo la etiqueta.
  */
-export function CampoClave({ etiqueta, ayuda, ...props }) {
+export function CampoClave({ etiqueta, ayuda, icono: Icono, ...props }) {
   const id = useId()
   const [visible, setVisible] = useState(false)
   const [mayusculas, setMayusculas] = useState(false)
@@ -354,7 +356,8 @@ export function CampoClave({ etiqueta, ayuda, ...props }) {
   return (
     <div className="campo-clave">
       <label htmlFor={id}>{etiqueta}</label>
-      <div className="campo-clave-entrada">
+      <div className={`campo-clave-entrada${Icono ? ' campo-con-icono' : ''}`}>
+        {Icono && <Icono size={18} aria-hidden="true" />}
         <input
           id={id}
           {...props}
