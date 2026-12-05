@@ -54,13 +54,16 @@ async function ejecutarCorte(page, dia) {
 }
 
 /** Registra un proyecto por el formulario (Drive solo si se indica) y vuelve a Mis proyectos. */
-async function registrarProyecto(page, nombre, { drive = '' } = {}) {
+async function registrarProyecto(page, nombre, { drive = '', github = {} } = {}) {
   await page.getByRole('button', { name: '+ Registrar proyecto' }).click()
   await page.getByLabel('Nombre del proyecto').fill(nombre)
   await page.getByLabel('Curso').fill('Taller Integrador 1')
   await page.getByLabel('Fecha de inicio').fill('2026-09-21')
   await page.getByLabel('Fecha de fin').fill('2026-12-04')
   await page.getByLabel(/Integrantes del equipo/).fill('Integrante 1, Integrante 2')
+  for (const [integrante, usuario] of Object.entries(github)) {
+    await page.getByLabel(integrante, { exact: true }).fill(usuario)
+  }
   await page.getByLabel('Repositorio de GitHub').fill('https://github.com/octocat/Hello-World')
   await page.getByLabel(/Notion del proyecto/).fill('https://www.notion.so/base-demo-0123456789abcdef0123456789abcdef')
   if (drive) await page.getByLabel(/Carpeta de Google Drive/).fill(drive)
@@ -351,4 +354,34 @@ test('CP-API11 · panel de proyectos, tendencias y accesibilidad WCAG A/AA con d
   await page.getByRole('tab', { name: 'GitHub' }).click()
   await expect(page.getByRole('heading', { name: 'Commits de GitHub' })).toBeVisible()
   await sinViolaciones('GitHub')
+})
+
+test('CP-API12 · el usuario de GitHub de cada integrante se guarda y la pestaña Integrantes verifica lo declarado', async ({ page }) => {
+  test.skip(REAL, SOLO_DATASET)
+  await entrar(page)
+  const nombre = `Vínculo GitHub ${Date.now()}`
+  await page.getByRole('button', { name: '+ Registrar proyecto' }).click()
+  await page.getByLabel(/Integrantes del equipo/).fill('Integrante 1, Integrante 2')
+  // Un campo por integrante, con su nombre como etiqueta.
+  await expect(page.getByRole('group', { name: /Usuario de GitHub de cada integrante/ })).toBeVisible()
+  await page.getByRole('button', { name: /Volver a Mis proyectos/ }).click()
+
+  await registrarProyecto(page, nombre, { github: { 'Integrante 1': 'octocat' } })
+  await expect(page.getByText(nombre).first()).toBeVisible()
+  await page.locator('tr, .card', { hasText: nombre }).first().getByRole('button', { name: 'Editar' }).click()
+  await expect(page.getByLabel('Integrante 1', { exact: true })).toHaveValue('octocat')
+  await expect(page.getByLabel('Integrante 2', { exact: true })).toHaveValue('')
+  await page.screenshot({ path: 'test-results-api/13_usuarios_github.png', fullPage: true })
+  await page.getByRole('button', { name: /Volver a Mis proyectos/ }).click()
+
+  // En el proyecto demo, la tabla de verificación aparece debajo del avance.
+  await abrirDashboard(page)
+  await ejecutarCorte(page, '2026-10-12')
+  await page.getByRole('button', { name: /Mis proyectos/ }).first().click()
+  await page.locator('tr, .card', { hasText: PROYECTO }).first().getByRole('button', { name: 'Ver proyecto' }).click()
+  await page.getByRole('tab', { name: 'Integrantes' }).click()
+  const verificacion = page.getByLabel('Verificación de lo declarado en Notion')
+  await expect(verificacion).toBeVisible()
+  await expect(verificacion.getByRole('combobox', { name: /Resultado/ })).toBeVisible()
+  await page.screenshot({ path: 'test-results-api/14_verificacion.png', fullPage: true })
 })

@@ -36,6 +36,7 @@ def test_notion_lee_la_plantilla_en_ingles():
     assert tarea == {
         "id": "pagina-en-1",
         "tarea": "Diseñar login",
+        "codigo": None,
         "responsable": "Ana, Luis",
         "estado": "En curso",
         "fecha_limite": "2026-10-25",

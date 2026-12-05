@@ -250,3 +250,28 @@ def test_r5_se_guarda_y_se_consulta_con_su_motivo():
             s.flush()
             s.delete(s.get(orm.Docente, did))
             s.commit()
+
+
+def test_supervision_lee_todo_el_historial_y_detalle_solo_de_los_recientes(monkeypatch):
+    monkeypatch.setenv("GITHUB_DETALLE_COMMITS", "1")
+    monkeypatch.setattr(adaptador, "cargar_env", lambda: {})
+    pedidos = {}
+
+    def commits(self, repo, desde=None, maximo=None):
+        pedidos["maximo"] = maximo
+        return [{"sha": f"{i:040d}", "mensaje": "m", "autor": "u", "fecha": None} for i in range(5)]
+
+    consultados = []
+    monkeypatch.setattr(GitHubClient, "commits_detallados", commits)
+    monkeypatch.setattr(GitHubClient, "detalle_commit", lambda self, repo, sha: consultados.append(sha) or
+                        {"archivos": ["x.py"], "adiciones": 1, "eliminaciones": 0, "es_merge": False})
+
+    fuente = adaptador.FuenteEvidenciaGitHub(limite_por_defecto=1000, limite_detalle=2)
+    evidencias = fuente.obtener_evidencias("org/repo", 1)
+
+    assert pedidos["maximo"] == 1000 and len(evidencias) == 5
+    assert len(consultados) == 2  # solo los 2 más recientes piden el detalle
+    assert [e.archivos is not None for e in evidencias] == [True, True, False, False, False]
+    # La pestaña GitHub y el Agente GitHub siguen pidiendo 20.
+    adaptador.FuenteEvidenciaGitHub().obtener_evidencias("org/repo", 1)
+    assert pedidos["maximo"] == 20

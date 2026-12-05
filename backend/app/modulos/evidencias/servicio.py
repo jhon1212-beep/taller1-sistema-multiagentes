@@ -40,8 +40,13 @@ def evidencias_del_proyecto(sesion: Session, proyecto_id: int) -> list[dict]:
     ]
 
 
-def integrantes_registrados(sesion: Session, proyecto_id: int) -> list[str]:
+def integrantes_registrados(sesion: Session, proyecto_id: int) -> list[dict]:
+    """[{"nombre", "usuarios_github"}] de los integrantes registrados en el proyecto."""
     from app.compartido.modelos_orm import Integrante
 
-    return list(sesion.scalars(select(Integrante.nombre).where(Integrante.proyecto_id == proyecto_id)))
+    filas = sesion.execute(
+        select(Integrante.nombre, Integrante.usuarios_github)
+        .where(Integrante.proyecto_id == proyecto_id).order_by(Integrante.id)
+    ).all()
+    return [{"nombre": nombre, "usuarios_github": usuarios} for nombre, usuarios in filas]
 

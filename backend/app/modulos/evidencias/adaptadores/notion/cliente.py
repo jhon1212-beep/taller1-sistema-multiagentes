@@ -303,6 +303,38 @@ def _propiedad(props: dict, nombres: tuple[str, ...], tipos: tuple[str, ...]) ->
     return {}
 
 
+# Código de la tarea (por ejemplo «TA-022»): con él se buscan sus commits en GitHub.
+# Solo por nombre: una columna de texto cualquiera no es un código.
+NOMBRES_CODIGO = ("ID", "Código", "Codigo", "Cód", "Cod", "Clave", "Code", "Key")
+
+
+def _propiedad_codigo(props: dict) -> dict:
+    por_nombre = {_sin_tildes(k).lower(): v for k, v in props.items()}
+    for nombre in NOMBRES_CODIGO:
+        valor = por_nombre.get(_sin_tildes(nombre).lower())
+        if valor is not None and valor.get("type") in ("rich_text", "unique_id", "formula", "select"):
+            return valor
+    return {}
+
+
+def _codigo(props: dict) -> str | None:
+    valor = _propiedad_codigo(props)
+    tipo = valor.get("type")
+    if tipo == "rich_text":
+        texto = "".join(t.get("plain_text", "") for t in valor.get("rich_text", []))
+    elif tipo == "unique_id":
+        uid = valor.get("unique_id") or {}
+        numero = uid.get("number")
+        texto = f"{uid['prefix']}-{numero}" if uid.get("prefix") and numero is not None else ""
+    elif tipo == "formula":
+        texto = (valor.get("formula") or {}).get("string") or ""
+    elif tipo == "select":
+        texto = (valor.get("select") or {}).get("name") or ""
+    else:
+        texto = ""
+    return texto.strip() or None
+
+
 def _fecha_limite(props: dict) -> dict:
     """Fecha límite por nombre conocido o, si no, la primera fecha que no sea de inicio."""
     por_nombre = {_sin_tildes(k).lower(): v for k, v in props.items()}
@@ -359,6 +391,7 @@ def _normalizar_pagina(pagina: dict) -> dict:
     return {
         "id": pagina.get("id"),
         "tarea": titulo,
+        "codigo": _codigo(props),
         "responsable": ", ".join(nombres) if nombres else None,
         "estado": normalizar_estado(estado_crudo),
         "fecha_limite": fecha_limite,
@@ -392,6 +425,7 @@ def columnas_detectadas(props: dict) -> dict:
     fecha = _nombre_de(props, _fecha_limite(props))
     return {
         "tarea": titulo,
+        "codigo": _nombre_de(props, _propiedad_codigo(props)),
         "responsable": persona,
         "responsable_respaldo": respaldo,
         "estado": estado,

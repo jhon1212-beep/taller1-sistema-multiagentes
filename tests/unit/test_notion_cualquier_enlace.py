@@ -178,7 +178,7 @@ def test_sin_nombre_conocido_se_elige_la_primera_base():
 
 def test_columnas_de_la_plantilla_del_docente():
     assert columnas_detectadas(ESQUEMA_DOCENTE) == {
-        "tarea": "Tareas", "responsable": "Responsable", "responsable_respaldo": None,
+        "tarea": "Tareas", "codigo": "ID", "responsable": "Responsable", "responsable_respaldo": None,
         "estado": "Status", "fecha_limite": "Fecha Fin",
     }
 
@@ -187,7 +187,7 @@ def test_columnas_con_responsable_como_texto_y_sin_fecha_fin():
     esquema = {"Tarea": {"type": "title"}, "Responsable (texto)": {"type": "select"},
                "Estado": {"type": "select"}, "Fecha inicio": {"type": "date"}}
     assert columnas_detectadas(esquema) == {
-        "tarea": "Tarea", "responsable": None, "responsable_respaldo": "Responsable (texto)",
+        "tarea": "Tarea", "codigo": None, "responsable": None, "responsable_respaldo": "Responsable (texto)",
         "estado": "Estado", "fecha_limite": None,
     }
 
@@ -299,3 +299,39 @@ def test_el_agente_notion_sigue_pidiendo_20_y_la_supervision_el_backlog_completo
     build_source_adapters("real")["notion"].obtener_evidencias(BASE_BACKLOG, 1)
     adaptador.FuenteEvidenciaNotion().obtener_evidencias(BASE_BACKLOG, 1, limite=None)
     assert pedidos == [20, 500, None]
+
+
+# -- código de la tarea (columna ID) ------------------------------------------------
+
+def test_el_codigo_de_la_columna_id_va_delante_del_titulo():
+    from app.modulos.evidencias.adaptadores.notion.adaptador import _normalizar_tarea
+    from app.modulos.evidencias.adaptadores.notion.cliente import _normalizar_pagina
+
+    pagina = _pagina()
+    pagina["properties"]["ID"] = {"type": "rich_text", "rich_text": [{"plain_text": "TA-022"}]}
+    tarea = _normalizar_pagina(pagina)
+    assert tarea["codigo"] == "TA-022"
+    assert _normalizar_tarea(tarea, 1).descripcion == "TA-022 Registrar proyecto"
+
+
+def test_el_codigo_no_se_repite_si_el_titulo_ya_lo_tiene():
+    from app.modulos.evidencias.adaptadores.notion.adaptador import _normalizar_tarea
+
+    tarea = {"id": "t1", "tarea": "TA-022 Registrar proyecto", "codigo": "TA-022"}
+    assert _normalizar_tarea(tarea, 1).descripcion == "TA-022 Registrar proyecto"
+
+
+def test_codigo_de_tipo_id_unico_de_notion():
+    from app.modulos.evidencias.adaptadores.notion.cliente import _codigo
+
+    assert _codigo({"ID": {"type": "unique_id", "unique_id": {"prefix": "TA", "number": 7}}}) == "TA-7"
+    # Una columna de texto con otro nombre no se toma como código.
+    assert _codigo({"Notas": {"type": "rich_text", "rich_text": [{"plain_text": "TA-1"}]}}) is None
+
+
+def test_aviso_si_la_base_no_tiene_columna_de_codigo():
+    from app.modulos.evidencias.notion_verificacion import avisos
+
+    columnas = columnas_detectadas({k: v for k, v in ESQUEMA_DOCENTE.items() if k != "ID"})
+    assert any("columna de código" in a for a in avisos(columnas, [{"estado": "Listo", "responsable": "Ana"}]))
+    assert not any("columna de código" in a for a in avisos(columnas_detectadas(ESQUEMA_DOCENTE), []))
