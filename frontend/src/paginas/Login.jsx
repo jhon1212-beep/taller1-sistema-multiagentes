@@ -1,6 +1,6 @@
 /** HU-001 · Inicio de sesión del docente. */
 import { useEffect, useState } from 'react'
-import { LogIn } from 'lucide-react'
+import { ChartColumn, LockKeyhole, Mail, Target, Users } from 'lucide-react'
 import { Aviso, Boton, Campo, CampoClave } from '../componentes/UI.jsx'
 import { MarcaApp } from '../componentes/Marcas.jsx'
 import { API_ACTIVA, comprobarServidor, establecerToken, iniciarSesion } from '../api.js'
@@ -112,12 +112,29 @@ export default function Login({ bloqueado = false, onEntrar }) {
           Cada tarea que un estudiante marca como terminada en Notion se cruza con sus commits de
           GitHub y sus documentos, semana a semana.
         </p>
-        <LibroMayor />
+        <div className="login-vitrina">
+          <LibroMayor />
+        </div>
+        <ul className="login-ventajas">
+          <li>
+            <span className="login-ventaja-icono" data-tono="azul"><Target size={22} aria-hidden="true" /></span>
+            <span><b>Supervisión clara</b>Cada alerta con su regla y su evidencia.</span>
+          </li>
+          <li>
+            <span className="login-ventaja-icono" data-tono="verde"><ChartColumn size={22} aria-hidden="true" /></span>
+            <span><b>Avance por cortes</b>Indicadores I1–I4 en cada supervisión.</span>
+          </li>
+          <li>
+            <span className="login-ventaja-icono" data-tono="coral"><Users size={22} aria-hidden="true" /></span>
+            <span><b>Trabajo en equipo</b>Lo que aportó cada integrante.</span>
+          </li>
+        </ul>
       </section>
 
       <div className="card login-card">
+        <span className="login-logo" aria-hidden="true"><MarcaApp size={44} /></span>
         <h2>Iniciar sesión</h2>
-        <p className="muted">Accede a los proyectos que supervisas.</p>
+        <p className="muted">Accede a tu cuenta docente para supervisar proyectos, evidencias y avances.</p>
 
         {bloqueado && (
           <Aviso tipo="error">
@@ -132,15 +149,17 @@ export default function Login({ bloqueado = false, onEntrar }) {
             autoComplete="username"
             required
             autoFocus
+            icono={Mail}
             placeholder={API_ACTIVA ? 'nombre@upao.edu.pe' : 'docente1@demo.test'}
             value={correo}
             onChange={e => setCorreo(e.target.value)}
           />
           <CampoClave
             etiqueta="Contraseña"
+            icono={LockKeyhole}
             autoComplete="current-password"
             required
-            placeholder={API_ACTIVA ? undefined : 'Contraseña de demostración'}
+            placeholder={API_ACTIVA ? 'Contraseña' : 'Contraseña de demostración'}
             value={clave}
             onChange={e => setClave(e.target.value)}
           />
@@ -155,7 +174,7 @@ export default function Login({ bloqueado = false, onEntrar }) {
               El servidor no responde todavía. Puedes intentar ingresar de todos modos.
             </p>
           )}
-          <Boton type="submit" icono={LogIn} disabled={enviando}>
+          <Boton type="submit" className="btn-grande login-entrar" disabled={enviando}>
             {enviando ? 'Ingresando…' : 'Ingresar'}
           </Boton>
         </form>

@@ -11,7 +11,7 @@ import {
 import { COMMITS, DOCUMENTOS, TAREAS, tonoEstado } from '../datos/demo.js'
 import { duracion, enlaceEvidencia, mensajeError, tipoArchivo } from '../datos/supervision_api.js'
 import IntegrantesApi from './Integrantes.jsx'
-import { ArrowLeft, CalendarDays, Clock, FileText, GitCommitHorizontal, Layers, LayoutDashboard, ShieldCheck, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Clock, ExternalLink, FileText, GitCommitHorizontal, Layers, LayoutDashboard, Search, ShieldCheck, Users } from 'lucide-react'
 import { IconoCaja, Iniciales } from '../componentes/UI.jsx'
 import { LogoDrive, LogoGithub, LogoNotion } from '../componentes/Marcas.jsx'
 import { haceCuanto } from '../datos/fechas.js'
@@ -144,8 +144,16 @@ function useConsulta(consulta, proyectoId) {
 }
 
 /** Tarjeta común de una fuente leída de la API: cabecera, carga, error y tabla. */
-function FuenteApi({ eyebrow, titulo, descripcion, unidad, estado, columnas, filas, logo: Logo, cifras }) {
+function FuenteApi({ eyebrow, titulo, descripcion, unidad, estado, columnas, filas, logo: Logo, cifras, textoDe, autorDe, enlace }) {
   const { datos, error, reintentar } = estado
+  // Búsqueda y filtro por autor sobre los registros ya cargados (no hace otra consulta).
+  const [texto, setTexto] = useState('')
+  const [autor, setAutor] = useState('')
+  const items = datos?.items ?? []
+  const autores = autorDe ? [...new Set(items.map(autorDe).filter(Boolean))].sort() : []
+  const buscado = texto.trim().toLowerCase()
+  const visibles = items.filter(i =>
+    (!autor || autorDe(i) === autor) && (!buscado || (textoDe ? textoDe(i) : '').toLowerCase().includes(buscado)))
   return (
     <article className="card">
       <div className="head">
@@ -157,10 +165,18 @@ function FuenteApi({ eyebrow, titulo, descripcion, unidad, estado, columnas, fil
             <p className="muted">{descripcion}</p>
           </div>
         </div>
+        <div className="acciones">
+        {enlace && /^https?:\/\//.test(enlace.href ?? '') && (
+          <a className="btn secundario" href={enlace.href} target="_blank" rel="noreferrer">
+            <ExternalLink size={18} aria-hidden="true" />{enlace.texto}
+            <span className="solo-lectores"> (se abre en otra pestaña)</span>
+          </a>
+        )}
         {datos && datos.estado_fuente === 'no_configurada' && <Pill>No configurada</Pill>}
         {datos && datos.estado_fuente !== 'no_configurada' && (
           <Pill tono={datos.estado_fuente === 'ok' ? 'ok' : 'warn'}>{datos.total} {unidad}</Pill>
         )}
+        </div>
       </div>
 
       {!datos && !error && <Esqueleto etiqueta={`Cargando ${unidad}…`} lineas={6} />}
@@ -181,7 +197,32 @@ function FuenteApi({ eyebrow, titulo, descripcion, unidad, estado, columnas, fil
         <CifrasFuente items={cifras(datos.items)} />
       )}
 
-      {datos && datos.estado_fuente !== 'no_configurada' && <Tabla columnas={columnas} filas={filas(datos.items)} vacio="Todavía no hay registros guardados: se guardan al ejecutar la supervisión desde el Dashboard." />}
+      {datos && datos.estado_fuente !== 'no_configurada' && textoDe && items.length > 0 && (
+        <div className="barra-filtros">
+          <label className="buscador">
+            <span className="solo-lectores">Buscar en {titulo}</span>
+            <span className="campo-con-icono">
+              <Search size={18} aria-hidden="true" />
+              <input type="search" placeholder="Buscar por mensaje, autor o SHA…" value={texto} onChange={e => setTexto(e.target.value)} />
+            </span>
+          </label>
+          {autores.length > 1 && (
+            <label className="filtro-autor">
+              <span className="solo-lectores">Filtrar por autor</span>
+              <span className="campo-con-icono">
+                <Users size={18} aria-hidden="true" />
+                <select value={autor} onChange={e => setAutor(e.target.value)}>
+                  <option value="">Todos los autores</option>
+                  {autores.map(a => <option key={a} value={a}>{a}</option>)}
+                </select>
+              </span>
+            </label>
+          )}
+          {(texto || autor) && <span className="small muted" role="status">{visibles.length} de {items.length}</span>}
+        </div>
+      )}
+
+      {datos && datos.estado_fuente !== 'no_configurada' && <Tabla columnas={columnas} filas={filas(visibles)} vacio={items.length ? 'Ningún registro coincide con la búsqueda.' : 'Todavía no hay registros guardados: se guardan al ejecutar la supervisión desde el Dashboard.'} />}
     </article>
   )
 }
@@ -201,6 +242,9 @@ function CommitsApi({ proyecto }) {
         { icono: Users, tono: 'verde', valor: new Set(items.map(c => c.autor)).size, etiqueta: 'Autores' },
         { icono: Clock, tono: 'naranja', valor: haceCuanto(items[0].fecha) || '—', etiqueta: 'Último commit' },
       ]}
+      textoDe={c => `${c.mensaje} ${c.autor} ${c.sha}`}
+      autorDe={c => c.autor}
+      enlace={{ href: proyecto.github, texto: 'Abrir en GitHub' }}
       columnas={['Autor', 'Fecha', 'Mensaje', 'SHA corto', 'GitHub']}
       filas={items => items.map(c => [
         <Persona key="a" nombre={c.autor} />, <FechaLima key="f" valor={c.fecha} />, c.mensaje, <code key={c.sha}>{c.sha.slice(0, 7)}</code>,

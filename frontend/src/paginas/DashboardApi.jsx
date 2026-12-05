@@ -10,7 +10,8 @@
  * consolidado. Después se vuelven a leer indicadores, alertas e historial.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { Activity, CalendarX, ChartColumn, CircleCheck, Clock } from 'lucide-react'
+import { Activity, CalendarX, ChartColumn, CircleCheck, Clock, ExternalLink } from 'lucide-react'
+import { LogoFuente } from '../componentes/Marcas.jsx'
 import {
   ejecutarConsolidacion, obtenerAlertas, obtenerHistorial, obtenerIndicadores, obtenerValidaciones,
 } from '../api.js'
@@ -324,7 +325,7 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
             return (
               <article className="card fuente-card" key={f.id}>
                 <div className="fuente-cab">
-                  <h3>{f.nombre}</h3>
+                  <h3><LogoFuente fuente={f.id} />{f.nombre}</h3>
                   <Pill tono={e.tono}>{e.texto}</Pill>
                 </div>
                 <p className="muted small">
@@ -336,7 +337,14 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
                         : errorFuente(leida.error)
                       : 'Estado registrado en la última sincronización.'}
                 </p>
-                <small className="muted">Referencia: {proyecto[f.id] || '—'}</small>
+                {/^https?:\/\//.test(proyecto[f.id] ?? '') ? (
+                  <a className="fuente-enlace small" href={proyecto[f.id]} target="_blank" rel="noreferrer">
+                    <ExternalLink size={16} aria-hidden="true" />
+                    Abrir en {f.nombre}<span className="solo-lectores"> (se abre en otra pestaña)</span>
+                  </a>
+                ) : (
+                  <small className="muted">Referencia: {proyecto[f.id] || '—'}</small>
+                )}
               </article>
             )
           })}

@@ -204,7 +204,7 @@ function HistorialApi({ proyecto, onDashboard }) {
             columnas={['Fecha de corte', 'I1', 'I2', 'I3', 'I4', 'Alertas', 'Validación CP-17']}
             filas={cortes.map(c => [
               diaCorte(c.fecha_corte),
-              ...IDS.map(id => formatoIndicador(id, c.indicadores[id])),
+              ...IDS.map(id => <span key={id} className="chip-ind" data-ind={id}>{formatoIndicador(id, c.indicadores[id])}</span>),
               textoAlertas(c),
               textoValidacion(c.validacion),
             ])}

@@ -1,7 +1,7 @@
 /** HU-002 · Listado de proyectos académicos supervisados. */
 import { useEffect, useRef, useState } from 'react'
 import {
-  CalendarDays, Eye, FolderClosed, FolderOpen, Laptop, LayoutGrid, List, Pencil, Plus, Power, Search,
+  Bell, CalendarDays, Eye, FolderClosed, FolderOpen, Laptop, LayoutGrid, List, Pencil, Plus, Power, Search,
   TrendingUp, TriangleAlert, Users,
 } from 'lucide-react'
 import { API_ACTIVA, obtenerHistorial } from '../api.js'
@@ -11,12 +11,24 @@ import { nombresIntegrantes } from '../datos/proyectos_api.js'
 import { formatoIndicador } from '../datos/indicadores.js'
 import { haceCuanto } from '../datos/fechas.js'
 import { diaCorte } from '../datos/supervision_api.js'
+import { FECHA_CORTE, SUPERVISION_DEMO } from '../datos/demo_supervision.js'
 
 /**
  * Resultado de la última supervisión guardada del proyecto (GET /historial):
  * avance I1, alertas y la validación CP-17 de ese día. Solo con la API.
  */
 /** Última supervisión de cada proyecto (GET /historial), compartida por la franja y las tarjetas. */
+// En la maqueta, el «último corte» es el que calculó el motor real (TA-019) sobre el
+// dataset de demostración; un proyecto sin dataset queda «sin supervisión».
+function corteDemo(proyecto) {
+  const sup = SUPERVISION_DEMO[proyecto.id]
+  if (!sup) return { ultimo: null, total: 0 }
+  return {
+    ultimo: { fecha_corte: FECHA_CORTE, indicadores: sup.indicadores, total_alertas: sup.alertas.length, validacion: null },
+    total: 1,
+  }
+}
+
 function useCortes(proyectos) {
   const [cortes, setCortes] = useState({})
   const [intento, setIntento] = useState(0)
@@ -36,6 +48,7 @@ function useCortes(proyectos) {
     }
     return () => control.abort()
   }, [ids, intento]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!API_ACTIVA) return [Object.fromEntries(proyectos.map(p => [p.id, corteDemo(p)])), () => {}]
   return [cortes, () => setIntento(n => n + 1)]
 }
 
@@ -81,6 +94,7 @@ function EstadoCorte({ proyecto, estado = { cargando: true }, onReintentar, onDa
   }
 
   const alertas = ultimo.total_alertas
+  const integrantes = nombresIntegrantes(proyecto.integrantes).length
   const validacion = ultimo.validacion?.resultado
   return (
     <div className="estado-corte">
@@ -93,25 +107,25 @@ function EstadoCorte({ proyecto, estado = { cargando: true }, onReintentar, onDa
           </dd>
         </div>
         <div>
-          <dt>Alertas</dt>
+          <dt><Bell size={16} aria-hidden="true" />Alertas</dt>
           <dd><Pill tono={alertas > 0 ? 'bad' : 'ok'}>{alertas}</Pill></dd>
         </div>
         <div>
-          <dt>CP-17 del día</dt>
-          <dd>
-            {validacion
-              ? <Pill tono={validacion === 'PASS' ? 'ok' : 'bad'}>{validacion}</Pill>
-              : <span className="muted">Sin ejecutar</span>}
-          </dd>
+          <dt><Users size={16} aria-hidden="true" />Equipo</dt>
+          <dd>{integrantes} {integrantes === 1 ? 'integrante' : 'integrantes'}</dd>
         </div>
       </dl>
       <p className="estado-corte-pie">
         <CalendarDays size={16} aria-hidden="true" />
         Último corte: {diaCorte(ultimo.fecha_corte)} ({haceCuanto(ultimo.fecha_corte.slice(0, 10))})
         {' '}· {total} {total === 1 ? 'corte guardado' : 'cortes guardados'}
+        {' '}· CP-17:{' '}
+        {validacion
+          ? <Pill tono={validacion === 'PASS' ? 'ok' : 'bad'}>{validacion}</Pill>
+          : 'sin ejecutar'}
         <Ayuda etiqueta="Última supervisión">
-          Datos del corte más reciente guardado en PostgreSQL: I1 es el porcentaje de tareas en
-          «Listo», «Alertas» suma las reglas R1–R6 que se activaron y «CP-17 del día» es la
+          {API_ACTIVA ? 'Datos del corte más reciente guardado en PostgreSQL:' : 'Corte calculado por el motor de reglas sobre el dataset de demostración:'} I1 es el porcentaje de tareas en
+          «Listo», «Alertas» suma las reglas R1–R6 que se activaron y «CP-17» es la
           verificación de la URL pública ejecutada ese mismo día, si la hubo.
         </Ayuda>
       </p>
@@ -156,11 +170,11 @@ export default function Proyectos({ proyectos, onAbrir, onEditar, onNuevo, onAlt
     { icono: FolderClosed, tono: 'azul', valor: enFiltro.filter(p => p.activo).length, etiqueta: 'Proyectos activos' },
     { icono: Users, tono: 'verde', valor: enFiltro.reduce((n, p) => n + nombresIntegrantes(p.integrantes).length, 0), etiqueta: 'Integrantes' },
   ]
-  if (API_ACTIVA) {
+  {
     const alertas = conCorte.reduce((n, c) => n + (c.total_alertas ?? 0), 0)
     franja.push(
-      { icono: TriangleAlert, tono: 'naranja', valor: conCorte.length ? alertas : '—', etiqueta: 'Alertas (último corte)', alerta: alertas > 0 },
-      { icono: TrendingUp, tono: 'verde', valor: avances.length ? `${Math.round(avances.reduce((a, b) => a + b, 0) / avances.length)} %` : '—', etiqueta: 'Avance promedio (I1)' },
+      { icono: TriangleAlert, tono: 'naranja', valor: conCorte.length ? alertas : '—', etiqueta: 'Alertas abiertas', alerta: alertas > 0 },
+      { icono: TrendingUp, tono: 'verde', valor: avances.length ? `${Math.round(avances.reduce((a, b) => a + b, 0) / avances.length)} %` : '—', etiqueta: 'Avance promedio' },
     )
   }
 
@@ -272,9 +286,7 @@ export default function Proyectos({ proyectos, onAbrir, onEditar, onNuevo, onAlt
                 {p.drive ? <ChipFuente fuente="drive" /> : null}
               </div>
 
-              {API_ACTIVA && (
-                <EstadoCorte proyecto={p} estado={cortes[p.id]} onReintentar={reintentar} onDashboard={onDashboard} />
-              )}
+              <EstadoCorte proyecto={p} estado={cortes[p.id]} onReintentar={reintentar} onDashboard={onDashboard} />
 
               {acciones(p)}
 
