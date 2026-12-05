@@ -1,7 +1,7 @@
 /** HU-002 · Listado de proyectos académicos supervisados. */
 import { useEffect, useRef, useState } from 'react'
 import { API_ACTIVA, obtenerHistorial } from '../api.js'
-import { Aviso, Ayuda, Boton, Encabezado, Pill, Vacio, fechaCorta } from '../componentes/UI.jsx'
+import { Ayuda, Boton, Encabezado, Pill, Vacio, fechaCorta } from '../componentes/UI.jsx'
 import { formatoIndicador } from '../datos/indicadores.js'
 import { haceCuanto } from '../datos/fechas.js'
 import { diaCorte } from '../datos/supervision_api.js'
@@ -128,16 +128,11 @@ export default function Proyectos({ proyectos, onAbrir, onEditar, onNuevo, onAlt
       <Encabezado
         antetitulo="Mis proyectos / Listado"
         titulo="Mis proyectos"
-        descripcion="Organiza las fuentes y supervisa el avance de cada equipo."
+        descripcion="Las fuentes y el avance de cada equipo. Los integrantes no reciben cuentas: solo se supervisa su evidencia."
         accion={<Boton onClick={onNuevo}>+ Registrar proyecto</Boton>}
       />
 
-      <Aviso>
-        Los integrantes forman parte del equipo supervisado. No se crean cuentas ni accesos
-        para ellos.
-      </Aviso>
-
-      <label style={{ maxWidth: '260px' }}>
+      <label className="filtro-proyectos">
         Mostrar
         <select value={filtro} onChange={e => setFiltro(e.target.value)}>
           <option value="activos">Proyectos activos</option>
@@ -165,11 +160,8 @@ export default function Proyectos({ proyectos, onAbrir, onEditar, onNuevo, onAlt
 
               <h2>{p.nombre}</h2>
               <p className="muted">{p.integrantes}</p>
-              <p className="small">
-                {fechaCorta(p.inicio)} → {fechaCorta(p.fin)}
-              </p>
-
-              <div className="acciones small">
+              <div className="acciones small meta-proyecto">
+                <span>{fechaCorta(p.inicio)} → {fechaCorta(p.fin)}</span>
                 <Pill>GitHub</Pill>
                 <Pill>Notion</Pill>
                 {p.drive ? <Pill>Google Drive</Pill> : null}
@@ -184,6 +176,7 @@ export default function Proyectos({ proyectos, onAbrir, onEditar, onNuevo, onAlt
                 </Boton>
                 <Boton
                   variante="secundario"
+                  className="btn-texto"
                   aria-expanded={p.activo ? confirmando === p.id : undefined}
                   onClick={() => (p.activo ? setConfirmando(c => (c === p.id ? null : p.id)) : onAlternar(p.id))}
                 >

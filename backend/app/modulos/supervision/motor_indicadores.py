@@ -173,3 +173,47 @@ def evaluar(evidencias: Iterable[Any], fecha_corte: str) -> dict:
         "indicadores": calcular_indicadores(lista, fecha_corte),
         "alertas": evaluar_reglas(lista, fecha_corte),
     }
+
+
+# -- R6: tarea sin terminar pasada a una semana posterior ---------------------------
+# Regla del docente: si una tarea tomó menos horas, la semana se completa con tareas
+# de la semana siguiente (adelantar sí vale), pero una tarea de la semana 1 no se pasa
+# a la semana 2 para cuadrar las horas. Se compara el plan de cada tarea con el que
+# tenía en el corte anterior (Notion no da el historial de cambios).
+
+def _lunes(valor: str | None) -> date | None:
+    fecha = parsear_fecha(valor)
+    if fecha is None:
+        return None
+    dia = fecha.date()
+    return dia - timedelta(days=dia.weekday())
+
+
+def _semana_del_plan(plan: Mapping[str, Any] | None) -> date | None:
+    plan = plan or {}
+    return _lunes(plan.get("inicio")) or _lunes(plan.get("fin"))
+
+
+def explicar_r6(tarea: str, antes: date, ahora: date) -> str:
+    return (f"La tarea «{tarea}» estaba planificada para la semana del {antes:%d/%m} y ahora figura "
+            f"en la semana del {ahora:%d/%m} sin estar terminada. Una tarea no se pasa a una semana "
+            "posterior para cuadrar las horas; si la semana tuvo horas libres, se completa con "
+            "tareas de la semana siguiente.")
+
+
+def evaluar_r6(evidencias: Iterable[Any], planes_previos: Mapping[str, Mapping[str, Any]]) -> list[Alerta]:
+    """Alertas R6 (con su explicación fija) comparando el plan actual con el anterior."""
+    alertas: list[Alerta] = []
+    for t in evidencias:
+        if _campo(t, "fuente") != "notion" or _campo(t, "estado") == ESTADO_LISTO:
+            continue
+        id_externo = str(_campo(t, "id_externo"))
+        antes = _semana_del_plan(planes_previos.get(id_externo))
+        ahora = _semana_del_plan((_campo(t, "detalle") or {}).get("plan"))
+        if antes and ahora and ahora > antes:
+            alertas.append({
+                "regla": "R6", "fuente": "notion", "evidencia_ids": [id_externo],
+                "explicacion": explicar_r6(_campo(t, "descripcion") or "sin título", antes, ahora),
+                "origen_explicacion": "plantilla",
+            })  # type: ignore[arg-type]
+    return alertas

@@ -17,7 +17,7 @@ from datetime import date, datetime, time, timezone
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import case, delete, func, select, update
+from sqlalchemy import case, delete, func, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -233,10 +233,12 @@ class SqlSupervisionRepository:
                 "estado": _valid_state(getattr(evidence, "estado", None)),
                 "fecha_limite": getattr(evidence, "fecha_limite", None) or None,
                 "tipo_archivo": getattr(evidence, "tipo_archivo", None),
+                "detalle": getattr(evidence, "detalle", None),
             }
 
         if not rows_by_key:
             return {}
+        self._conservar_plan_original(rows_by_key)
 
         source_names = {
             source_id: name
@@ -263,6 +265,7 @@ class SqlSupervisionRepository:
                         "estado",
                         "fecha_limite",
                         "tipo_archivo",
+                        "detalle",
                     )
                 },
             ).returning(
@@ -275,6 +278,37 @@ class SqlSupervisionRepository:
                 evidence_ids[(source_names[source_id], external_id)] = row_id
 
         return evidence_ids
+
+    def _conservar_plan_original(self, rows_by_key: dict[tuple[int, str], dict[str, Any]]) -> None:
+        """Guarda en detalle.plan_original la primera semana planificada de cada tarea.
+
+        La API de Notion no da el historial de una tarea: el plan con que apareció
+        la primera vez se conserva aquí para mostrar si después se movió.
+        """
+        con_plan = {k: r for k, r in rows_by_key.items() if (r.get("detalle") or {}).get("plan")}
+        if not con_plan:
+            return
+        guardados = self._s.execute(
+            select(orm.Evidencia.fuente_id, orm.Evidencia.id_externo, orm.Evidencia.detalle).where(
+                tuple_(orm.Evidencia.fuente_id, orm.Evidencia.id_externo).in_(list(con_plan))
+            )
+        ).all()
+        anteriores = {(f, i): d or {} for f, i, d in guardados}
+        for clave, fila in con_plan.items():
+            previo = anteriores.get(clave, {})
+            fila["detalle"] = {
+                **fila["detalle"],
+                "plan_original": previo.get("plan_original") or previo.get("plan") or fila["detalle"]["plan"],
+            }
+
+    def planes_guardados(self, project_id: int) -> dict[str, dict]:
+        """Plan (inicio/fin) de cada tarea de Notion según el corte anterior (para R6)."""
+        filas = self._s.execute(
+            select(orm.Evidencia.id_externo, orm.Evidencia.detalle)
+            .join(orm.Fuente, orm.Fuente.id == orm.Evidencia.fuente_id)
+            .where(orm.Evidencia.proyecto_id == project_id, orm.Fuente.tipo == "notion")
+        ).all()
+        return {i: d["plan"] for i, d in filas if d and d.get("plan")}
 
     def _upsert_evidence(self, evidence: Evidencia, source_id: int, fallback: datetime) -> int:
         row = insert(orm.Evidencia).values(
@@ -432,7 +466,8 @@ class SqlSupervisionRepository:
         )
         if kind == "notion":
             return EvidenciaNotion(**common, estado=row.estado,
-                                   fecha_limite=row.fecha_limite.isoformat() if row.fecha_limite else None)
+                                   fecha_limite=row.fecha_limite.isoformat() if row.fecha_limite else None,
+                                   detalle=row.detalle)
         if kind == "drive":
             return EvidenciaDrive(**common, tipo_archivo=row.tipo_archivo)
         return Evidencia(**common)

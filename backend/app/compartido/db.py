@@ -16,7 +16,23 @@ _log = logging.getLogger(__name__)
 # backend las crea al iniciar para no caerse. Es idempotente y no toca datos.
 _COLUMNAS_NUEVAS = (
     "ALTER TABLE integrante ADD COLUMN IF NOT EXISTS usuarios_github VARCHAR(255)",  # 0003
+    "ALTER TABLE evidencia ADD COLUMN IF NOT EXISTS detalle JSONB",  # 0004
 )
+
+# 0004: R6 en alerta.regla. Solo se cambia si la restricción aún no la admite.
+_REGLA_R6 = """
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'ck_alerta_regla_valida' AND pg_get_constraintdef(oid) LIKE '%R6%'
+  ) THEN
+    ALTER TABLE alerta DROP CONSTRAINT IF EXISTS ck_alerta_regla_valida;
+    ALTER TABLE alerta ADD CONSTRAINT ck_alerta_regla_valida
+      CHECK (regla IN ('R1', 'R2', 'R3', 'R4', 'R5', 'R6'));
+  END IF;
+END $$;
+"""
 
 
 def _asegurar_columnas_nuevas(engine) -> None:
@@ -28,6 +44,7 @@ def _asegurar_columnas_nuevas(engine) -> None:
                 return  # base vacía: la crea alembic upgrade head
             for sentencia in _COLUMNAS_NUEVAS:
                 conexion.execute(text(sentencia))
+            conexion.execute(text(_REGLA_R6))
     except Exception as error:  # noqa: BLE001 - sin permisos o sin base: se sigue igual
         _log.warning("No se pudieron revisar las columnas nuevas: %s", error)
 

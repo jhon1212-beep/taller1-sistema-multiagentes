@@ -40,15 +40,30 @@ code { font-family: var(--font-mono); font-size: var(--fs-sm); }
 .hidden { display: none !important; }
 
 /* --- Aviso de estado de la conexión ---------------------- */
+/* Una pastilla discreta arriba a la derecha: el detalle queda para lectores de pantalla. */
 .demo {
-  background: var(--brand);
-  color: #dbe6f5;
-  padding: var(--sp-1) var(--sp-5);
-  text-align: center;
+  position: fixed;
+  top: var(--sp-3);
+  right: var(--sp-4);
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: var(--sp-1) var(--sp-3);
   font-size: var(--fs-xs);
-  line-height: 1.6;
+  box-shadow: var(--shadow-card);
 }
-.demo strong { color: var(--panel); }
+.demo strong { color: var(--ink); font-weight: var(--fw-semibold); }
+.demo-punto { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+.demo[data-modo="demo"] .demo-punto { background: var(--marcador); }
+.demo-detalle {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
 
 /* Enlace para saltar el menú con el teclado (aparece al enfocarlo). */
 .saltar {
@@ -109,12 +124,25 @@ nav button[aria-current="page"] {
 }
 .menu-boton { display: none; }
 .perfil {
-  border-top: 1px solid var(--brand2);
+  border-top: 1px solid var(--sobre-brand-linea);
   padding-top: var(--sp-4);
   margin-top: auto;
 }
-.perfil small { display: block; color: #c9d6ea; overflow-wrap: anywhere; }
+.perfil small { display: block; color: var(--sobre-brand); overflow-wrap: anywhere; margin-bottom: var(--sp-3); }
 .perfil .btn { width: 100%; }
+/* Acciones de la cuenta: discretas, para que el menú lleve el peso. */
+.perfil-accion {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--sobre-brand);
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+}
+.perfil-accion:hover, .perfil-accion[aria-current="page"] { background: rgb(255 255 255 / .1); color: var(--panel); }
 
 main { max-width: 1500px; width: 100%; padding: var(--sp-6) var(--sp-6); }
 
@@ -272,31 +300,79 @@ th, td { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line);
 .barra span { display: block; background: var(--brand2); height: 100%; }
 
 /* --- Login ----------------------------------------------- */
+/* Dos mitades: a la izquierda la idea (el «libro mayor» de tareas y evidencia),
+   a la derecha el formulario. Es la única pantalla con fondo azul. */
+main.login-wrap { max-width: none; padding: 0; }
 .login-wrap {
-  max-width: 1080px;
-  min-height: calc(100vh - 40px);
-  margin: 0 auto;
-  padding: var(--sp-6) var(--sp-5);
+  min-height: 100vh;
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 56px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
 }
-.login-intro h1 { font-size: 40px; line-height: 1.1; letter-spacing: -.025em; max-width: 13ch; margin-bottom: var(--sp-4); }
-.login-intro p { font-size: var(--fs-lg); }
-.login-intro ul { list-style: none; padding: 0; margin: var(--sp-5) 0 0; border-top: 1px solid var(--line); }
-.login-intro li { padding: var(--sp-3) 0 var(--sp-3) var(--sp-5); border-bottom: 1px solid var(--line); position: relative; }
-.login-intro li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 1.05em;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: var(--marcador);
+.login-intro {
+  background: var(--brand-hondo);
+  color: var(--panel);
+  padding: 64px clamp(var(--sp-5), 6vw, 88px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-5);
 }
-.login-card { padding: var(--sp-6); }
+.login-brand { color: var(--panel); }
+.login-intro h1 {
+  color: var(--panel);
+  font-size: clamp(32px, 3.4vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -.03em;
+  max-width: 15ch;
+  margin: 0;
+}
+.login-intro p { font-size: var(--fs-lg); color: var(--sobre-brand); max-width: 46ch; margin: 0; }
+
+.libro-mayor {
+  margin: var(--sp-3) 0 0;
+  max-width: 560px;
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-flota);
+  overflow: hidden;
+}
+.libro-cab, .libro-mayor li { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.libro-cab {
+  background: var(--bg);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+.libro-cab span, .libro-mayor li > span { padding: var(--sp-3) var(--sp-4); }
+.libro-cab span + span, .libro-evidencia { border-left: 1px solid var(--line); }
+.libro-mayor ul { list-style: none; margin: 0; padding: 0; }
+.libro-mayor li { border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+.libro-tarea { font-weight: var(--fw-semibold); }
+.libro-evidencia { color: var(--muted); }
+.libro-evidencia b { display: block; font-size: var(--fs-xs); margin-top: 2px; }
+.libro-mayor li[data-tono="ok"] b { color: var(--ok); }
+.libro-mayor li[data-tono="warn"] b { color: var(--warn); }
+.libro-mayor li[data-tono="bad"] b { color: var(--bad); }
+.libro-mayor li[data-tono="ok"] .libro-tarea { box-shadow: inset 3px 0 0 var(--ok); }
+.libro-mayor li[data-tono="warn"] .libro-tarea { box-shadow: inset 3px 0 0 var(--warn); }
+.libro-mayor li[data-tono="bad"] .libro-tarea { box-shadow: inset 3px 0 0 var(--bad); }
+.libro-mayor figcaption {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  padding: var(--sp-2) var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+
+.login-card {
+  align-self: center;
+  justify-self: center;
+  width: min(440px, calc(100% - 2 * var(--sp-5)));
+  padding: var(--sp-6);
+  margin: var(--sp-6) 0;
+  box-shadow: var(--shadow-flota);
+  border: 0;
+}
 .login-card .btn { width: 100%; }
 .login-foot {
   margin-top: var(--sp-4);
@@ -357,8 +433,8 @@ th, td { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line);
 @media (max-width: 1000px) {
   .cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   main { padding: var(--sp-5); }
-  .login-wrap { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); min-height: 0; max-width: 560px; }
-  .login-intro h1 { font-size: 32px; }
+  .login-wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .login-intro { padding: 56px var(--sp-5) var(--sp-6); }
 }
 @media (max-width: 760px) {
   /* TA-024 · minmax(0, 1fr): sin esto, una tabla ancha estira la columna y desborda la página. */
@@ -402,9 +478,8 @@ th, td { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line);
   .dos, .cuatro, .tres { grid-template-columns: minmax(0, 1fr); } /* TA-031 · H5 */
   .head { align-items: flex-start; flex-direction: column; gap: var(--sp-3); }
   .card { padding: var(--sp-4); }
-  .login-wrap { padding: var(--sp-5) var(--sp-4); }
-  .login-intro h1 { font-size: 28px; }
-  .login-intro ul { display: none; }
+  .login-intro { padding: 56px var(--sp-4) var(--sp-5); }
+  .libro-mayor { display: none; }
   .login-card { padding: var(--sp-5); }
   h1 { font-size: 24px; }
 
@@ -679,4 +754,79 @@ main:focus { outline: none; }
 }
 .lista-evidencia li + li {
   margin-top: 2px;
+}
+
+
+/* --- Proyectos ------------------------------------------- */
+.filtro-proyectos { max-width: 260px; }
+.meta-proyecto { align-items: center; color: var(--muted); margin-bottom: var(--sp-2); }
+/* Acción secundaria de poco uso (Desactivar): sin caja, para que no compita. */
+.btn.btn-texto { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.btn-texto:hover:not(:disabled) { background: var(--bg); border-color: var(--line); color: var(--brand); }
+
+/* --- Integrantes: vistas, historia semanal --------------- */
+.segmentos {
+  display: inline-flex;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  margin-bottom: var(--sp-5);
+  flex-wrap: wrap;
+}
+.segmentos button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: var(--fw-semibold);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-sm);
+}
+.segmentos button:hover { color: var(--brand); }
+.segmentos button[aria-selected="true"] { background: var(--panel); color: var(--brand); box-shadow: var(--shadow-card); }
+.head.subhead { margin-bottom: var(--sp-4); align-items: flex-end; }
+.head.subhead p { margin: 0; }
+.nota-aviso {
+  border-left: 3px solid var(--marcador);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--warnbg);
+  border-radius: var(--r-sm);
+}
+.persona b { display: block; }
+
+.historia { list-style: none; margin: 0; padding: 0; }
+.semana {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: var(--sp-5);
+  padding: var(--sp-5) 0;
+  border-top: 1px solid var(--line);
+}
+.semana:first-child { border-top: 0; padding-top: var(--sp-2); }
+.semana-fecha b { display: block; color: var(--brand); }
+.semana-fecha span { font-size: var(--fs-sm); color: var(--muted); }
+.relato { font-size: var(--fs-lg); margin-bottom: var(--sp-2); }
+.cifras { color: var(--muted); margin-bottom: var(--sp-3); }
+.semana-tareas, .notas, .plegable ul { list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
+.semana-tareas li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px dashed var(--line);
+}
+.semana-tarea { font-weight: var(--fw-semibold); }
+.notas li { padding: var(--sp-2) var(--sp-3); border-left: 3px solid var(--soft); margin-bottom: var(--sp-2); }
+.notas q { display: block; quotes: "«" "»"; }
+.plegables { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
+.plegable { flex: 1 1 100%; }
+.plegable summary { cursor: pointer; color: var(--brand2); font-weight: var(--fw-semibold); font-size: var(--fs-sm); width: max-content; }
+.plegable ul { margin-top: var(--sp-2); font-size: var(--fs-sm); }
+.plegable li { padding: var(--sp-1) 0; }
+
+@media (max-width: 700px) {
+  .semana { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .demo { position: static; margin: var(--sp-2); }
 }

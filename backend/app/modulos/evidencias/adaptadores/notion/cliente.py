@@ -206,6 +206,18 @@ class NotionClient:
                 cursor = respuesta.get("next_cursor")
         return bases
 
+    def contenido_tarea(self, pagina_id: str) -> dict:
+        """Adjuntos y avance de la página de una tarea (primer nivel, hasta 100 bloques)."""
+        respuesta = self._request("GET", f"/blocks/{pagina_id}/children?page_size=100")
+        return contenido_de_bloques(respuesta.get("results", []))
+
+    def nombre_usuario(self, usuario_id: str) -> str | None:
+        """Nombre de un usuario de Notion (None si la integración no puede leerlo)."""
+        try:
+            return self._request("GET", f"/users/{usuario_id}").get("name")
+        except NotionError:
+            return None
+
     def data_source_id(self, database_id: str) -> str:
         """Id del primer data source de la base (o de la base de tareas de la página)."""
         fuentes = self.base(database_id).get("data_sources") or []
@@ -335,6 +347,135 @@ def _codigo(props: dict) -> str | None:
     return texto.strip() or None
 
 
+# Columnas opcionales para el control de horas y la historia semanal. Solo por
+# nombre: si la base no las tiene, la tarea queda sin ese dato (no se inventa).
+NOMBRES_HORAS_REALES = ("Horas reales", "Horas trabajadas", "Horas dedicadas", "Horas ejecutadas",
+                        "Tiempo real", "Actual hours", "Hours spent", "Time spent")
+NOMBRES_HORAS_ESTIMADAS = ("Horas estimadas", "Horas planificadas", "Horas plan", "Horas",
+                           "Estimación (h)", "Estimacion (h)", "Estimated hours", "Hours")
+NOMBRES_PUNTOS = ("SP", "Story points", "Story Points", "Puntos", "Puntos de historia", "Points")
+NOMBRES_FASE = ("N° Fase", "Nº Fase", "Fase", "Sprint", "Semana", "Iteración", "Iteracion")
+
+
+def _por_nombres(props: dict, nombres: tuple[str, ...]) -> tuple[str | None, dict]:
+    por_nombre = {_sin_tildes(k).lower(): (k, v) for k, v in props.items()}
+    for nombre in nombres:
+        encontrado = por_nombre.get(_sin_tildes(nombre).lower())
+        if encontrado is not None:
+            return encontrado
+    return None, {}
+
+
+def _numero(valor: dict) -> float | None:
+    tipo = valor.get("type")
+    if tipo == "number":
+        numero = valor.get("number")
+    elif tipo == "formula":
+        numero = (valor.get("formula") or {}).get("number")
+    elif tipo == "rollup":
+        numero = (valor.get("rollup") or {}).get("number")
+    elif tipo in ("rich_text", "select"):
+        texto = ("".join(t.get("plain_text", "") for t in valor.get("rich_text", []))
+                 if tipo == "rich_text" else (valor.get("select") or {}).get("name") or "")
+        try:
+            numero = float(texto.strip().replace(",", ".").rstrip("hH ").strip())
+        except ValueError:
+            numero = None
+    else:
+        numero = None
+    return float(numero) if isinstance(numero, (int, float)) else None
+
+
+def _texto(valor: dict) -> str | None:
+    tipo = valor.get("type")
+    if tipo in ("select", "status"):
+        return (valor.get(tipo) or {}).get("name")
+    if tipo == "multi_select":
+        return ", ".join(o.get("name", "") for o in valor.get("multi_select", [])) or None
+    if tipo == "rich_text":
+        return "".join(t.get("plain_text", "") for t in valor.get("rich_text", [])).strip() or None
+    if tipo == "number" and valor.get("number") is not None:
+        return str(valor["number"])
+    return None
+
+
+def _fecha_inicio(props: dict) -> tuple[str | None, str | None]:
+    """(columna, fecha) de la primera fecha cuyo nombre dice inicio/start."""
+    for nombre, valor in props.items():
+        if valor.get("type") == "date" and any(p in _sin_tildes(nombre).lower() for p in _PALABRAS_INICIO):
+            return nombre, (valor.get("date") or {}).get("start")
+    return None, None
+
+
+def _archivos_de_columnas(props: dict) -> list[dict]:
+    """Archivos adjuntos en columnas de tipo Archivos (files) de la tarea."""
+    salida = []
+    for valor in props.values():
+        if valor.get("type") == "files":
+            for archivo in valor.get("files", []):
+                nombre = archivo.get("name") or "archivo"
+                salida.append({"nombre": nombre, "origen": "columna"})
+    return salida
+
+
+def _extras(props: dict) -> dict:
+    """Datos opcionales de la tarea: horas, puntos, fase, fecha de inicio y adjuntos."""
+    _, reales = _por_nombres(props, NOMBRES_HORAS_REALES)
+    _, estimadas = _por_nombres(props, NOMBRES_HORAS_ESTIMADAS)
+    _, puntos = _por_nombres(props, NOMBRES_PUNTOS)
+    _, fase = _por_nombres(props, NOMBRES_FASE)
+    _, inicio = _fecha_inicio(props)
+    return {
+        "horas_estimadas": _numero(estimadas),
+        "horas_reales": _numero(reales),
+        "puntos": _numero(puntos),
+        "fase": _texto(fase),
+        "fecha_inicio": inicio,
+        "adjuntos": _archivos_de_columnas(props),
+    }
+
+
+# Bloques de una página que son archivos adjuntos.
+_BLOQUES_ARCHIVO = ("file", "pdf", "image", "video", "audio")
+_ENCABEZADOS = ("heading_1", "heading_2", "heading_3")
+_BLOQUES_TEXTO = ("paragraph", "bulleted_list_item", "numbered_list_item", "to_do", "quote", "callout")
+
+
+def _texto_rico(bloque: dict) -> str:
+    contenido = bloque.get(bloque.get("type"), {}) or {}
+    return "".join(t.get("plain_text", "") for t in contenido.get("rich_text", [])).strip()
+
+
+def contenido_de_bloques(bloques: list[dict]) -> dict:
+    """Adjuntos y avance escritos dentro de la página de una tarea.
+
+    - Adjuntos: bloques de archivo, PDF, imagen, video o audio.
+    - Avance: lo escrito bajo un encabezado que contenga «avance» (por ejemplo
+      «Avance» o «Registro de avance»), hasta el siguiente encabezado. Cada
+      línea lleva la fecha en que se creó el bloque en Notion.
+    """
+    adjuntos, avance = [], []
+    en_avance = False
+    for bloque in bloques:
+        tipo = bloque.get("type")
+        if tipo in _ENCABEZADOS:
+            en_avance = "avance" in _sin_tildes(_texto_rico(bloque)).lower()
+            continue
+        if tipo in _BLOQUES_ARCHIVO:
+            datos = bloque.get(tipo) or {}
+            nombre = (datos.get("name")
+                      or "".join(t.get("plain_text", "") for t in datos.get("caption", []))
+                      or tipo)
+            adjuntos.append({"nombre": nombre, "origen": "pagina", "fecha": bloque.get("created_time"),
+                             "autor_id": (bloque.get("created_by") or {}).get("id")})
+        elif en_avance and tipo in _BLOQUES_TEXTO:
+            texto = _texto_rico(bloque)
+            if texto:
+                avance.append({"fecha": bloque.get("created_time"), "texto": texto[:500],
+                               "autor_id": (bloque.get("created_by") or {}).get("id")})
+    return {"adjuntos": adjuntos, "avance": avance}
+
+
 def _fecha_limite(props: dict) -> dict:
     """Fecha límite por nombre conocido o, si no, la primera fecha que no sea de inicio."""
     por_nombre = {_sin_tildes(k).lower(): v for k, v in props.items()}
@@ -396,6 +537,7 @@ def _normalizar_pagina(pagina: dict) -> dict:
         "estado": normalizar_estado(estado_crudo),
         "fecha_limite": fecha_limite,
         "editada": pagina.get("last_edited_time"),
+        **_extras(props),
     }
 
 
@@ -426,6 +568,11 @@ def columnas_detectadas(props: dict) -> dict:
     return {
         "tarea": titulo,
         "codigo": _nombre_de(props, _propiedad_codigo(props)),
+        "puntos": _por_nombres(props, NOMBRES_PUNTOS)[0],
+        "horas_estimadas": _por_nombres(props, NOMBRES_HORAS_ESTIMADAS)[0],
+        "horas_reales": _por_nombres(props, NOMBRES_HORAS_REALES)[0],
+        "fase": _por_nombres(props, NOMBRES_FASE)[0],
+        "fecha_inicio": _fecha_inicio(props)[0],
         "responsable": persona,
         "responsable_respaldo": respaldo,
         "estado": estado,

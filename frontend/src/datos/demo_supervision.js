@@ -11,7 +11,8 @@ export const DESCRIPCION_REGLAS = {
   "R2": "Tarea en curso sin ediciones durante más de 7 días.",
   "R3": "Repositorio sin commits en los 7 días previos al corte.",
   "R4": "Carpeta sin documentos modificados en los 14 días previos al corte.",
-  "R5": "Commit con posible incoherencia entre su mensaje y los archivos que modifica."
+  "R5": "Commit con posible incoherencia entre su mensaje y los archivos que modifica.",
+  "R6": "Tarea sin terminar que se pasó a una semana posterior desde el corte anterior."
 }
 
 export const SUPERVISION_DEMO = {

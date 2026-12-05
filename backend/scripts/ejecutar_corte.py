@@ -79,6 +79,8 @@ def main() -> int:
             fila.update({
                 "fecha_corte": datos["fecha_corte"],
                 "fuentes": {f: v["estado"] for f, v in datos["fuentes"].items()},
+                # Motivo de cada fuente en fallo (el mensaje nunca incluye tokens).
+                "errores": {f: v.get("error") for f, v in datos["fuentes"].items() if v.get("error")},
                 "indicadores": datos["indicadores"],
                 "alertas": len(datos["alertas"]),
             })

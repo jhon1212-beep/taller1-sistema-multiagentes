@@ -87,13 +87,17 @@ def avance_integrantes(proyecto_id: int = Depends(proyecto_del_docente), sesion:
     Usa la evidencia guardada en la última supervisión (la misma de las pestañas
     GitHub, Notion y Drive) y los integrantes registrados en el proyecto.
     """
+    from app.compartido.modelos_orm import Proyecto
     from app.modulos.evidencias.integrantes import avance_por_integrante
 
+    inicio = sesion.get(Proyecto, proyecto_id).fecha_inicio
     return {
         "proyecto_id": proyecto_id,
+        "inicio_proyecto": inicio.isoformat() if inicio else None,
         **avance_por_integrante(
             servicio.evidencias_del_proyecto(sesion, proyecto_id),
             servicio.integrantes_registrados(sesion, proyecto_id),
+            inicio_proyecto=inicio,
         ),
     }
 

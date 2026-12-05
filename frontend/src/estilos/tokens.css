@@ -16,7 +16,7 @@
   --soft:       #e8f0fa;   /* fondo azul tenue (hover, chips) */
 
   /* --- 2. Color · superficie y texto ---------------------- */
-  --bg:         #f2f4f7;   /* fondo de la aplicación         */
+  --bg:         #f4f6f9;   /* fondo de la aplicación         */
   --panel:      #ffffff;   /* tarjetas y paneles             */
   --ink:        #172033;   /* texto principal                */
   --muted:      #556075;   /* texto secundario (TA-031: contraste ≥ 4,5:1) */
@@ -53,10 +53,16 @@
   /* --- 6. Radios ----------------------------------------- */
   --r-sm:  6px;    /* botones, inputs, chips                 */
   --r-md:  8px;    /* alertas, columnas                     */
-  --r-lg:  10px;   /* tarjetas                              */
+  --r-lg:  12px;   /* tarjetas                              */
   --r-pill:99px;   /* badges/pills                          */
 
   /* --- 7. Sombras y foco --------------------------------- */
   --shadow-focus: 0 0 0 3px var(--soft);
-  --shadow-card:  none;          /* tarjetas planas: el borde basta */
+  --shadow-card:  0 1px 2px rgb(20 50 92 / .06);   /* relieve mínimo bajo el borde */
+  --shadow-flota: 0 12px 32px rgb(20 50 92 / .16);  /* elementos que flotan (estado, ejemplo del login) */
+
+  /* --- 8. Color · sobre el azul marino ------------------- */
+  --sobre-brand:       #dbe6f5;              /* texto secundario sobre --brand */
+  --sobre-brand-linea: rgb(255 255 255 / .18); /* bordes y separadores sobre --brand */
+  --brand-hondo:       #0e2747;              /* fondo del panel del login */
 }

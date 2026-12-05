@@ -262,7 +262,7 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
             <Estadistica
               etiqueta={`${INDICADORES.I1.etiqueta} (I1)`}
               valor={formatoIndicador('I1', ind.indicadores.I1)}
-              detalle="Tareas en «Listo» · Notion"
+              detalle="de las tareas de Notion están en «Listo»"
               ayuda={<AyudaIndicador id="I1" valor={ind.indicadores.I1} dia={diaMostrado} />}
             >
               <Barra porcentaje={ind.indicadores.I1 ?? 0} etiqueta="Indicador I1" />
@@ -271,7 +271,7 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
             <Estadistica
               etiqueta={`${INDICADORES.I2.etiqueta} (I2)`}
               valor={formatoIndicador('I2', ind.indicadores.I2)}
-              detalle="Sin empezar y en curso · Notion"
+              detalle="de las tareas aún no terminan (sin empezar o en curso)"
               ayuda={<AyudaIndicador id="I2" valor={ind.indicadores.I2} dia={diaMostrado} />}
             >
               <TendenciaIndicador id="I2" serie={serie} />
@@ -279,7 +279,7 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
             <Estadistica
               etiqueta={`${INDICADORES.I3.etiqueta} (I3)`}
               valor={formatoIndicador('I3', ind.indicadores.I3)}
-              detalle="Fecha límite anterior al corte · Notion"
+              detalle="tareas pasaron su fecha límite sin terminar"
               ayuda={<AyudaIndicador id="I3" valor={ind.indicadores.I3} dia={diaMostrado} />}
             >
               <TendenciaIndicador id="I3" serie={serie} />
@@ -287,7 +287,7 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
             <Estadistica
               etiqueta={`${INDICADORES.I4.etiqueta} (I4)`}
               valor={formatoIndicador('I4', ind.indicadores.I4)}
-              detalle="Desde la última evidencia · fuentes registradas"
+              detalle="días desde la última evidencia en GitHub, Notion o Drive"
               ayuda={<AyudaIndicador id="I4" valor={ind.indicadores.I4} dia={diaMostrado} />}
             >
               <TendenciaIndicador id="I4" serie={serie} />
@@ -338,7 +338,7 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
           id="dash-alerta"
           className="seccion"
           texto="Alertas"
-          ayuda="R1: tarea vencida y no terminada. R2: tarea en curso sin ediciones por más de 7 días. R3: repositorio sin commits en los 7 días previos al corte. R4: carpeta de Drive sin cambios en 14 días. R5: commit de la última semana cuyo mensaje no coincide con lo que cambió. Las calcula el sistema con reglas fijas; el texto de cada alerta solo las explica."
+          ayuda="R1: tarea vencida y no terminada. R2: tarea en curso sin ediciones por más de 7 días. R3: repositorio sin commits en los 7 días previos al corte. R4: carpeta de Drive sin cambios en 14 días. R5: commit de la última semana cuyo mensaje no coincide con lo que cambió. R6: tarea sin terminar que se pasó a una semana posterior desde el corte anterior. Las calcula el sistema con reglas fijas; el texto de cada alerta solo las explica."
         >
           Alertas{datos ? ` · ${datos.alertas.length}` : ''}
         </TituloConAyuda>

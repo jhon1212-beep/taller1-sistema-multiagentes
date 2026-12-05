@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 SIN_RESPONSABLE = "Sin responsable"
 _IGNORAR = {"", "desconocido", "sin responsable"}
@@ -130,7 +130,7 @@ def _registrado(item) -> tuple[str, list[str]]:
 
 
 def avance_por_integrante(evidencias: list[dict], registrados: list | None = None,
-                          hoy: date | None = None) -> dict:
+                          hoy: date | None = None, inicio_proyecto: date | None = None) -> dict:
     """Agrupa la evidencia por persona y calcula su avance y participación.
 
     `evidencias`: dicts con fuente ('notion' | 'github' | 'drive'), id_externo,
@@ -163,8 +163,14 @@ def avance_por_integrante(evidencias: list[dict], registrados: list | None = Non
             limite = e.get("fecha_limite")
             limite_txt = _iso(limite)
             vencida = bool(limite_txt) and e.get("estado") != "Listo" and limite_txt[:10] < hoy.isoformat()
+            detalle = e.get("detalle") or {}
             item = {"id": e.get("id_externo"), "tarea": e.get("descripcion"), "estado": e.get("estado"),
-                    "fecha_limite": limite_txt, "editada": _iso(e.get("fecha")), "vencida": vencida}
+                    "fecha_limite": limite_txt, "editada": _iso(e.get("fecha")), "vencida": vencida,
+                    "fecha_inicio": detalle.get("fecha_inicio"), "fase": detalle.get("fase"),
+                    "puntos": detalle.get("puntos"), "horas_estimadas": detalle.get("horas_estimadas"),
+                    "horas_reales": detalle.get("horas_reales"),
+                    "adjuntos": detalle.get("adjuntos") or [], "avance": detalle.get("avance") or [],
+                    "plan": detalle.get("plan"), "plan_original": detalle.get("plan_original")}
             nombres = _nombres(e.get("autor"))
             if not nombres:
                 sin_responsable += 1
@@ -222,6 +228,9 @@ def avance_por_integrante(evidencias: list[dict], registrados: list | None = Non
             "documentos": len(g.documentos),
             "participacion_pct": _pct(propios, total_evidencia),
             "verificacion": verificacion["por_grupo"].get(id(g), _resumen_vacio()),
+            "puntos": _sumas(g.tareas, "puntos"),
+            "horas": _sumas(g.tareas, "horas_estimadas", "horas_reales"),
+            "historia": historia_semanal(g, inicio_proyecto),
             "resumen": {
                 "tareas": sorted((_sin_grupos(t) for t in g.tareas),
                                  key=lambda t: (t["fecha_limite"] or "9999", t["tarea"] or "")),
@@ -242,6 +251,155 @@ def avance_por_integrante(evidencias: list[dict], registrados: list | None = Non
     }
 
 
+# -- puntos de historia y horas ------------------------------------------------------
+_RESPALDADAS = ("respaldada", "con_documento")
+
+
+def _redondear(valor: float) -> float:
+    return round(valor, 2)
+
+
+def _sumas(tareas: list[dict], campo: str, campo_real: str | None = None) -> dict | None:
+    """Puntos u horas de sus tareas: asignados, de tareas listas y de tareas respaldadas.
+
+    None si ninguna tarea trae el dato (la base no tiene esa columna): no se inventa.
+    """
+    con_dato = [t for t in tareas if t.get(campo) is not None]
+    if not con_dato:
+        return None
+    salida = {
+        "asignadas": _redondear(sum(t[campo] for t in con_dato)),
+        "listas": _redondear(sum(t[campo] for t in con_dato if t["estado"] == "Listo")),
+        "respaldadas": _redondear(sum(t[campo] for t in con_dato if t.get("resultado") in _RESPALDADAS)),
+        "tareas_con_dato": len(con_dato),
+    }
+    if campo_real:
+        reales = [t[campo_real] for t in tareas if t.get(campo_real) is not None]
+        salida["reales"] = _redondear(sum(reales)) if reales else None
+    return salida
+
+
+# -- historia semanal («lo que dice frente a lo que hizo», semana a semana) ----------
+
+def _dia(valor) -> date | None:
+    if isinstance(valor, datetime):
+        return valor.date()
+    if isinstance(valor, date):
+        return valor
+    if not valor:
+        return None
+    try:
+        return date.fromisoformat(str(valor)[:10])
+    except ValueError:
+        return None
+
+
+def _lunes(valor) -> date | None:
+    dia = _dia(valor)
+    return dia - timedelta(days=dia.weekday()) if dia else None
+
+
+def _semana_plan(plan: dict | None) -> date | None:
+    plan = plan or {}
+    return _lunes(plan.get("inicio")) or _lunes(plan.get("fin"))
+
+
+def _plural(n: int, uno: str, varios: str) -> str:
+    return f"{n} {uno if n == 1 else varios}"
+
+
+def _horas_txt(valor: float) -> str:
+    return f"{valor:g} h"
+
+
+def _relato(semana: dict) -> str:
+    """Resumen en una frase de lo planificado y lo hecho en la semana."""
+    partes = []
+    tareas = semana["tareas"]
+    if tareas:
+        texto = f"Planificó {_plural(len(tareas), 'tarea', 'tareas')}"
+        if semana["horas_planificadas"] is not None:
+            texto += f" ({_horas_txt(semana['horas_planificadas'])})"
+        listas = sum(1 for t in tareas if t["estado"] == "Listo")
+        texto += f" y terminó {listas}"
+        partes.append(texto)
+    hechos = []
+    if semana["commits"]:
+        hechos.append(_plural(len(semana["commits"]), "commit", "commits"))
+    if semana["documentos"]:
+        hechos.append(_plural(len(semana["documentos"]), "documento", "documentos"))
+    if semana["adjuntos"]:
+        hechos.append(_plural(len(semana["adjuntos"]), "adjunto en Notion", "adjuntos en Notion"))
+    if hechos:
+        partes.append("subió " + (", ".join(hechos[:-1]) + " y " + hechos[-1] if len(hechos) > 1 else hechos[0]))
+    if semana["avance"]:
+        partes.append(f"escribió {_plural(len(semana['avance']), 'nota de avance', 'notas de avance')}")
+    if not partes:
+        return "Sin tareas planificadas ni evidencia esta semana."
+    frase = "; ".join(partes)
+    return frase[0].upper() + frase[1:] + "."
+
+
+def historia_semanal(g: "_Grupo", inicio_proyecto: date | None = None) -> list[dict]:
+    """Semana por semana: tareas planificadas (con horas y puntos) frente a lo subido.
+
+    La semana de una tarea sale de su fecha de inicio o, si no tiene, de su fecha
+    límite. Commits, documentos, adjuntos y notas de avance van en la semana de su
+    fecha. Si la tarea se movió a una semana posterior desde que apareció por primera
+    vez, se marca como postergada (la regla R6 avisa en el corte).
+    """
+    base = _lunes(inicio_proyecto) if inicio_proyecto else None
+    semanas: dict[date, dict] = {}
+
+    def semana(lunes: date) -> dict:
+        if lunes not in semanas:
+            semanas[lunes] = {"desde": lunes.isoformat(), "hasta": (lunes + timedelta(days=6)).isoformat(),
+                              "numero": ((lunes - base).days // 7 + 1) if base else None,
+                              "tareas": [], "commits": [], "documentos": [], "adjuntos": [], "avance": []}
+        return semanas[lunes]
+
+    for t in g.tareas:
+        lunes = _semana_plan(t.get("plan")) or _lunes(t.get("fecha_limite"))
+        original = _semana_plan(t.get("plan_original"))
+        if lunes:
+            semana(lunes)["tareas"].append({
+                "id": t["id"], "tarea": t["tarea"], "estado": t["estado"], "resultado": t.get("resultado"),
+                "horas_estimadas": t.get("horas_estimadas"), "horas_reales": t.get("horas_reales"),
+                "puntos": t.get("puntos"),
+                "postergada_desde": original.isoformat() if original and lunes > original else None,
+            })
+        for a in t.get("adjuntos") or []:
+            if _lunes(a.get("fecha")):
+                semana(_lunes(a["fecha"]))["adjuntos"].append({**a, "tarea": t["tarea"]})
+        for n in t.get("avance") or []:
+            if _lunes(n.get("fecha")):
+                semana(_lunes(n["fecha"]))["avance"].append({**n, "tarea": t["tarea"]})
+    for c in g.commits:
+        if _lunes(c["fecha"]):
+            semana(_lunes(c["fecha"]))["commits"].append(c)
+    for d in g.documentos:
+        if _lunes(d["fecha"]):
+            semana(_lunes(d["fecha"]))["documentos"].append(d)
+
+    salida = []
+    for lunes in sorted(semanas):
+        s = semanas[lunes]
+        horas = [t["horas_estimadas"] for t in s["tareas"] if t["horas_estimadas"] is not None]
+        reales = [t["horas_reales"] for t in s["tareas"] if t["horas_reales"] is not None]
+        puntos = [t["puntos"] for t in s["tareas"] if t["puntos"] is not None]
+        s["horas_planificadas"] = _redondear(sum(horas)) if horas else None
+        s["horas_reales"] = _redondear(sum(reales)) if reales else None
+        s["puntos_planificados"] = _redondear(sum(puntos)) if puntos else None
+        s["puntos_listos"] = (_redondear(sum(t["puntos"] for t in s["tareas"]
+                                             if t["puntos"] is not None and t["estado"] == "Listo"))
+                              if puntos else None)
+        s["commits"].sort(key=lambda c: c["fecha"] or "")
+        s["documentos"].sort(key=lambda d: d["fecha"] or "")
+        s["relato"] = _relato(s)
+        salida.append(s)
+    return salida
+
+
 # -- verificación de lo declarado en Notion -----------------------------------------
 # Código de una tarea: letras, guion y número («TA-022», «HU-4»). Se compara sin los
 # ceros a la izquierda, así «TA-22» y «TA-022» son el mismo.
@@ -250,7 +408,7 @@ _CODIGO = re.compile(r"\b" + _PREFIJO + r"-0*(\d{1,4})\b")
 _CODIGO_INICIAL = re.compile(r"^\W*" + _PREFIJO + r"-0*(\d{1,4})\b")
 _MERGE = re.compile(r"^\s*Merge (pull request|branch|remote-tracking branch)\b", re.IGNORECASE)
 
-RESULTADOS = ("respaldada", "subida_por_otro", "solo_integracion", "sin_evidencia",
+RESULTADOS = ("respaldada", "con_documento", "subida_por_otro", "solo_integracion", "sin_evidencia",
               "sin_responsable", "sin_codigo")
 
 
@@ -335,7 +493,16 @@ def verificar_tareas(grupos: list[_Grupo], sin_asignar: list[dict]) -> dict:
         nombres_resp = [g.nombre for g in responsables]
         otros = [a["nombre"] for a in autores.values() if not a["es_responsable"]]
 
-        if not codigo:
+        adjuntos = t.get("adjuntos") or []
+        if adjuntos and not [m for m in encontradas if m[1] != "merge"]:
+            # Spikes teóricos e investigación: el entregable es un documento adjunto
+            # en la tarea de Notion, no un commit.
+            resultado = "con_documento"
+            autores_adj = sorted({a["autor"] for a in adjuntos if a.get("autor")})
+            mensaje = (f"Respaldada con {_plural(len(adjuntos), 'documento adjunto', 'documentos adjuntos')} "
+                       "en la tarea de Notion")
+            mensaje += f", subido por {_lista(autores_adj)}." if autores_adj else "."
+        elif not codigo:
             resultado = "sin_codigo"
             mensaje = ("No se puede verificar: el título no empieza con un código (por ejemplo, "
                        "TA-022) para buscarlo en los commits.")
@@ -366,6 +533,7 @@ def verificar_tareas(grupos: list[_Grupo], sin_asignar: list[dict]) -> dict:
             mensaje = (f"Solo aparece en la integración (merge) hecha por {_lista(integro)}; "
                        f"no hay commits de {_lista(nombres_resp)} que mencionen la tarea.")
 
+        t["resultado"] = resultado
         resumen["listas"] += 1
         resumen[resultado] += 1
         for g in responsables:
@@ -377,9 +545,11 @@ def verificar_tareas(grupos: list[_Grupo], sin_asignar: list[dict]) -> dict:
                 por_grupo.setdefault(id(g), _resumen_vacio())["subidas_para_otros"] += 1
 
         evidencia = sorted(
-            ({"tipo": tipo, "autor": _nombre_visible(g),
-              "id": e.get("sha") or e.get("id"), "texto": e.get("mensaje") or e.get("nombre"),
-              "fecha": e.get("fecha")} for g, tipo, e in encontradas),
+            [*({"tipo": tipo, "autor": _nombre_visible(g),
+                "id": e.get("sha") or e.get("id"), "texto": e.get("mensaje") or e.get("nombre"),
+                "fecha": e.get("fecha")} for g, tipo, e in encontradas),
+             *({"tipo": "adjunto", "autor": a.get("autor") or "Notion", "id": t["id"],
+                "texto": a.get("nombre"), "fecha": a.get("fecha")} for a in adjuntos)],
             key=lambda x: x["fecha"] or "", reverse=True,
         )
         salida.append({
@@ -391,6 +561,6 @@ def verificar_tareas(grupos: list[_Grupo], sin_asignar: list[dict]) -> dict:
         })
 
     orden = {r: i for i, r in enumerate(("sin_evidencia", "subida_por_otro", "solo_integracion",
-                                          "sin_responsable", "sin_codigo", "respaldada"))}
+                                          "sin_responsable", "sin_codigo", "con_documento", "respaldada"))}
     salida.sort(key=lambda x: (orden[x["resultado"]], x["codigo"] or "~", x["tarea"] or ""))
     return {"resumen": resumen, "tareas": salida, "por_grupo": por_grupo}
