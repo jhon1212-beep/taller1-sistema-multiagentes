@@ -5,7 +5,8 @@
  * construirse con estas piezas para que el estilo quede en un solo lugar.
  */
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { forwardRef, useEffect, useId, useRef, useState } from 'react'
+import { ChevronRight, House } from 'lucide-react'
 import { fechaHoraLima, haceCuanto } from '../datos/fechas.js'
 
 const clases = (...xs) => xs.filter(Boolean).join(' ')
@@ -16,13 +17,49 @@ export function Pill({ tono = 'neutro', children }) {
   return <span className={clases('pill', mapa[tono])}>{children}</span>
 }
 
-/** Botón. variante: 'primario' | 'secundario' | 'peligro' */
-export function Boton({ variante = 'primario', className, children, ...props }) {
+/** Botón. variante: 'primario' | 'secundario' | 'peligro'. icono: un ícono de lucide-react. */
+export const Boton = forwardRef(function Boton({ variante = 'primario', icono: Icono, className, children, ...props }, ref) {
   const mapa = { primario: '', secundario: 'btn-sec', peligro: 'btn-danger' }
   return (
-    <button className={clases('btn', mapa[variante], className)} {...props}>
+    <button ref={ref} className={clases('btn', mapa[variante], className)} {...props}>
+      {Icono && <Icono size={18} strokeWidth={2.2} aria-hidden="true" />}
       {children}
     </button>
+  )
+})
+
+/** Cuadro de color con un ícono (encabezados, cifras, tarjetas). tono: azul | verde | naranja | violeta | rojo */
+export function IconoCaja({ icono: Icono, tono = 'azul', size = 22 }) {
+  return (
+    <span className={clases('icono-caja', `tono-${tono}`)} aria-hidden="true">
+      <Icono size={size} strokeWidth={2} />
+    </span>
+  )
+}
+
+/** Iniciales de una persona en un círculo de color (el color sale del nombre). */
+export function Iniciales({ nombre }) {
+  const palabras = String(nombre ?? '?').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean)
+  const letras = (palabras.length > 1 ? palabras[0][0] + palabras[1][0] : (palabras[0] ?? '?').slice(0, 2)).toUpperCase()
+  const tonos = ['azul', 'verde', 'naranja', 'violeta', 'rojo']
+  const tono = tonos[[...String(nombre ?? '')].reduce((a, c) => a + c.charCodeAt(0), 0) % tonos.length]
+  return <span className={clases('iniciales', `tono-${tono}`)} aria-hidden="true">{letras}</span>
+}
+
+/** Franja de cifras del encabezado de una vista: [{ icono, tono, valor, etiqueta }]. */
+export function FranjaResumen({ items, etiqueta }) {
+  return (
+    <section className="franja-resumen" aria-label={etiqueta}>
+      {items.map(i => (
+        <div key={i.etiqueta} className="franja-item">
+          <IconoCaja icono={i.icono} tono={i.tono} />
+          <div>
+            <strong className={i.alerta ? 'cifra-alerta' : undefined}>{i.valor}</strong>
+            <span>{i.etiqueta}</span>
+          </div>
+        </div>
+      ))}
+    </section>
   )
 }
 
@@ -127,13 +164,16 @@ export function ConAyuda({ texto, children }) {
 }
 
 /** Cifra destacada con etiqueta, detalle y ayuda opcionales. */
-export function Estadistica({ etiqueta, valor, detalle, ayuda, children }) {
+export function Estadistica({ etiqueta, valor, detalle, ayuda, icono, tono = 'azul', children }) {
   return (
-    <div className="card stat">
-      <small>
-        {etiqueta}
-        {ayuda}
-      </small>
+    <div className={clases('card stat', icono && 'stat-con-icono')}>
+      <div className="stat-cab">
+        {icono && <IconoCaja icono={icono} tono={tono} size={20} />}
+        <small>
+          {etiqueta}
+          {ayuda}
+        </small>
+      </div>
       <strong>{valor}</strong>
       {children}
       {detalle && <small>{detalle}</small>}
@@ -192,19 +232,23 @@ export function EnlaceExterno({ href, descripcion, children = 'Abrir' }) {
 }
 
 /** Navegación por pestañas accesible. */
-export function Tabs({ opciones, activa, onCambio }) {
+export function Tabs({ opciones, activa, onCambio, iconos = {} }) {
   return (
     <div className="tabs" role="tablist">
-      {Object.entries(opciones).map(([clave, etiqueta]) => (
-        <button
-          key={clave}
-          role="tab"
-          aria-selected={clave === activa}
-          onClick={() => onCambio(clave)}
-        >
-          {etiqueta}
-        </button>
-      ))}
+      {Object.entries(opciones).map(([clave, etiqueta]) => {
+        const Icono = iconos[clave]
+        return (
+          <button
+            key={clave}
+            role="tab"
+            aria-selected={clave === activa}
+            onClick={() => onCambio(clave)}
+          >
+            {Icono && <Icono size={18} strokeWidth={2} aria-hidden="true" />}
+            {etiqueta}
+          </button>
+        )
+      })}
     </div>
   )
 }
@@ -340,12 +384,30 @@ export function CampoClave({ etiqueta, ayuda, ...props }) {
 }
 
 /** Encabezado de página: antetítulo, título, descripción y acción. */
-export function Encabezado({ antetitulo, titulo, descripcion, accion }) {
+/**
+ * Encabezado de una vista: ruta («Mis proyectos / Detalle»), ícono, título,
+ * descripción y la acción principal a la derecha.
+ */
+export function Encabezado({ antetitulo, titulo, descripcion, accion, icono }) {
+  const migas = antetitulo ? antetitulo.split(' / ') : []
   return (
-    <div className="head">
-      <div>
-        {antetitulo && <div className="eyebrow">{antetitulo}</div>}
-        <h1>{titulo}</h1>
+    <div className="head encabezado">
+      <div className="encabezado-texto">
+        {migas.length > 0 && (
+          <nav className="migas" aria-label="Ruta">
+            <House size={16} aria-hidden="true" />
+            {migas.map((m, i) => (
+              <span key={m} className="miga">
+                <ChevronRight size={14} aria-hidden="true" />
+                <span aria-current={i === migas.length - 1 ? 'page' : undefined}>{m}</span>
+              </span>
+            ))}
+          </nav>
+        )}
+        <div className="titulo-con-icono">
+          {icono && <IconoCaja icono={icono} tono="azul" size={26} />}
+          <h1>{titulo}</h1>
+        </div>
         {descripcion && <p className="muted">{descripcion}</p>}
       </div>
       {accion}

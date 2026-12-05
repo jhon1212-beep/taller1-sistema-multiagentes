@@ -10,6 +10,7 @@
  * consolidado. Después se vuelven a leer indicadores, alertas e historial.
  */
 import { useCallback, useEffect, useState } from 'react'
+import { Activity, CalendarX, ChartColumn, CircleCheck, Clock } from 'lucide-react'
 import {
   ejecutarConsolidacion, obtenerAlertas, obtenerHistorial, obtenerIndicadores, obtenerValidaciones,
 } from '../api.js'
@@ -197,6 +198,7 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
       <Encabezado
         antetitulo="Dashboard / Resumen"
         titulo="Dashboard"
+        icono={ChartColumn}
         descripcion={`Una vista consolidada de la evidencia y las alertas de ${proyecto.nombre}.`}
         accion={accion}
       />
@@ -261,6 +263,8 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
           <div className="grid cuatro">
             <Estadistica
               etiqueta={`${INDICADORES.I1.etiqueta} (I1)`}
+              icono={CircleCheck}
+              tono="verde"
               valor={formatoIndicador('I1', ind.indicadores.I1)}
               detalle="de las tareas de Notion están en «Listo»"
               ayuda={<AyudaIndicador id="I1" valor={ind.indicadores.I1} dia={diaMostrado} />}
@@ -270,6 +274,8 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
             </Estadistica>
             <Estadistica
               etiqueta={`${INDICADORES.I2.etiqueta} (I2)`}
+              icono={Clock}
+              tono="azul"
               valor={formatoIndicador('I2', ind.indicadores.I2)}
               detalle="de las tareas aún no terminan (sin empezar o en curso)"
               ayuda={<AyudaIndicador id="I2" valor={ind.indicadores.I2} dia={diaMostrado} />}
@@ -278,6 +284,8 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
             </Estadistica>
             <Estadistica
               etiqueta={`${INDICADORES.I3.etiqueta} (I3)`}
+              icono={CalendarX}
+              tono="rojo"
               valor={formatoIndicador('I3', ind.indicadores.I3)}
               detalle="tareas pasaron su fecha límite sin terminar"
               ayuda={<AyudaIndicador id="I3" valor={ind.indicadores.I3} dia={diaMostrado} />}
@@ -286,6 +294,8 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
             </Estadistica>
             <Estadistica
               etiqueta={`${INDICADORES.I4.etiqueta} (I4)`}
+              icono={Activity}
+              tono="violeta"
               valor={formatoIndicador('I4', ind.indicadores.I4)}
               detalle="días desde la última evidencia en GitHub, Notion o Drive"
               ayuda={<AyudaIndicador id="I4" valor={ind.indicadores.I4} dia={diaMostrado} />}

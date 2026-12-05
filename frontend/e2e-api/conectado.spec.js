@@ -55,13 +55,13 @@ async function ejecutarCorte(page, dia) {
 
 /** Registra un proyecto por el formulario (Drive solo si se indica) y vuelve a Mis proyectos. */
 async function registrarProyecto(page, nombre, { drive = '', github = {} } = {}) {
-  await page.getByRole('button', { name: '+ Registrar proyecto' }).click()
+  await page.getByRole('button', { name: 'Registrar proyecto', exact: true }).click()
   await page.getByLabel('Nombre del proyecto').fill(nombre)
   await page.getByLabel('Curso').fill('Taller Integrador 1')
   await page.getByLabel('Fecha de inicio').fill('2026-09-21')
   await page.getByLabel('Fecha de fin').fill('2026-12-04')
   await page.getByLabel('Integrante 1', { exact: true }).fill('Integrante 1')
-  await page.getByRole('button', { name: '+ Agregar integrante' }).click()
+  await page.getByRole('button', { name: 'Agregar integrante' }).click()
   await page.getByLabel('Integrante 2', { exact: true }).fill('Integrante 2')
   for (const [fila, usuario] of Object.entries(github)) {
     await page.getByLabel(`Usuario de GitHub del integrante ${fila}`).fill(usuario)
@@ -296,7 +296,7 @@ test('CP-API4 · (fuentes reales) el historial muestra el corte y ofrece el repo
 
 test('CP-API9 · el formulario verifica el enlace de Notion y avisa si el sistema no lo ve', async ({ page }) => {
   await entrar(page)
-  await page.getByRole('button', { name: '+ Registrar proyecto' }).click()
+  await page.getByRole('button', { name: 'Registrar proyecto', exact: true }).click()
   await page.getByLabel(/Notion del proyecto/).fill('https://app.notion.com/p/grupo-prueba/G99-Proyecto-0123456789abcdef0123456789abcdef')
   await page.getByRole('button', { name: 'Verificar acceso a Notion' }).click()
   // Sin una integración que vea esa página, el sistema lo dice y explica qué hacer.
@@ -370,14 +370,14 @@ test('CP-API12 · el usuario de GitHub de cada integrante se guarda y la pestañ
   test.skip(REAL, SOLO_DATASET)
   await entrar(page)
   const nombre = `Vínculo GitHub ${Date.now()}`
-  await page.getByRole('button', { name: '+ Registrar proyecto' }).click()
+  await page.getByRole('button', { name: 'Registrar proyecto', exact: true }).click()
   // Una fila por integrante, con su persona de Notion y sus usuarios de GitHub y Drive.
   await expect(page.getByRole('region', { name: /Integrantes y su vínculo/ })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Verificar acceso a GitHub' })).toBeVisible()
   // Un mismo usuario de GitHub no puede ir en dos integrantes.
   await page.getByLabel('Integrante 1', { exact: true }).fill('Ana')
   await page.getByLabel('Usuario de GitHub del integrante 1').fill('octocat')
-  await page.getByRole('button', { name: '+ Agregar integrante' }).click()
+  await page.getByRole('button', { name: 'Agregar integrante' }).click()
   await page.getByLabel('Integrante 2', { exact: true }).fill('Luis')
   await page.getByLabel('Usuario de GitHub del integrante 2').fill('Octocat')
   await page.getByRole('button', { name: 'Guardar proyecto' }).click()
@@ -428,7 +428,7 @@ test('CP-API13 · verificar GitHub y Drive y proponer el vínculo de integrantes
     github_libres: [{ usuario: 'luisv', nombre: 'Luis Vega', commits: 4 }], drive_libres: [], errores: {} } }))
 
   await entrar(page)
-  await page.getByRole('button', { name: '+ Registrar proyecto' }).click()
+  await page.getByRole('button', { name: 'Registrar proyecto', exact: true }).click()
   await page.getByLabel('Repositorio de GitHub').fill('https://github.com/grupo/repo')
   await page.getByRole('button', { name: 'Verificar acceso a GitHub' }).click()
   await expect(page.getByText('Repositorio encontrado: grupo/repo')).toBeVisible()

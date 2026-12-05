@@ -1,5 +1,6 @@
 /** HU-001 · Cambiar la contraseña del docente de la sesión. */
 import { useState } from 'react'
+import { KeyRound } from 'lucide-react'
 import { Aviso, Boton, CampoClave, Encabezado } from '../componentes/UI.jsx'
 import { cambiarPassword } from '../api.js'
 
@@ -56,6 +57,7 @@ export default function Cuenta({ correo }) {
       <Encabezado
         antetitulo="Cuenta docente"
         titulo="Cambiar contraseña"
+        icono={KeyRound}
         descripcion={`Cuenta: ${correo}. La contraseña distingue mayúsculas y minúsculas.`}
       />
       <form className="card" onSubmit={enviar} noValidate style={{ maxWidth: 480 }}>

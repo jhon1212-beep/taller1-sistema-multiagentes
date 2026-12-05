@@ -46,7 +46,7 @@ export default function ListaAlertas({ alertas, onAlerta }) {
               <Boton
                 variante="secundario"
                 aria-label={`Ver detalle y evidencia: ${a.regla} ${regla.titulo}, ${a.evidencia.titulo}`}
-                onClick={() => onAlerta(a)}
+                onClick={() => onAlerta(a, alertas)}
               >
                 Ver detalle y evidencia
               </Boton>

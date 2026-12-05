@@ -4,6 +4,7 @@
  * HU-007 · Lista de alertas R1–R4, filtrable por regla.
  */
 import { useState } from 'react'
+import { ChartColumn } from 'lucide-react'
 import { API_ACTIVA } from '../api.js'
 import { Aviso, Ayuda, Barra, Boton, Encabezado, Estadistica, Pill } from '../componentes/UI.jsx'
 import ListaAlertas from '../componentes/ListaAlertas.jsx'
@@ -71,6 +72,7 @@ function DashboardDemo({ proyecto, notionFallo, ultimaCorrida, onSimular, onAler
       <Encabezado
         antetitulo="Dashboard / Resumen"
         titulo="Dashboard"
+        icono={ChartColumn}
         descripcion={`Una vista consolidada de la evidencia y las alertas de ${proyecto.nombre}.`}
         accion={<Boton onClick={simular}>Simular supervisión</Boton>}
       />

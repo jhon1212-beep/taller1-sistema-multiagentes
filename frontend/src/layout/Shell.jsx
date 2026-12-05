@@ -1,15 +1,18 @@
 /** TA-005 · Marco de la aplicación: barra lateral + contenido. */
 import { useState } from 'react'
+import { Bell, ChartColumn, ChevronDown, FolderClosed, GraduationCap, History, KeyRound, Layers, LogOut } from 'lucide-react'
 import { API_ACTIVA } from '../api.js'
+import { Iniciales } from '../componentes/UI.jsx'
+import { MarcaApp } from '../componentes/Marcas.jsx'
 
 const SECCIONES = [
-  ['proyectos', 'Mis proyectos'],
-  ['dashboard', 'Dashboard'],
-  ['historial', 'Historial'],
-  ['sistema', 'Sistema visual'],
+  ['proyectos', 'Mis proyectos', FolderClosed],
+  ['dashboard', 'Dashboard', ChartColumn],
+  ['historial', 'Historial', History],
+  ['sistema', 'Sistema visual', Layers],
 ]
 
-export default function Shell({ ruta, email, onNavegar, onSalir, children }) {
+export default function Shell({ ruta, email, estado, onNavegar, onSalir, children }) {
   // En el teléfono el menú se pliega bajo el botón «Menú»; en escritorio siempre se ve.
   const [abierto, setAbierto] = useState(false)
   const ir = destino => {
@@ -23,9 +26,11 @@ export default function Shell({ ruta, email, onNavegar, onSalir, children }) {
       <aside data-abierto={abierto ? 'true' : 'false'}>
         <div className="aside-cab">
           <div className="brand">
-            <span className="brand-marca" aria-hidden="true" />
-            AgenteSeguimiento
-            <small>Supervisión académica</small>
+            <MarcaApp size={30} />
+            <span className="brand-texto">
+              AgenteSeguimiento
+              <small>Supervisión académica</small>
+            </span>
           </div>
           <button
             type="button"
@@ -39,20 +44,26 @@ export default function Shell({ ruta, email, onNavegar, onSalir, children }) {
         </div>
 
         <nav id="menu-docente" aria-label="Navegación docente">
-          {SECCIONES.map(([id, etiqueta]) => (
+          {SECCIONES.map(([id, etiqueta, Icono]) => (
             <button
               key={id}
               aria-current={ruta === id ? 'page' : undefined}
               onClick={() => ir(id)}
             >
+              <Icono size={20} strokeWidth={2} aria-hidden="true" />
               {etiqueta}
             </button>
           ))}
         </nav>
 
         <div className="perfil">
-          <b>Cuenta docente</b>
-          <small>{email}</small>
+          <div className="perfil-cab">
+            <span className="avatar-perfil" aria-hidden="true"><GraduationCap size={20} /></span>
+            <div>
+              <b>Cuenta docente</b>
+              <small>{email}</small>
+            </div>
+          </div>
           {API_ACTIVA && (
             <button
               type="button"
@@ -60,16 +71,30 @@ export default function Shell({ ruta, email, onNavegar, onSalir, children }) {
               aria-current={ruta === 'cuenta' ? 'page' : undefined}
               onClick={() => ir('cuenta')}
             >
+              <KeyRound size={18} aria-hidden="true" />
               Cambiar contraseña
             </button>
           )}
           <button type="button" className="perfil-accion" onClick={onSalir}>
+            <LogOut size={18} aria-hidden="true" />
             Cerrar sesión
           </button>
         </div>
       </aside>
 
       <main id="contenido" tabIndex={-1}>
+        <div className="barra-superior no-imprimir">
+          {estado}
+          <button type="button" className="boton-icono" aria-label="Ver las alertas en el Dashboard"
+            title="Alertas del Dashboard" onClick={() => onNavegar('dashboard')}>
+            <Bell size={22} aria-hidden="true" />
+          </button>
+          <button type="button" className="avatar-docente" title={email} onClick={() => onNavegar('cuenta')}>
+            <span className="solo-lectores">Cuenta docente</span>
+            <Iniciales nombre={(email ?? '').split('@')[0].replace(/[._-]+/g, ' ')} />
+            <ChevronDown size={18} aria-hidden="true" />
+          </button>
+        </div>
         {children}
         <div className="pie">
           {API_ACTIVA
