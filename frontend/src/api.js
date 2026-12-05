@@ -72,6 +72,20 @@ export const api = {
 /** Estado del backend: { status: 'ok' } */
 export const obtenerEstado = (opciones) => api.get('/health', opciones)
 
+// Comprobación compartida del servidor: el login y el indicador superior usan la misma
+// respuesta durante 20 s, para no gastar el límite de /health (5 por minuto).
+// Resuelve true si el servidor contestó (cualquier respuesta HTTP) y false si no hubo respuesta.
+let comprobacion = null
+let comprobadoEn = 0
+export function comprobarServidor() {
+  if (comprobacion && Date.now() - comprobadoEn < 20_000) return comprobacion
+  comprobadoEn = Date.now()
+  comprobacion = obtenerEstado()
+    .then(() => true)
+    .catch(err => err?.estado >= 400)
+  return comprobacion
+}
+
 /** true si el build define VITE_API_URL; si no, las vistas usan datos de demostración. */
 export const API_ACTIVA = import.meta.env.VITE_API_URL !== undefined
 /**

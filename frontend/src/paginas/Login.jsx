@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { LogIn } from 'lucide-react'
 import { Aviso, Boton, Campo, CampoClave } from '../componentes/UI.jsx'
 import { MarcaApp } from '../componentes/Marcas.jsx'
-import { API_ACTIVA, establecerToken, iniciarSesion, obtenerEstado } from '../api.js'
+import { API_ACTIVA, comprobarServidor, establecerToken, iniciarSesion } from '../api.js'
 import { CLAVE_DEMO, CUENTAS } from '../datos/demo.js'
 
 // Ilustración de la idea central: la tarea declarada y la evidencia que la respalda.
@@ -49,13 +49,12 @@ export default function Login({ bloqueado = false, onEntrar }) {
 
   useEffect(() => {
     if (!API_ACTIVA) return undefined
-    const control = new AbortController()
+    let vigente = true
     const lento = setTimeout(() => setServidor(e => (e === 'verificando' ? 'despertando' : e)), 5000)
-    obtenerEstado({ senal: control.signal })
-      .then(() => setServidor('listo'))
-      .catch(e => { if (e.name !== 'AbortError') setServidor('sin_conexion') })
+    comprobarServidor()
+      .then(vivo => { if (vigente) setServidor(vivo ? 'listo' : 'sin_conexion') })
       .finally(() => clearTimeout(lento))
-    return () => { clearTimeout(lento); control.abort() }
+    return () => { vigente = false; clearTimeout(lento) }
   }, [])
 
   /** TA-039 · Con API activa la sesión la crea el servidor (POST /auth/login). */

@@ -202,7 +202,7 @@ export function Barra({ porcentaje, etiqueta = 'Progreso' }) {
 export function Tabla({ columnas, filas, vacio = 'Sin datos para mostrar.' }) {
   if (!filas.length) return <p className="muted">{vacio}</p>
   return (
-    <div className="tabla-wrap">
+    <div className="tabla-wrap" tabIndex={0} role="region" aria-label="Tabla desplazable">
       <table>
         <thead>
           <tr>{columnas.map((c, i) => <th key={typeof c === 'string' ? c : i}>{c}</th>)}</tr>

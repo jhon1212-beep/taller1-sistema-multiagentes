@@ -1,6 +1,6 @@
 /** TA-005 · Marco de la aplicación: barra lateral + contenido. */
-import { useState } from 'react'
-import { Bell, ChartColumn, ChevronDown, FolderClosed, GraduationCap, History, KeyRound, Layers, LogOut } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Bell, ChartColumn, ChevronDown, FolderClosed, GraduationCap, History, KeyRound, Layers, LogOut, Menu, X } from 'lucide-react'
 import { API_ACTIVA } from '../api.js'
 import { Iniciales } from '../componentes/UI.jsx'
 import { MarcaApp } from '../componentes/Marcas.jsx'
@@ -13,15 +13,52 @@ const SECCIONES = [
 ]
 
 export default function Shell({ ruta, email, estado, onNavegar, onSalir, children }) {
-  // En el teléfono el menú se pliega bajo el botón «Menú»; en escritorio siempre se ve.
+  // En teléfono y tableta el menú es un panel lateral que se abre con «Menú»;
+  // mientras está abierto el contenido queda inerte, Escape lo cierra y el foco vuelve al botón.
   const [abierto, setAbierto] = useState(false)
+  const botonMenu = useRef(null)
+  const cajon = useRef(null)
   const ir = destino => {
     setAbierto(false)
     onNavegar(destino)
   }
 
+  // Si la ventana pasa a escritorio con el panel abierto, se cierra para no dejar el contenido inerte.
+  useEffect(() => {
+    const escritorio = window.matchMedia?.('(min-width: 1024px)')
+    if (!escritorio) return undefined
+    const alCambiar = e => { if (e.matches) setAbierto(false) }
+    escritorio.addEventListener('change', alCambiar)
+    return () => escritorio.removeEventListener('change', alCambiar)
+  }, [])
+
+  useEffect(() => {
+    if (!abierto) return undefined
+    cajon.current?.querySelector('button')?.focus()
+    const alTeclear = evento => {
+      if (evento.key === 'Escape') {
+        setAbierto(false)
+        botonMenu.current?.focus()
+        return
+      }
+      if (evento.key !== 'Tab' || !cajon.current) return
+      const enfocables = [...cajon.current.querySelectorAll('button')]
+      const primero = enfocables[0]
+      const ultimo = enfocables[enfocables.length - 1]
+      if (evento.shiftKey && document.activeElement === primero) { evento.preventDefault(); ultimo.focus() }
+      else if (!evento.shiftKey && document.activeElement === ultimo) { evento.preventDefault(); primero.focus() }
+    }
+    document.addEventListener('keydown', alTeclear)
+    return () => document.removeEventListener('keydown', alTeclear)
+  }, [abierto])
+
+  const cerrar = () => {
+    setAbierto(false)
+    botonMenu.current?.focus()
+  }
+
   return (
-    <div className="shell">
+    <div className="shell" data-menu={abierto ? 'abierto' : 'cerrado'}>
       <a className="saltar" href="#contenido">Saltar al contenido</a>
       <aside data-abierto={abierto ? 'true' : 'false'}>
         <div className="aside-cab">
@@ -33,16 +70,20 @@ export default function Shell({ ruta, email, estado, onNavegar, onSalir, childre
             </span>
           </div>
           <button
+            ref={botonMenu}
             type="button"
             className="menu-boton"
+            aria-label="Menú"
             aria-expanded={abierto}
-            aria-controls="menu-docente"
+            aria-controls="cajon-menu"
             onClick={() => setAbierto(a => !a)}
           >
-            {abierto ? 'Cerrar menú' : 'Menú'}
+            {abierto ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+            <span aria-hidden="true">{abierto ? 'Cerrar' : 'Menú'}</span>
           </button>
         </div>
 
+        <div className="cajon" id="cajon-menu" ref={cajon}>
         <nav id="menu-docente" aria-label="Navegación docente">
           {SECCIONES.map(([id, etiqueta, Icono]) => (
             <button
@@ -80,9 +121,11 @@ export default function Shell({ ruta, email, estado, onNavegar, onSalir, childre
             Cerrar sesión
           </button>
         </div>
+        </div>
       </aside>
+      {abierto && <div className="cajon-velo" aria-hidden="true" onClick={cerrar} />}
 
-      <main id="contenido" tabIndex={-1}>
+      <main id="contenido" tabIndex={-1} inert={abierto || undefined}>
         <div className="barra-superior no-imprimir">
           {estado}
           <button type="button" className="boton-icono" aria-label="Ver las alertas en el Dashboard"

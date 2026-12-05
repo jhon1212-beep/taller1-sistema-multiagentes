@@ -233,7 +233,7 @@ export default function Proyectos({ proyectos, onAbrir, onEditar, onNuevo, onAlt
               : 'Registra el primero con su repositorio de GitHub y su página de Notion para empezar a supervisarlo.'}
         </Vacio>
       ) : vista === 'lista' ? (
-        <div className="tabla-wrap">
+        <div className="tabla-wrap" tabIndex={0} role="region" aria-label="Lista de proyectos">
           <table>
             <thead><tr><th>Proyecto</th><th>Periodo</th><th>Fuentes</th><th>Estado</th><th /></tr></thead>
             <tbody>
