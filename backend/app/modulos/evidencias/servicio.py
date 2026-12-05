@@ -45,8 +45,10 @@ def integrantes_registrados(sesion: Session, proyecto_id: int) -> list[dict]:
     from app.compartido.modelos_orm import Integrante
 
     filas = sesion.execute(
-        select(Integrante.nombre, Integrante.usuarios_github)
+        select(Integrante.nombre, Integrante.usuarios_github, Integrante.nombre_notion,
+               Integrante.usuarios_drive)
         .where(Integrante.proyecto_id == proyecto_id).order_by(Integrante.id)
     ).all()
-    return [{"nombre": nombre, "usuarios_github": usuarios} for nombre, usuarios in filas]
+    return [{"nombre": n, "usuarios_github": g, "nombre_notion": no, "usuarios_drive": d}
+            for n, g, no, d in filas]
 

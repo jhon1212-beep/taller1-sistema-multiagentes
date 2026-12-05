@@ -29,6 +29,9 @@ class Integrante:
     correo: str | None = None
     # Usuarios de GitHub (o nombres de autor de git) separados por coma.
     usuarios_github: str | None = None
+    # Nombre exacto de su persona en Notion y sus usuarios de Drive (separados por coma).
+    nombre_notion: str | None = None
+    usuarios_drive: str | None = None
 
 
 @dataclass

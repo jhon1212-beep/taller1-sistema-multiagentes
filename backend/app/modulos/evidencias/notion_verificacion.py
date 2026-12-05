@@ -68,7 +68,24 @@ def verificar_enlace(enlace: str) -> dict:
         "tareas": len(tareas),
         "columnas": columnas,
         "avisos": avisos(columnas, tareas),
+        "personas": [{"nombre": p["nombre"], "tareas": p["tareas"]} for p in personas_de(tareas)],
     }
+
+
+def personas_de(tareas: list[dict]) -> list[dict]:
+    """Responsables distintos de la base, con cuántas tareas tiene cada uno.
+
+    Incluye el correo (si Notion lo entrega) para proponer el vínculo; quien
+    responde al navegador lo quita.
+    """
+    por_nombre: dict[str, dict] = {}
+    for tarea in tareas:
+        for persona in tarea.get("personas") or []:
+            item = por_nombre.setdefault(persona["nombre"], {"nombre": persona["nombre"],
+                                                             "correo": None, "tareas": 0})
+            item["tareas"] += 1
+            item["correo"] = item["correo"] or persona.get("correo")
+    return sorted(por_nombre.values(), key=lambda p: (-p["tareas"], p["nombre"].lower()))
 
 
 def avisos(columnas: dict, tareas: list[dict]) -> list[str]:

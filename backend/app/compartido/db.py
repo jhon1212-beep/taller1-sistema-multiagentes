@@ -17,6 +17,8 @@ _log = logging.getLogger(__name__)
 _COLUMNAS_NUEVAS = (
     "ALTER TABLE integrante ADD COLUMN IF NOT EXISTS usuarios_github VARCHAR(255)",  # 0003
     "ALTER TABLE evidencia ADD COLUMN IF NOT EXISTS detalle JSONB",  # 0004
+    "ALTER TABLE integrante ADD COLUMN IF NOT EXISTS nombre_notion VARCHAR(120)",  # 0005
+    "ALTER TABLE integrante ADD COLUMN IF NOT EXISTS usuarios_drive VARCHAR(255)",  # 0005
 )
 
 # 0004: R6 en alerta.regla. Solo se cambia si la restricción aún no la admite.

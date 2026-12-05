@@ -38,7 +38,8 @@ class RepositorioProyectosSQL:
             url_publica=fila.url_publica,
             elemento_verificar=fila.elemento_verificar,
             activo=fila.activo,
-            integrantes=[Integrante(i.nombre, i.correo, i.usuarios_github) for i in integrantes],
+            integrantes=[Integrante(i.nombre, i.correo, i.usuarios_github, i.nombre_notion, i.usuarios_drive)
+                         for i in integrantes],
             fuentes={f.tipo: f.referencia for f in fuentes},
         )
 
@@ -63,7 +64,9 @@ class RepositorioProyectosSQL:
         self._s.execute(delete(orm.Fuente).where(orm.Fuente.proyecto_id == proyecto_id))
         for i in proyecto.integrantes:
             self._s.add(orm.Integrante(proyecto_id=proyecto_id, nombre=i.nombre.strip(), correo=i.correo,
-                                       usuarios_github=_usuarios(i.usuarios_github)))
+                                       usuarios_github=_usuarios(i.usuarios_github),
+                                       nombre_notion=(i.nombre_notion or "").strip() or None,
+                                       usuarios_drive=_usuarios(i.usuarios_drive)))
         for tipo, referencia in proyecto.fuentes.items():
             self._s.add(orm.Fuente(proyecto_id=proyecto_id, tipo=tipo, referencia=referencia.strip()))
 

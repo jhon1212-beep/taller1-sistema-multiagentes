@@ -652,6 +652,153 @@
         ]
       }
     },
+    "/fuentes/github/verificar": {
+      "post": {
+        "tags": [
+          "evidencias"
+        ],
+        "summary": "Verificar Github",
+        "description": "Comprueba que el sistema ve el repositorio y lista sus autores (sin correos).",
+        "operationId": "verificar_github_fuentes_github_verificar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnlaceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Verificar Github Fuentes Github Verificar Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/fuentes/drive/verificar": {
+      "post": {
+        "tags": [
+          "evidencias"
+        ],
+        "summary": "Verificar Drive",
+        "description": "Comprueba que el sistema ve la carpeta y lista sus editores (sin correos).",
+        "operationId": "verificar_drive_fuentes_drive_verificar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnlaceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Verificar Drive Fuentes Drive Verificar Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/fuentes/vinculos": {
+      "post": {
+        "tags": [
+          "evidencias"
+        ],
+        "summary": "Sugerir Vinculos",
+        "description": "Propone el vínculo 1 a 1 de cada persona de Notion con su usuario de GitHub y de Drive.",
+        "operationId": "sugerir_vinculos_fuentes_vinculos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VinculosIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Sugerir Vinculos Fuentes Vinculos Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/validaciones": {
       "post": {
         "tags": [
@@ -1086,7 +1233,8 @@
               "R2",
               "R3",
               "R4",
-              "R5"
+              "R5",
+              "R6"
             ],
             "title": "Regla"
           },
@@ -1161,7 +1309,8 @@
               "R2",
               "R3",
               "R4",
-              "R5"
+              "R5",
+              "R6"
             ],
             "title": "Regla"
           },
@@ -1413,6 +1562,21 @@
           "correo"
         ],
         "title": "DocenteOut"
+      },
+      "EnlaceIn": {
+        "properties": {
+          "enlace": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Enlace"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enlace"
+        ],
+        "title": "EnlaceIn"
       },
       "EvidenciaOut": {
         "properties": {
@@ -1764,6 +1928,42 @@
               }
             ],
             "title": "Correo"
+          },
+          "usuarios_github": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usuarios Github"
+          },
+          "nombre_notion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre Notion"
+          },
+          "usuarios_drive": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usuarios Drive"
           }
         },
         "type": "object",
@@ -2257,6 +2457,40 @@
           "enlace"
         ],
         "title": "VerificarNotionIn"
+      },
+      "VinculosIn": {
+        "properties": {
+          "notion": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Notion"
+          },
+          "github": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Github"
+          },
+          "drive": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drive"
+          }
+        },
+        "type": "object",
+        "required": [
+          "notion",
+          "github"
+        ],
+        "title": "VinculosIn"
       }
     },
     "securitySchemes": {

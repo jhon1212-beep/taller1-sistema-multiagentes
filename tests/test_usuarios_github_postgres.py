@@ -45,16 +45,20 @@ def test_usuarios_de_github_se_guardan_y_se_leen(motor):
             docente_id=docente.id, nombre="Proyecto vínculo", curso="TI1",
             fecha_inicio=date(2026, 9, 1), fecha_fin=date(2026, 12, 1),
             url_publica="https://example.org", elemento_verificar="h1",
-            integrantes=[Integrante("Castro Mendez Jhon Kevin", None, " @jhonk16 , ,"),
+            integrantes=[Integrante("Castro Mendez Jhon Kevin", None, " @jhonk16 , ,", " Castro ", "Jhon Kevin Castro,"),
                          Integrante("Reyes Guerrero Luis Benjamin")],
             fuentes={"github": "o/r", "notion": "n"},
         ))
         try:
             leido = repo.obtener(docente.id, creado.id)
             assert [i.usuarios_github for i in leido.integrantes] == ["jhonk16", None]
+            assert [(i.nombre_notion, i.usuarios_drive) for i in leido.integrantes] == [
+                ("Castro", "Jhon Kevin Castro"), (None, None)]
             assert servicio.integrantes_registrados(s, creado.id) == [
-                {"nombre": "Castro Mendez Jhon Kevin", "usuarios_github": "jhonk16"},
-                {"nombre": "Reyes Guerrero Luis Benjamin", "usuarios_github": None},
+                {"nombre": "Castro Mendez Jhon Kevin", "usuarios_github": "jhonk16",
+                 "nombre_notion": "Castro", "usuarios_drive": "Jhon Kevin Castro"},
+                {"nombre": "Reyes Guerrero Luis Benjamin", "usuarios_github": None,
+                 "nombre_notion": None, "usuarios_drive": None},
             ]
         finally:  # el repositorio confirma la transacción: se limpia lo creado
             s.rollback()

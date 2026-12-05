@@ -38,6 +38,9 @@ class IntegranteIn(BaseModel):
     correo: str | None = Field(default=None, max_length=255)
     # Usuarios de GitHub del integrante, separados por coma (opcional).
     usuarios_github: str | None = Field(default=None, max_length=255)
+    # Su persona en Notion y sus usuarios de Drive (opcionales; vínculo 1 a 1).
+    nombre_notion: str | None = Field(default=None, max_length=120)
+    usuarios_drive: str | None = Field(default=None, max_length=255)
 
 
 class FuentesIn(BaseModel):
@@ -83,7 +86,8 @@ def _a_dominio(datos: ProyectoIn, docente_id: int) -> Proyecto:
         fecha_fin=datos.fecha_fin,
         url_publica=datos.url_publica,
         elemento_verificar=datos.elemento_verificar,
-        integrantes=[Integrante(i.nombre, i.correo, i.usuarios_github) for i in datos.integrantes],
+        integrantes=[Integrante(i.nombre, i.correo, i.usuarios_github, i.nombre_notion, i.usuarios_drive)
+                     for i in datos.integrantes],
         fuentes={t: r for t, r in datos.fuentes.model_dump().items() if r},
     )
 
@@ -98,7 +102,8 @@ def _a_salida(p: Proyecto) -> ProyectoOut:
         fecha_fin=p.fecha_fin,
         url_publica=p.url_publica,
         elemento_verificar=p.elemento_verificar,
-        integrantes=[IntegranteIn(nombre=i.nombre, correo=i.correo, usuarios_github=i.usuarios_github)
+        integrantes=[IntegranteIn(nombre=i.nombre, correo=i.correo, usuarios_github=i.usuarios_github,
+                                  nombre_notion=i.nombre_notion, usuarios_drive=i.usuarios_drive)
                      for i in p.integrantes],
         fuentes=FuentesIn(**p.fuentes),
     )

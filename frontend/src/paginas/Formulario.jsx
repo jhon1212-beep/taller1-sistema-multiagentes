@@ -1,7 +1,7 @@
 /** HU-002 · Alta y edición de un proyecto académico. */
 import { useState } from 'react'
-import { API_ACTIVA, verificarNotion } from '../api.js'
-import { nombresIntegrantes } from '../datos/proyectos_api.js'
+import { API_ACTIVA, proponerVinculos, verificarDrive, verificarGithub, verificarNotion } from '../api.js'
+import { filasDe, repetidos } from '../datos/proyectos_api.js'
 import { Aviso, Boton, Campo, Encabezado } from '../componentes/UI.jsx'
 
 const VACIO = {
@@ -71,8 +71,114 @@ function ResultadoNotion({ verificacion }) {
   )
 }
 
+/** Resultado de «Verificar acceso» de GitHub o Drive. */
+function ResultadoFuente({ verificacion, fuente }) {
+  if (verificacion.estado === 'cargando') {
+    return <p className="small muted" role="status">Consultando {fuente === 'github' ? 'GitHub' : 'Google Drive'}…</p>
+  }
+  if (verificacion.estado === 'error') return <Aviso tipo="error">{verificacion.mensaje}</Aviso>
+  if (verificacion.estado !== 'ok') return null
+  const r = verificacion.datos
+  return (
+    <div className="aviso" role="status">
+      {fuente === 'github' ? (
+        <p>
+          <strong>Repositorio encontrado: {r.repositorio}</strong> ({r.privado ? 'privado' : 'público'},
+          rama {r.rama}) · {r.commits} commits de {r.autores.length} {r.autores.length === 1 ? 'autor' : 'autores'}
+        </p>
+      ) : (
+        <p>
+          <strong>Carpeta encontrada</strong> · {r.documentos} documentos de {r.editores.length}
+          {' '}{r.editores.length === 1 ? 'editor' : 'editores'}
+        </p>
+      )}
+    </div>
+  )
+}
+
+const FILA_VACIA = { nombre: '', notion: '', github: '', drive: '' }
+
+/**
+ * Integrantes y su vínculo 1 a 1 con Notion, GitHub y Drive. Las listas de cada
+ * fuente salen de «Verificar acceso»; una identidad ya elegida no se ofrece de nuevo.
+ */
+function TablaIntegrantes({ filas, onCambio, opciones, marcas, invalido }) {
+  const conVinculo = API_ACTIVA
+  const usado = (campo, valor, propia) => filas.some((f, i) => i !== propia
+    && String(f[campo] ?? '').split(',').map(v => v.trim().toLowerCase()).includes(valor.toLowerCase()))
+  const cambiar = (i, campo, valor) => onCambio(filas.map((f, k) => (k === i ? { ...f, [campo]: valor } : f)))
+  const marcada = (i, campo) => marcas.some(m => m.fila === i && m.campo === campo)
+  const lista = (campo, i, valores) => (
+    <datalist id={`opciones-${campo}-${i}`}>
+      {valores.filter(v => !usado(campo, v.valor, i)).map(v => (
+        <option key={v.valor} value={v.valor}>{v.detalle}</option>
+      ))}
+    </datalist>
+  )
+  return (
+    <div className="tabla-integrantes" data-vinculo={conVinculo ? 'si' : 'no'}>
+      <div className="fila-integrante cabecera" aria-hidden="true">
+        <span>Integrante</span>
+        {conVinculo && <><span>Persona en Notion</span><span>Usuario de GitHub</span><span>Usuario de Drive</span></>}
+        <span />
+      </div>
+      {filas.map((f, i) => (
+        <div className="fila-integrante" key={i}>
+          <label>
+            <span className="solo-lectores">Integrante {i + 1}</span>
+            <input value={f.nombre} placeholder="Nombre completo" autoComplete="off"
+              aria-invalid={(invalido && !f.nombre.trim()) || marcada(i, 'nombre') ? 'true' : undefined}
+              onChange={e => cambiar(i, 'nombre', e.target.value)} />
+          </label>
+          {conVinculo && (
+            <>
+              <label>
+                <span className="solo-lectores">Persona en Notion del integrante {i + 1}</span>
+                <input value={f.notion} list={`opciones-notion-${i}`} placeholder="Responsable en Notion"
+                  autoComplete="off" aria-invalid={marcada(i, 'notion') ? 'true' : undefined}
+                  onChange={e => cambiar(i, 'notion', e.target.value)} />
+                {lista('notion', i, opciones.notion)}
+              </label>
+              <label>
+                <span className="solo-lectores">Usuario de GitHub del integrante {i + 1}</span>
+                <input value={f.github} list={`opciones-github-${i}`} placeholder="usuario-de-github"
+                  autoComplete="off" spellCheck={false} aria-invalid={marcada(i, 'github') ? 'true' : undefined}
+                  onChange={e => cambiar(i, 'github', e.target.value)} />
+                {lista('github', i, opciones.github)}
+              </label>
+              <label>
+                <span className="solo-lectores">Usuario de Drive del integrante {i + 1}</span>
+                <input value={f.drive} list={`opciones-drive-${i}`} placeholder="Opcional"
+                  autoComplete="off" aria-invalid={marcada(i, 'drive') ? 'true' : undefined}
+                  onChange={e => cambiar(i, 'drive', e.target.value)} />
+                {lista('drive', i, opciones.drive)}
+              </label>
+            </>
+          )}
+          <button type="button" className="quitar-fila" aria-label={`Quitar al integrante ${i + 1}`}
+            disabled={filas.length === 1} onClick={() => onCambio(filas.filter((_, k) => k !== i))}>
+            Quitar
+          </button>
+        </div>
+      ))}
+      <Boton variante="secundario" type="button" onClick={() => onCambio([...filas, { ...FILA_VACIA }])}>
+        + Agregar integrante
+      </Boton>
+    </div>
+  )
+}
+
 export default function Formulario({ proyecto, onGuardar, onCancelar }) {
-  const [datos, setDatos] = useState({ ...VACIO, ...(proyecto || {}) })
+  const [datos, setDatos] = useState(() => {
+    const inicial = { ...VACIO, ...(proyecto || {}) }
+    const filas = filasDe(inicial)
+    return { ...inicial, filas: filas.length ? filas : [{ ...FILA_VACIA }] }
+  })
+  // «Verificar acceso» de GitHub y Drive, y la propuesta de vínculo de integrantes.
+  const [verGithub, setVerGithub] = useState({ estado: 'sin' })
+  const [verDrive, setVerDrive] = useState({ estado: 'sin' })
+  const [propuesta, setPropuesta] = useState({ estado: 'sin' })
+  const [marcas, setMarcas] = useState([])
   const [error, setError] = useState('')
   const [invalidos, setInvalidos] = useState({})
   // Verificación del enlace de Notion: { estado: 'sin' | 'cargando' | 'ok' | 'error', datos, mensaje, enlace }
@@ -100,6 +206,67 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
     return resultado
   }
 
+  async function verificarOtra(fuente) {
+    const enlace = String(datos[fuente] ?? '').trim()
+    const fijar = fuente === 'github' ? setVerGithub : setVerDrive
+    if (!enlace || !esURL(enlace) || !esDelServicio(fuente, enlace)) {
+      fijar({ estado: 'error', mensaje: fuente === 'github'
+        ? 'Pega primero el enlace del repositorio (github.com/usuario/repositorio).'
+        : 'Pega primero el enlace de la carpeta de Google Drive.' })
+      return
+    }
+    fijar({ estado: 'cargando' })
+    try {
+      const r = await (fuente === 'github' ? verificarGithub : verificarDrive)(enlace)
+      fijar(r.ok ? { estado: 'ok', datos: r } : { estado: 'error', mensaje: r.mensaje })
+    } catch (fallo) {
+      fijar({ estado: 'error', mensaje: `No se pudo verificar: ${fallo.detalle || fallo.message}` })
+    }
+  }
+
+  // Opciones de cada columna: lo que encontraron las verificaciones y la propuesta.
+  const opciones = {
+    notion: (verificacion.datos?.personas ?? []).map(p => ({ valor: p.nombre, detalle: `${p.tareas} tareas` })),
+    github: (verGithub.datos?.autores ?? []).map(a => ({
+      valor: a.usuario, detalle: `${a.nombre && a.nombre !== a.usuario ? `${a.nombre} · ` : ''}${a.commits} commits`,
+    })),
+    drive: (verDrive.datos?.editores ?? []).map(e => ({ valor: e.nombre, detalle: `${e.documentos} documentos` })),
+  }
+
+  /** Arma las filas con la propuesta del servidor: una por persona de Notion. */
+  async function proponer() {
+    const notion = String(datos.notion ?? '').trim()
+    const github = String(datos.github ?? '').trim()
+    if (!notion || !github) {
+      setPropuesta({ estado: 'error', mensaje: 'Primero pega los enlaces de Notion y GitHub.' })
+      return
+    }
+    setPropuesta({ estado: 'cargando' })
+    try {
+      const r = await proponerVinculos({ notion, github, drive: String(datos.drive ?? '').trim() || null })
+      if (!r.filas.length) {
+        setPropuesta({ estado: 'error', mensaje: Object.values(r.errores)[0]
+          ?? 'La base de Notion no tiene responsables todavía: agrega a los integrantes a mano.' })
+        return
+      }
+      const actuales = datos.filas.filter(f => f.nombre.trim())
+      const porNotion = new Map(actuales.map(f => [f.notion.trim().toLowerCase(), f]))
+      const nuevas = r.filas.map(p => {
+        const previa = porNotion.get(p.nombre_notion.toLowerCase())
+        return previa
+          ? { ...previa, github: previa.github || p.github || '', drive: previa.drive || p.drive || '' }
+          : { nombre: p.nombre_notion, notion: p.nombre_notion, github: p.github ?? '', drive: p.drive ?? '' }
+      })
+      const restantes = actuales.filter(f => !r.filas.some(p => p.nombre_notion.toLowerCase() === f.notion.trim().toLowerCase()))
+      setDatos({ ...datos, filas: [...nuevas, ...restantes] })
+      const porCorreo = r.filas.filter(p => p.motivo_github === 'correo' || p.motivo_drive === 'correo').length
+      const sinGithub = r.filas.filter(p => !p.github).length
+      setPropuesta({ estado: 'ok', porCorreo, sinGithub, errores: r.errores })
+    } catch (fallo) {
+      setPropuesta({ estado: 'error', mensaje: `No se pudo proponer el vínculo: ${fallo.detalle || fallo.message}` })
+    }
+  }
+
   const campo = (clave, etiqueta, type = 'text', ayuda) => (
     <Campo
       etiqueta={etiqueta}
@@ -115,6 +282,8 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
           setVerificacion({ estado: 'sin' })
           setConfirmarSinNotion(false)
         }
+        if (clave === 'github') setVerGithub({ estado: 'sin' })
+        if (clave === 'drive') setVerDrive({ estado: 'sin' })
       }}
     />
   )
@@ -139,9 +308,15 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
       .filter(([k, v]) => !v && k !== 'nombre' && k !== 'integrantes' && !OPCIONALES.includes(k))
       .map(([k]) => k)
     if (faltan.length) marcar(faltan, 'Completa todos los campos obligatorios.')
-    if (!limpio.integrantes.split(',').some(v => v.trim())) {
+    const filas = datos.filas.filter(f => f.nombre.trim() || f.notion.trim() || f.github.trim() || f.drive.trim())
+    if (!filas.some(f => f.nombre.trim())) {
       marcar(['integrantes'], 'Registra al menos un integrante.')
+    } else if (filas.some(f => !f.nombre.trim())) {
+      marcar(['integrantes'], 'Cada integrante necesita su nombre.')
     }
+    const dobles = repetidos(filas)
+    setMarcas(dobles.marcas)
+    if (dobles.mensajes.length) marcar(['integrantes'], dobles.mensajes.join(' '))
     if (limpio.inicio && limpio.fin && limpio.inicio > limpio.fin) {
       marcar(['fin'], 'La fecha de fin debe ser igual o posterior a la fecha de inicio.')
     }
@@ -159,7 +334,9 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
       setInvalidos(errs)
       setError(mensajes.join(' '))
       const primero = Object.keys(VACIO).find(k => errs[k])
-      requestAnimationFrame(() => formulario.elements[primero]?.focus())
+      requestAnimationFrame(() => (primero === 'integrantes'
+        ? formulario.querySelector('.tabla-integrantes [aria-invalid="true"], .tabla-integrantes input')
+        : formulario.elements[primero])?.focus())
       return
     }
 
@@ -178,7 +355,8 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
         return
       }
     }
-    onGuardar({ ...limpio, usuariosGithub: datos.usuariosGithub ?? {} })
+    const filasFinales = filas.map(f => ({ ...f, nombre: f.nombre.trim() }))
+    onGuardar({ ...limpio, filas: filasFinales, integrantes: filasFinales.map(f => f.nombre).join(', ') })
   }
 
   return (
@@ -203,47 +381,21 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
             {campo('inicio', 'Fecha de inicio', 'date')}
             {campo('fin', 'Fecha de fin', 'date')}
           </div>
-          <Campo
-            etiqueta="Integrantes del equipo (al menos uno; separados por coma)"
-            as="textarea"
-            name="integrantes"
-            required
-            aria-invalid={invalidos.integrantes ? 'true' : undefined}
-            value={datos.integrantes}
-            onChange={e => setDatos({ ...datos, integrantes: e.target.value })}
-          />
-          {API_ACTIVA && nombresIntegrantes(datos.integrantes).length > 0 && (
-            <fieldset className="usuarios-github">
-              <legend>Usuario de GitHub de cada integrante (opcional)</legend>
-              <p className="small muted">
-                Une los commits de cada integrante con sus tareas de Notion, para comprobar en la
-                pestaña Integrantes que lo que el tablero da por hecho está en el repositorio. Si
-                usa más de una cuenta, o git le pone otro nombre en otra PC, sepáralos con coma.
-              </p>
-              <div className="grid dos">
-                {nombresIntegrantes(datos.integrantes).map(nombre => (
-                  <Campo
-                    key={nombre}
-                    etiqueta={nombre}
-                    name={`github-${nombre}`}
-                    placeholder="usuario-de-github"
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={datos.usuariosGithub?.[nombre] ?? ''}
-                    onChange={e => setDatos({
-                      ...datos,
-                      usuariosGithub: { ...datos.usuariosGithub, [nombre]: e.target.value },
-                    })}
-                  />
-                ))}
-              </div>
-            </fieldset>
-          )}
         </article>
 
         <article className="card">
           <h3>2. Fuentes de evidencia</h3>
+          <p className="small muted">Notion y GitHub son obligatorios; Drive es opcional. Verifica cada enlace antes de vincular a los integrantes.</p>
           {campo('github', 'Repositorio de GitHub', 'url')}
+          {API_ACTIVA && (
+            <div className="acciones">
+              <Boton variante="secundario" type="button" aria-label="Verificar acceso a GitHub"
+                onClick={() => verificarOtra('github')} disabled={verGithub.estado === 'cargando'}>
+                Verificar acceso
+              </Boton>
+            </div>
+          )}
+          <ResultadoFuente verificacion={verGithub} fuente="github" />
           {campo(
             'notion',
             'Notion del proyecto',
@@ -255,6 +407,7 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
               <Boton
                 variante="secundario"
                 type="button"
+                aria-label="Verificar acceso a Notion"
                 onClick={() => verificarEnlaceNotion()}
                 disabled={verificacion.estado === 'cargando'}
               >
@@ -269,10 +422,54 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
             'url',
             'Déjalo vacío si el equipo no usa Drive: no se evalúa la regla R4 y la fuente aparece como «No configurada».',
           )}
+          {API_ACTIVA && String(datos.drive ?? '').trim() && (
+            <div className="acciones">
+              <Boton variante="secundario" type="button" aria-label="Verificar acceso a Google Drive"
+                onClick={() => verificarOtra('drive')} disabled={verDrive.estado === 'cargando'}>
+                Verificar acceso
+              </Boton>
+            </div>
+          )}
+          <ResultadoFuente verificacion={verDrive} fuente="drive" />
         </article>
 
+        <section className="card" aria-labelledby="titulo-integrantes">
+          <div className="head subhead">
+            <div>
+              <h3 id="titulo-integrantes">3. Integrantes y su vínculo</h3>
+              <p className="small muted">
+                {API_ACTIVA
+                  ? 'Cada integrante con su persona de Notion y sus usuarios de GitHub y Drive. Une lo que dice el tablero con lo que sube cada uno; una misma identidad no puede ir en dos integrantes.'
+                  : 'Al menos un integrante. No se crean cuentas para ellos.'}
+              </p>
+            </div>
+            {API_ACTIVA && (
+              <Boton variante="secundario" type="button" onClick={proponer}
+                disabled={propuesta.estado === 'cargando'}>
+                {propuesta.estado === 'cargando' ? 'Leyendo las fuentes…' : 'Proponer desde Notion y GitHub'}
+              </Boton>
+            )}
+          </div>
+          {propuesta.estado === 'error' && <Aviso tipo="error">{propuesta.mensaje}</Aviso>}
+          {propuesta.estado === 'ok' && (
+            <p className="nota-aviso small" role="status">
+              Propuesta lista: una fila por responsable de Notion.
+              {propuesta.porCorreo > 0 && ` ${propuesta.porCorreo === 1 ? '1 vinculado' : `${propuesta.porCorreo} vinculados`} por el mismo correo.`}
+              {propuesta.sinGithub > 0 && ` ${propuesta.sinGithub} sin usuario de GitHub: elígelo de la lista o déjalo para después.`}
+              {' '}Revisa antes de guardar.
+            </p>
+          )}
+          <TablaIntegrantes
+            filas={datos.filas}
+            onCambio={filas => { setDatos({ ...datos, filas }); setMarcas([]) }}
+            opciones={opciones}
+            marcas={marcas}
+            invalido={Boolean(invalidos.integrantes)}
+          />
+        </section>
+
         <article className="card">
-          <h3>3. Aplicación a verificar</h3>
+          <h3>4. Aplicación a verificar</h3>
           <div className="grid dos">
             {campo('url', 'URL pública de la aplicación', 'url')}
             {campo('selector', 'Elemento a verificar (selector CSS)')}
@@ -300,7 +497,12 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
             variante="secundario"
             type="button"
             onClick={() => {
-              setDatos({ ...VACIO, ...(proyecto || {}) })
+              const inicial = { ...VACIO, ...(proyecto || {}) }
+              setDatos({ ...inicial, filas: filasDe(inicial).length ? filasDe(inicial) : [{ ...FILA_VACIA }] })
+              setVerGithub({ estado: 'sin' })
+              setVerDrive({ estado: 'sin' })
+              setPropuesta({ estado: 'sin' })
+              setMarcas([])
               setError('')
               setInvalidos({})
               setVerificacion({ estado: 'sin' })

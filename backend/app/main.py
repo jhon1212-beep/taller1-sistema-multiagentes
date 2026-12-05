@@ -11,6 +11,7 @@ from app.modulos.evidencias.rutas import router as evidencias_router
 from app.modulos.proyectos.rutas import router as proyectos_router
 from app.modulos.evidencias.rutas_tareas import router as tareas_router
 from app.modulos.evidencias.rutas_notion import router as notion_router
+from app.modulos.evidencias.rutas_notion import router_fuentes
 from app.modulos.validacion.rutas import consulta_router as validacion_consulta_router
 from app.modulos.validacion.rutas import router as validacion_router
 from app.modulos.supervision.rutas import router as supervision_router
@@ -69,6 +70,8 @@ app.include_router(tareas_router)
 app.include_router(evidencias_router)
 # Formulario de proyecto: verificar el enlace de Notion antes de guardar.
 app.include_router(notion_router)
+# Formulario de proyecto: verificar GitHub y Drive y proponer el vínculo de integrantes.
+app.include_router(router_fuentes)
 app.include_router(validacion_router)
 app.include_router(validacion_consulta_router)
 
