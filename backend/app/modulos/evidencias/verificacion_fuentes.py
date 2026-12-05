@@ -51,7 +51,8 @@ def leer_github(enlace: str) -> dict:
     repo = repositorio_github(enlace)
     if "/" not in repo or "://" in repo or repo.lower().startswith(("github.com", "www.")):
         raise ValueError("El enlace no es de un repositorio (github.com/usuario/repositorio).")
-    return {**cliente.repositorio(repo), "autores": cliente.autores(repo)}
+    datos = {**cliente.repositorio(repo), "autores": cliente.autores(repo)}
+    return {**datos, "token_rechazado": cliente.token_rechazado}
 
 
 def verificar_github(enlace: str) -> dict:
@@ -65,11 +66,16 @@ def verificar_github(enlace: str) -> dict:
     except GitHubError as error:
         if "HTTP 404" in str(error) or "HTTP 401" in str(error) or "HTTP 403" in str(error):
             return {"ok": False, "motivo": "sin_acceso",
-                    "mensaje": "El repositorio no existe o el sistema no tiene acceso. Si es privado, "
-                               "el token de GitHub del servidor debe tener permiso de lectura sobre él."}
+                    "mensaje": "GitHub no encontró el repositorio. Revisa que el enlace sea el de la página "
+                               "del repositorio (github.com/usuario/repositorio). Si es privado, el token de "
+                               "GitHub del servidor debe tener permiso de lectura sobre él."}
         return {"ok": False, "motivo": "error", "mensaje": f"No se pudo consultar GitHub: {error}"}
+    aviso = ("El token de GitHub del servidor fue rechazado (vencido o mal copiado); se leyó el "
+             "repositorio como público. Renueva GITHUB_TOKEN para los repositorios privados."
+             if datos.get("token_rechazado") else None)
     return {
-        "ok": True, "repositorio": datos["nombre"], "privado": datos["privado"], "rama": datos["rama"],
+        "ok": True, "aviso": aviso,
+        "repositorio": datos["nombre"], "privado": datos["privado"], "rama": datos["rama"],
         "commits": sum(a["commits"] for a in datos["autores"]),
         "autores": [{"usuario": a["usuario"], "nombre": a["nombre"], "commits": a["commits"]}
                     for a in datos["autores"]],

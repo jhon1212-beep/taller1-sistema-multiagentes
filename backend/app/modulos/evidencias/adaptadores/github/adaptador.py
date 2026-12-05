@@ -7,6 +7,8 @@ el reemplazo de FuenteEvidenciaFalsa una vez conectado en main.py (TA-036).
 """
 from __future__ import annotations
 
+import logging
+
 import os
 
 from app.modulos.evidencias.adaptadores.github.cliente import GitHubClient, GitHubError, cargar_env
@@ -15,6 +17,7 @@ from app.modulos.evidencias.dominio import Evidencia, EvidenciaGitHub
 
 LIMITE_COMMITS = 20  # Criterio de aceptación de TA-006: hasta 20 commits
 _POR_DEFECTO = object()
+_log = logging.getLogger(__name__)
 
 
 def _normalizar_commit(commit_crudo: dict, proyecto_id: int, detalle: dict | None = None) -> Evidencia:
@@ -71,6 +74,8 @@ class FuenteEvidenciaGitHub:
         cliente = GitHubClient(token=env.get("GITHUB_TOKEN"), org=env.get("GITHUB_ORG"))
         repo = repositorio_github(referencia)
         crudos = cliente.commits_detallados(repo, desde=desde, maximo=limite)
+        if cliente.token_rechazado:
+            _log.warning("GitHub rechazó GITHUB_TOKEN (401): se leyó %s sin token. Renueva el token.", repo)
         if not _con_detalle():
             return [_normalizar_commit(c, proyecto_id) for c in crudos]
         con_detalle = len(crudos) if self.limite_detalle is None else self.limite_detalle
