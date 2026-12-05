@@ -1,0 +1,48 @@
+sequenceDiagram
+  autonumber
+  actor D as Docente
+  participant UI as SPA React<br/>(DashboardApi.jsx)
+  participant R as API · supervision/rutas.py
+  participant S as SupervisionService<br/>(service.py)
+  participant G as Grafo LangGraph<br/>(supervisor.py)
+  participant A as Agentes GitHub · Notion · Drive<br/>(evidencias/adaptadores)
+  participant X as APIs externas
+  participant M as Motor I1–I4 · R1–R5<br/>(motor_indicadores.py)
+  participant E as Explicador resiliente<br/>(pseudonymizer + gemini/plantilla)
+  participant Q as Repositorio SQL<br/>(adaptadores/sql.py)
+  participant B as PostgreSQL
+  D->>UI: Elige fecha de corte y pulsa «Ejecutar supervisión»
+  UI->>R: POST /proyectos/{id}/consolidacion (JWT)
+  R->>R: docente_actual() valida el token y owned_project()
+  R->>S: run_cutoff(id, referencias, fecha_corte)
+  S->>G: invoke(estado inicial)
+  par Lectura en paralelo (Send)
+    G->>A: github_agent(referencia)
+    A->>X: GET /repos/{o}/{r}/commits
+    X-->>A: commits (JSON)
+  and
+    G->>A: notion_agent(referencia)
+    A->>X: POST /data_sources/{id}/query
+    X-->>A: tareas (JSON)
+  and
+    G->>A: drive_agent(referencia)
+    A->>X: GET /drive/v3/files
+    X-->>A: archivos (JSON)
+  end
+  A-->>G: evidencias normalizadas y estado por fuente
+  G->>G: consolidate(): deduplicar y ordenar
+  G->>M: calcular(evidencias, fecha_corte)
+  M-->>G: indicadores y alertas
+  G->>E: generar_lote(alertas seudonimizadas)
+  alt Gemini responde
+    E-->>G: N explicaciones (origen = gemini)
+  else 429, 503 o tiempo agotado
+    E-->>G: N explicaciones (origen = plantilla)
+  end
+  G-->>S: estado final
+  S->>Q: guardar(evidencias, indicadores, alertas)
+  Q->>B: INSERT / UPSERT en una transacción
+  B-->>Q: OK
+  S-->>R: consolidado del corte
+  R-->>UI: 200 OK (JSON)
+  UI-->>D: Indicadores, alertas y estado de las fuentes

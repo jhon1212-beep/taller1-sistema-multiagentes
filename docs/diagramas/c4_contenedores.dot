@@ -1,0 +1,20 @@
+digraph G { rankdir=TB; compound=true; graph [fontname="Arial", fontsize=12, pad=0.3, nodesep=0.5, ranksep=0.7];
+node [fontname="Arial", fontsize=10, shape=box, style="rounded,filled", penwidth=1.2];
+edge [fontname="Arial", fontsize=9, color="#444444"];
+docente [label="Docente supervisor\n[Persona]", fillcolor="#08427b", fontcolor=white];
+subgraph cluster_s { label="Sistema multiagente de supervisión"; fontname="Arial"; style="dashed"; color="#1168bd";
+ spa [label="Aplicación web (SPA)\n[Contenedor: React 19 + Vite 8, Vercel]\nPantallas del docente", fillcolor="#438dd5", fontcolor=white];
+ api [label="API y agentes\n[Contenedor: Python 3.12, FastAPI, LangGraph, Render]\nAutenticación, proyectos, evidencias,\nsupervisión y validación", fillcolor="#438dd5", fontcolor=white];
+ db [label="Base de datos\n[Contenedor: PostgreSQL 16, Neon]\n8 tablas: docente, proyecto, integrante, fuente,\nevidencia, indicador, alerta, validación", shape=cylinder, fillcolor="#438dd5", fontcolor=white];
+ ci [label="Corte programado y validación\n[Contenedor: GitHub Actions]\ncorte.yml y validación E2E", fillcolor="#438dd5", fontcolor=white];
+}
+ext [label="GitHub · Notion · Google Drive\n[Sistemas externos]", fillcolor="#999999", fontcolor=white];
+ge [label="Gemini API · LangSmith\n[Sistemas externos]", fillcolor="#999999", fontcolor=white];
+docente -> spa [label="Usa [HTTPS]"];
+spa -> api [label="JSON/REST con JWT [HTTPS]"];
+api -> db [label="SQLAlchemy [TLS]"];
+api -> ext [label="APIs REST de solo lectura"];
+api -> ge [label="Prompt seudonimizado / trazas"];
+ci -> api [label="POST /consolidacion\n(06:00 hora de Lima)"];
+api -> ci [label="Dispara validación\n(adaptador Actions)", style=dashed];
+}

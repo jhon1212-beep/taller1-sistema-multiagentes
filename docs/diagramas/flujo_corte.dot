@@ -1,0 +1,26 @@
+digraph G { rankdir=TB; graph [fontname="Arial", fontsize=12, pad=0.3, nodesep=0.35, ranksep=0.35];
+node [fontname="Arial", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef4fb", color="#1168bd"];
+edge [fontname="Arial", fontsize=9];
+ini [label="Inicio: solicitud de corte", shape=oval, fillcolor="#dde7f3"];
+d1 [label="¿Token válido y proyecto\ndel docente?", shape=diamond, fillcolor="#fff7e0", color="#b58900"];
+e1 [label="Responder 401 o 404", fillcolor="#fbe9e9", color="#bb0000"];
+d2 [label="¿Fecha de corte válida\ny dentro del proyecto?", shape=diamond, fillcolor="#fff7e0", color="#b58900"];
+e2 [label="Responder 422", fillcolor="#fbe9e9", color="#bb0000"];
+pl [label="Planificar fuentes registradas\n(GitHub y Notion obligatorias, Drive opcional)"];
+le [label="Leer fuentes en paralelo\ncon tiempo máximo y reintento"];
+d3 [label="¿Falló alguna fuente?", shape=diamond, fillcolor="#fff7e0", color="#b58900"];
+fa [label="Marcar la fuente en «fallo»\ny no evaluar sus reglas"];
+no [label="Normalizar, recortar al corte\ny deduplicar evidencias"];
+ca [label="Calcular I1–I4 y R1–R5"];
+d4 [label="¿Hay alertas?", shape=diamond, fillcolor="#fff7e0", color="#b58900"];
+se [label="Seudonimizar y pedir explicaciones\nen un solo lote a Gemini"];
+d5 [label="¿N textos válidos?", shape=diamond, fillcolor="#fff7e0", color="#b58900"];
+pt [label="Explicar con plantilla\ny registrar el motivo"];
+gu [label="Guardar el corte en PostgreSQL"];
+de [label="Devolver el consolidado a la interfaz"];
+fin [label="Fin", shape=oval, fillcolor="#dde7f3"];
+ini->d1; d1->e1 [label="No"]; d1->d2 [label="Sí"]; d2->e2 [label="No"]; d2->pl [label="Sí"]; pl->le->d3;
+d3->fa [label="Sí"]; d3->no [label="No"]; fa->no; no->ca->d4; d4->gu [label="No"]; d4->se [label="Sí"]; se->d5; d5->gu [label="Sí"]; d5->pt [label="No"]; pt->gu; gu->de->fin;
+e1->fin [style=dashed]; e2->fin [style=dashed];
+{rank=same; d1; e1;} {rank=same; d2; e2;} {rank=same; d3; fa;} {rank=same; d5; pt;}
+}

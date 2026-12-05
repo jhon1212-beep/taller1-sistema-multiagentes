@@ -1,0 +1,18 @@
+digraph G { rankdir=LR; graph [fontname="Arial", fontsize=12, pad=0.3, nodesep=0.25, ranksep=1.2];
+node [fontname="Arial", fontsize=10];
+doc [label="Docente", shape=box, style="rounded,bold", label="Docente\n[actor]"];
+cron [label="Planificador\n(GitHub Actions)", shape=box, style=rounded];
+ext [label="Fuentes externas\n(GitHub, Notion, Drive)", shape=box, style=rounded];
+llm [label="Gemini", shape=box, style=rounded];
+subgraph cluster_s { label="Sistema multiagente de supervisión"; fontname="Arial"; style=rounded;
+ node [shape=ellipse, style=filled, fillcolor="#eef4fb", color="#1168bd"];
+ u1 [label="CU-01 Iniciar sesión\n(HU-001)"]; u2 [label="CU-02 Registrar y editar proyecto\n(HU-002)"]; u3 [label="CU-03 Verificar acceso a Notion"];
+ u4 [label="CU-04 Consultar commits, tareas y documentos\n(HU-003 a HU-005)"]; u5 [label="CU-05 Ejecutar corte de supervisión\n(HU-006, HU-007)"]; u6 [label="CU-06 Revisar alertas explicadas"];
+ u7 [label="CU-07 Validar URL pública (CP-17)\n(HU-008)"]; u8 [label="CU-08 Comparar cortes en el historial\n(HU-009)"]; u9 [label="CU-09 Ver avance por integrante"]; u10 [label="CU-10 Desactivar o reactivar proyecto"];
+}
+doc -> {u1 u2 u4 u5 u6 u7 u8 u9 u10} [arrowhead=none];
+u2 -> u3 [label="«include»", style=dashed, fontsize=8];
+cron -> u5 [arrowhead=none];
+u4 -> ext [arrowhead=none]; u5 -> ext [arrowhead=none]; u5 -> llm [arrowhead=none];
+u6 -> u5 [label="«extend»", style=dashed, fontsize=8];
+}
