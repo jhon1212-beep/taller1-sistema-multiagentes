@@ -115,6 +115,8 @@ class DriveClient:
                     "tipo": item.get("mimeType"),
                     "fecha": item.get("modifiedTime"),
                     "editor": editor.get("displayName") or editor.get("emailAddress"),
+                    # Solo para proponer el vínculo con Notion y GitHub; no se guarda.
+                    "correo_editor": (editor.get("emailAddress") or "").lower() or None,
                 })
         archivos.sort(key=lambda a: a.get("fecha") or "", reverse=True)
         return archivos[:maximo] if maximo else archivos

@@ -522,6 +522,11 @@ def _normalizar_pagina(pagina: dict) -> dict:
 
     personas = _propiedad(props, NOMBRES_RESPONSABLE, ("people",)).get("people", [])
     nombres = [p.get("name") for p in personas if p.get("name")] or _responsable_como_texto(props)
+    # Para proponer el vínculo con GitHub y Drive. El correo solo llega si la
+    # integración tiene permiso para leerlo; no se guarda ni se muestra.
+    identidades = ([{"nombre": p["name"], "correo": (p.get("person") or {}).get("email")}
+                    for p in personas if p.get("name")]
+                   or [{"nombre": n, "correo": None} for n in nombres])
 
     estado_prop = _propiedad(props, NOMBRES_ESTADO, ("status", "select"))
     estado_crudo = (estado_prop.get("status") or estado_prop.get("select") or {}).get("name")
@@ -537,6 +542,7 @@ def _normalizar_pagina(pagina: dict) -> dict:
         "estado": normalizar_estado(estado_crudo),
         "fecha_limite": fecha_limite,
         "editada": pagina.get("last_edited_time"),
+        "personas": identidades,
         **_extras(props),
     }
 

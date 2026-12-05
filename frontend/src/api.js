@@ -101,6 +101,22 @@ export const reactivarProyecto = (id) => api.patch(`/proyectos/${id}/reactivar`)
 export const verificarNotion = (enlace, opciones) =>
   api.post('/fuentes/notion/verificar', { enlace }, opciones)
 
+/** Verifica el repositorio: { ok, repositorio, privado, rama, commits, autores: [{ usuario, nombre, commits }] }. */
+export const verificarGithub = (enlace, opciones) =>
+  api.post('/fuentes/github/verificar', { enlace }, opciones)
+
+/** Verifica la carpeta de Drive: { ok, documentos, editores: [{ nombre, documentos }] }. */
+export const verificarDrive = (enlace, opciones) =>
+  api.post('/fuentes/drive/verificar', { enlace }, opciones)
+
+/**
+ * Propone el vínculo 1 a 1 de cada persona de Notion con su usuario de GitHub y de Drive.
+ * { filas: [{ nombre_notion, tareas, github, motivo_github, drive, motivo_drive }],
+ *   github_libres, drive_libres, errores }
+ */
+export const proponerVinculos = (fuentes, opciones) =>
+  api.post('/fuentes/vinculos', fuentes, opciones)
+
 /**
  * HU-004 · Tareas del proyecto desde Notion.
  * { estado: 'ok' | 'fallo', error, total, resumen, tareas: [...] }

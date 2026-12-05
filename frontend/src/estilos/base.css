@@ -734,16 +734,32 @@ main:focus { outline: none; }
   .estado-corte-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Usuarios de GitHub de cada integrante (formulario del proyecto) */
-.usuarios-github {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 12px 16px 4px;
-  margin: 12px 0 0;
+/* Integrantes y su vínculo con Notion, GitHub y Drive (formulario del proyecto) */
+.solo-lectores {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
 }
-.usuarios-github legend {
-  font-weight: 600;
-  padding: 0 6px;
+.tabla-integrantes { display: grid; gap: var(--sp-2); }
+.fila-integrante {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) auto;
+  gap: var(--sp-2);
+  align-items: center;
+}
+.tabla-integrantes[data-vinculo="no"] .fila-integrante { grid-template-columns: minmax(0, 1fr) auto; }
+.fila-integrante label { margin: 0; font-weight: var(--fw-regular); }
+.fila-integrante input { margin: 0; }
+.fila-integrante.cabecera { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--muted); }
+.tabla-integrantes > .btn { justify-self: start; margin-top: var(--sp-2); }
+.quitar-fila {
+  background: transparent; border: 0; color: var(--muted);
+  font-size: var(--fs-sm); padding: var(--sp-2); border-radius: var(--r-sm);
+}
+.quitar-fila:hover:not(:disabled) { color: var(--bad); background: var(--badbg); }
+input[aria-invalid="true"] { border-color: var(--bad); }
+@media (max-width: 900px) {
+  .fila-integrante { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); }
+  .fila-integrante.cabecera { display: none; }
 }
 
 /* Evidencia que menciona una tarea (pestaña Integrantes) */

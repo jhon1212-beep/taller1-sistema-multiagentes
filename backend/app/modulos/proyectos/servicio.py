@@ -5,6 +5,7 @@ Depende solo del puerto RepositorioProyectos, no de la base de datos.
 """
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import replace
 
 from app.modulos.proyectos.dominio import (
@@ -15,6 +16,43 @@ from app.modulos.proyectos.dominio import (
     ProyectoNoEncontrado,
 )
 from app.modulos.proyectos.puertos import RepositorioProyectos
+
+
+def _clave(texto: str) -> str:
+    """Para comparar identidades: sin tildes, sin @ y en minúsculas."""
+    sin_tildes = "".join(c for c in unicodedata.normalize("NFD", texto or "")
+                         if unicodedata.category(c) != "Mn")
+    return " ".join(sin_tildes.strip().lstrip("@").casefold().split())
+
+
+def _lista(texto: str | None) -> list[str]:
+    return [u for u in (_clave(x) for x in (texto or "").split(",")) if u]
+
+
+def _validar_vinculos(proyecto: Proyecto) -> None:
+    """Cada identidad pertenece a un solo integrante (vínculo 1 a 1).
+
+    No se repite el nombre del integrante, ni su persona de Notion, ni un usuario de
+    GitHub o de Drive: si dos integrantes compartieran uno, no se sabría de quién es
+    la evidencia.
+    """
+    vistos: dict[tuple[str, str], str] = {}
+    for integrante in proyecto.integrantes:
+        nombre = integrante.nombre.strip()
+        identidades = [("integrante", _clave(nombre))]
+        if (integrante.nombre_notion or "").strip():
+            identidades.append(("Notion", _clave(integrante.nombre_notion)))
+        identidades += [("GitHub", u) for u in _lista(integrante.usuarios_github)]
+        identidades += [("Drive", u) for u in _lista(integrante.usuarios_drive)]
+        for fuente, clave in identidades:
+            otro = vistos.get((fuente, clave))
+            if otro is not None:
+                if fuente == "integrante":
+                    raise ProyectoInvalido(f"El integrante «{nombre}» está repetido.")
+                quien = "el mismo integrante" if otro == nombre else f"«{otro}» y «{nombre}»"
+                raise ProyectoInvalido(
+                    f"Un mismo usuario de {fuente} no puede ir dos veces: está en {quien}.")
+            vistos[(fuente, clave)] = nombre
 
 
 def validar(proyecto: Proyecto) -> None:
@@ -29,6 +67,7 @@ def validar(proyecto: Proyecto) -> None:
         raise ProyectoInvalido("El proyecto necesita al menos 1 integrante.")
     if any(not i.nombre.strip() for i in proyecto.integrantes):
         raise ProyectoInvalido("Todos los integrantes deben tener nombre.")
+    _validar_vinculos(proyecto)
     for tipo in FUENTES_OBLIGATORIAS:
         if not (proyecto.fuentes.get(tipo) or "").strip():
             raise ProyectoInvalido(f"Falta la referencia de la fuente {tipo}.")

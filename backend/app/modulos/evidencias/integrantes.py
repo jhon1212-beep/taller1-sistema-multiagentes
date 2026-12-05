@@ -88,6 +88,8 @@ class _Grupo:
         self.registrado = False
         self.github: set[str] = set()  # usuarios de GitHub registrados por el docente
         self.autores_git: set[str] = set()  # nombres con que aparece en los commits
+        self.notion: str | None = None  # persona de Notion vinculada por el docente
+        self.drive: set[str] = set()  # usuarios de Drive vinculados por el docente
         self.tareas: list[dict] = []
         self.commits: list[dict] = []
         self.documentos: list[dict] = []
@@ -121,12 +123,24 @@ def _clave_github(usuario: str) -> str:
     return (usuario or "").strip().lstrip("@").lower()
 
 
-def _registrado(item) -> tuple[str, list[str]]:
-    """«Ana» o {"nombre": "Ana", "usuarios_github": "ana-dev, ana"} -> (nombre, usuarios)."""
+def _separar(texto: str | None) -> list[str]:
+    return [u for u in (x.strip().lstrip("@") for x in (texto or "").split(",")) if u]
+
+
+def _registrado(item) -> tuple[str, list[str], str | None, list[str]]:
+    """«Ana» o {"nombre", "usuarios_github", "nombre_notion", "usuarios_drive"}.
+
+    Devuelve (nombre, usuarios de GitHub, persona de Notion, usuarios de Drive).
+    """
     if isinstance(item, dict):
-        usuarios = [u.strip().lstrip("@") for u in (item.get("usuarios_github") or "").split(",")]
-        return (item.get("nombre") or "").strip(), [u for u in usuarios if u]
-    return (item or "").strip(), []
+        return ((item.get("nombre") or "").strip(), _separar(item.get("usuarios_github")),
+                (item.get("nombre_notion") or "").strip() or None, _separar(item.get("usuarios_drive")))
+    return (item or "").strip(), [], None, []
+
+
+def _clave_nombre(nombre: str) -> str:
+    """Nombre exacto, sin tildes ni mayúsculas, para el vínculo confirmado."""
+    return " ".join(sorted(_palabras(nombre))) if nombre else ""
 
 
 def avance_por_integrante(evidencias: list[dict], registrados: list | None = None,
@@ -140,18 +154,37 @@ def avance_por_integrante(evidencias: list[dict], registrados: list | None = Non
     """
     hoy = hoy or date.today()
     grupos: list[_Grupo] = []
+    # Vínculos confirmados por el docente: cada identidad de cada fuente -> su integrante.
     por_github: dict[str, _Grupo] = {}
+    por_notion: dict[str, _Grupo] = {}
+    por_drive: dict[str, _Grupo] = {}
+
+    def vincular(mapa: dict, clave: str, grupo: _Grupo) -> None:
+        # Una identidad en dos integrantes es ambigua: no se une a ninguno.
+        mapa[clave] = None if clave in mapa and mapa[clave] is not grupo else grupo
+
     for item in registrados or []:
-        nombre, usuarios = _registrado(item)
+        nombre, usuarios, persona_notion, usuarios_drive = _registrado(item)
         if not nombre:
             continue
         grupo = _grupo_de(grupos, nombre)
         grupo.registrado = True
         for usuario in usuarios:
             grupo.github.add(usuario)
-            # Un usuario registrado en dos integrantes es ambiguo: no se une a ninguno.
-            clave = _clave_github(usuario)
-            por_github[clave] = None if clave in por_github and por_github[clave] is not grupo else grupo
+            vincular(por_github, _clave_github(usuario), grupo)
+        if persona_notion:
+            grupo.notion = persona_notion
+            vincular(por_notion, _clave_nombre(persona_notion), grupo)
+        for usuario in usuarios_drive:
+            grupo.drive.add(usuario)
+            vincular(por_drive, _clave_nombre(usuario), grupo)
+
+    def grupo_vinculado(mapa: dict, clave: str, nombre: str) -> _Grupo:
+        grupo = mapa.get(clave)
+        if grupo is None:
+            return _grupo_de(grupos, nombre)
+        grupo.alias.add(nombre)
+        return grupo
 
     sin_responsable = 0
     sin_asignar: list[dict] = []
@@ -177,18 +210,14 @@ def avance_por_integrante(evidencias: list[dict], registrados: list | None = Non
                 sin_asignar.append(item)
             item["responsables"] = []
             for nombre in nombres:
-                grupo = _grupo_de(grupos, nombre)
+                grupo = grupo_vinculado(por_notion, _clave_nombre(nombre), nombre)
                 grupo.fuentes.add("notion")
                 grupo.tareas.append(item)
                 item["responsables"].append(grupo)
         elif fuente == "github":
             totales["commits"] += 1
             for nombre in _autor(e.get("autor")):
-                grupo = por_github.get(_clave_github(nombre))
-                if grupo is not None:
-                    grupo.alias.add(nombre)
-                else:
-                    grupo = _grupo_de(grupos, nombre)
+                grupo = grupo_vinculado(por_github, _clave_github(nombre), nombre)
                 grupo.autores_git.add(nombre)
                 grupo.fuentes.add("github")
                 grupo.commits.append({"sha": e.get("id_externo"), "mensaje": e.get("descripcion"),
@@ -196,7 +225,7 @@ def avance_por_integrante(evidencias: list[dict], registrados: list | None = Non
         elif fuente == "drive":
             totales["documentos"] += 1
             for nombre in _autor(e.get("autor")):
-                grupo = _grupo_de(grupos, nombre)
+                grupo = grupo_vinculado(por_drive, _clave_nombre(nombre), nombre)
                 grupo.fuentes.add("drive")
                 grupo.documentos.append({"id": e.get("id_externo"), "nombre": e.get("descripcion"),
                                          "fecha": _iso(e.get("fecha")), "tipo": e.get("tipo_archivo")})
@@ -215,6 +244,8 @@ def avance_por_integrante(evidencias: list[dict], registrados: list | None = Non
             "registrado": g.registrado,
             "usuarios_github": sorted(g.github, key=str.lower),
             "autores_github": sorted(g.autores_git, key=str.lower),
+            "nombre_notion": g.notion,
+            "usuarios_drive": sorted(g.drive, key=str.lower),
             "tareas": {
                 "asignadas": len(g.tareas),
                 "listas": listas,

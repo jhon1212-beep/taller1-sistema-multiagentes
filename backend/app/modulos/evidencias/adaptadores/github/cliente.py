@@ -188,6 +188,29 @@ class GitHubClient:
             })
         return salida
 
+    def repositorio(self, repo: str) -> dict:
+        """GET /repos/{owner}/{repo}: nombre completo, si es privado y su rama principal."""
+        datos, _ = self._get(self._repo_ruta(repo))
+        return {"nombre": datos.get("full_name"), "privado": bool(datos.get("private")),
+                "rama": datos.get("default_branch")}
+
+    def autores(self, repo: str) -> list[dict]:
+        """Autores de los commits de la rama principal: usuario, nombre de git y cuántos commits.
+
+        El correo de git se devuelve para proponer el vínculo con Notion y Drive;
+        quien responde al navegador lo quita.
+        """
+        por_usuario: dict[str, dict] = {}
+        for item in self._paginado(f"{self._repo_ruta(repo)}/commits"):
+            git = (item.get("commit") or {}).get("author") or {}
+            usuario = (item.get("author") or {}).get("login") or git.get("name") or "desconocido"
+            autor = por_usuario.setdefault(usuario, {"usuario": usuario, "nombre": git.get("name"),
+                                                     "correos": set(), "commits": 0})
+            autor["commits"] += 1
+            if git.get("email"):
+                autor["correos"].add(git["email"].lower())
+        return sorted(por_usuario.values(), key=lambda a: (-a["commits"], a["usuario"].lower()))
+
     def commits_detallados(self, repo: str, desde: str | None = None,
                             maximo: int | None = None) -> list[dict]:
         """GET /repos/{org}/{repo}/commits — como commits(), pero sin truncar

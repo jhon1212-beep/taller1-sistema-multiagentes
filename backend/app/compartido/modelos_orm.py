@@ -94,6 +94,10 @@ class Integrante(Base):
     # Usuarios de GitHub (o nombres de autor de git) de este integrante, separados
     # por coma. Une sus commits con sus tareas de Notion (migración 0003).
     usuarios_github: Mapped[str | None] = mapped_column(String(255))
+    # Su persona en Notion (nombre exacto del responsable) y sus usuarios de Drive
+    # (nombre del último editor), separados por coma (migración 0005).
+    nombre_notion: Mapped[str | None] = mapped_column(String(120))
+    usuarios_drive: Mapped[str | None] = mapped_column(String(255))
 
 
 class Fuente(Base):
