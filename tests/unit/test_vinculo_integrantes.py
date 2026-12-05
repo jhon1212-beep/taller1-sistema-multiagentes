@@ -167,10 +167,15 @@ def test_la_evidencia_se_une_por_el_vinculo_confirmado():
     assert r["verificacion"]["tareas"][0]["resultado"] == "respaldada"
 
 
-def test_rutas_de_verificacion_piden_sesion(monkeypatch):
-    monkeypatch.setenv("JWT_SECRET", "x" * 48)
+def test_rutas_de_verificacion_piden_sesion():
+    # Autenticación falsa: la prueba no necesita base de datos (en CI no hay DATABASE_URL).
+    from app.modulos.autenticacion.adaptadores.falso import ServicioAutenticacionFalso
+    from app.modulos.autenticacion.rutas import obtener_servicio_autenticacion
+
     app.dependency_overrides.clear()
+    app.dependency_overrides[obtener_servicio_autenticacion] = lambda: ServicioAutenticacionFalso()
     sin_sesion = TestClient(app)
     for ruta in ("/fuentes/github/verificar", "/fuentes/drive/verificar"):
         assert sin_sesion.post(ruta, json={"enlace": "x"}).status_code == 401
     assert sin_sesion.post("/fuentes/vinculos", json={"notion": "n", "github": "g"}).status_code == 401
+    app.dependency_overrides.clear()
