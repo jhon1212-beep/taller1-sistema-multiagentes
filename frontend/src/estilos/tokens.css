@@ -11,29 +11,29 @@
 
 :root{
   /* --- 1. Color · marca ------------------------------------ */
-  --brand:      #0c2a66;   /* azul marino institucional (menú y títulos) */
-  --brand2:     #1957e6;   /* azul de acción / enlaces (contraste 6,3:1 sobre blanco) */
-  --soft:       #e9f0fe;   /* fondo azul tenue (hover, chips) */
+  --brand:      #111e46;   /* azul marino institucional (menú y títulos) */
+  --brand2:     #0345c2;   /* azul de enlaces y controles (contraste 7,4:1 sobre blanco) */
+  --soft:       #eaf1ff;   /* fondo azul tenue (hover, chips) */
 
   /* --- 2. Color · superficie y texto ---------------------- */
-  --bg:         #f4f7fc;   /* fondo de la aplicación         */
+  --bg:         #f3f6ff;   /* fondo de la aplicación         */
   --panel:      #ffffff;   /* tarjetas y paneles             */
-  --ink:        #0f1b33;   /* texto principal                */
-  --muted:      #556075;   /* texto secundario (TA-031: contraste ≥ 4,5:1) */
-  --line:       #e3e9f3;   /* bordes y separadores           */
+  --ink:        #111b3e;   /* texto principal                */
+  --muted:      #53617e;   /* texto secundario (TA-031: contraste ≥ 4,5:1) */
+  --line:       #dbe3f2;   /* bordes y separadores           */
 
   /* --- 3. Color · estado (semáforo de riesgo) ------------- */
-  --ok:         #0c6b3c;   /* verde  · en curso (TA-031: contraste ≥ 4,5:1) */
-  --warn:       #8f6700;   /* ámbar  · atención (TA-031: contraste ≥ 4,5:1) */
-  --bad:        #b92d2d;   /* rojo · riesgo (TA-031: contraste ≥ 4,5:1) */
-  --okbg:       #e3f7ec;   /* fondo verde   (badges)         */
-  --warnbg:     #fff6da;   /* fondo amarillo(badges)         */
-  --badbg:      #fde9e9;   /* fondo rojo    (badges)         */
+  --ok:         #067548;   /* verde  · en curso (TA-031: contraste ≥ 4,5:1) */
+  --warn:       #865900;   /* ámbar  · atención (TA-031: contraste ≥ 4,5:1) */
+  --bad:        #b72c35;   /* rojo · riesgo (TA-031: contraste ≥ 4,5:1) */
+  --okbg:       #e4f8ed;   /* fondo verde   (badges)         */
+  --warnbg:     #fff2dd;   /* fondo amarillo(badges)         */
+  --badbg:      #ffe9e7;   /* fondo rojo    (badges)         */
   --infobg:     var(--soft);
   --marcador:   #ffc43d;   /* único acento: marca la sección activa del menú */
 
   /* --- 4. Tipografía -------------------------------------- */
-  --font-sans:  "Plus Jakarta Sans Variable", "Public Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans:  "Plus Jakarta Sans Variable", Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono:  Consolas, "SFMono-Regular", Menlo, monospace;
   --fs-xs:      12px;       /* etiquetas, leyendas            */
   --fs-sm:      13px;       /* texto de apoyo                 */
@@ -53,27 +53,34 @@
   /* --- 6. Radios ----------------------------------------- */
   --r-sm:  10px;    /* botones, inputs, chips                 */
   --r-md:  12px;    /* alertas, columnas                     */
-  --r-lg:  18px;   /* tarjetas                              */
+  --r-lg:  20px;   /* tarjetas                              */
   --r-pill:99px;   /* badges/pills                          */
 
   /* --- 7. Sombras y foco --------------------------------- */
   --shadow-focus: 0 0 0 3px var(--soft);
-  --shadow-card:  0 1px 2px rgb(15 40 90 / .04), 0 8px 24px rgb(15 40 90 / .06);  /* tarjetas flotantes */
+  --shadow-card:  0 14px 34px rgb(38 64 129 / .09);  /* tarjetas flotantes */
   --shadow-flota: 0 16px 40px rgb(15 40 90 / .16);  /* elementos que flotan */
 
   /* --- 8. Color · sobre el azul marino ------------------- */
   --sobre-brand:       #dbe6f5;              /* texto secundario sobre --brand */
   --sobre-brand-linea: rgb(255 255 255 / .18); /* bordes y separadores sobre --brand */
-  --brand-hondo:       #0a2257;              /* fondo del panel del login */
+  --brand-hondo:       #0b1536;              /* fondo del panel del login */
 
   /* --- 9. Rediseño: degradados, tonos de íconos y azul de acción ---- */
-  --azul-accion:   linear-gradient(180deg, #2f6bff 0%, #1450e6 100%);
-  --sombra-accion: 0 8px 20px rgb(25 87 230 / .32);
-  --menu-fondo:    linear-gradient(180deg, #0c2c72 0%, #0a2257 55%, #0a1f4f 100%);
-  --menu-activo:   linear-gradient(90deg, #2563ff 0%, #1a4fe0 100%);
+  --azul-accion:   linear-gradient(180deg, #2a72ff 0%, #095bee 55%, #0345c2 100%);
+  --sombra-accion: 0 10px 24px rgb(9 91 238 / .30);
+  --menu-fondo:    linear-gradient(180deg, #16296a 0%, #111e46 48%, #0b1536 100%);
+  --menu-activo:   linear-gradient(90deg, #2a72ff 0%, #095bee 100%);
   --azul-tono:     #1446c4;  --azul-fondo:    #e7efff;
   --verde-tono:    #0c6638;  --verde-fondo:   #dff6ea;
   --naranja-tono:  #a3360a;  --naranja-fondo: #ffeadb;
   --violeta-tono:  #5530b8;  --violeta-fondo: #efe8ff;
   --rojo-tono:     #a91d1d;  --rojo-fondo:    #fde4e4;
+
+  /* --- 10. Paleta del kit de interfaz (nombres de referencia) ---- */
+  --navy: #111e46;  --navy-deep: #0b1536;
+  --blue: #095bee;  --blue-dark: #0345c2;  --sky: #0ba5ee;  --mint: #06b6a8;
+  --green: #079969; --orange: #d97706;     --coral: #e54747; --purple: #7547e8;
+  --purple-bg: #f0ebff;
+  --t-rapida: 160ms;  /* transiciones: 140–180 ms */
 }

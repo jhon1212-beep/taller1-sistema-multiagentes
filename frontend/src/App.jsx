@@ -9,6 +9,7 @@ import './estilos/tokens.css'
 import './estilos/base.css'
 
 import { Plus } from 'lucide-react'
+import EstadoServidor from './componentes/EstadoServidor.jsx'
 import Shell from './layout/Shell.jsx'
 import Login from './paginas/Login.jsx'
 import Proyectos from './paginas/Proyectos.jsx'
@@ -217,14 +218,7 @@ export default function App() {
   }
 
   const bandaDemo = API_ACTIVA ? (
-    <div className="demo" data-modo="api" role="status">
-      <span className="demo-punto" aria-hidden="true" />
-      <strong>Conectado al servidor.</strong>{' '}
-      <span className="demo-detalle">
-        Sesión, proyectos, evidencias, indicadores, alertas, historial y validación se leen de la API y
-        de PostgreSQL.
-      </span>
-    </div>
+    <EstadoServidor />
   ) : (
     <div className="demo" data-modo="demo" role="status">
       <span className="demo-punto" aria-hidden="true" />

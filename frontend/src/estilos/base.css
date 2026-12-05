@@ -1282,3 +1282,90 @@ td { padding-top: 14px; padding-bottom: 14px; }
 .etiqueta-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .form-columna .etiqueta-nombre { position: static; width: auto; height: auto; clip: auto; overflow: visible; display: block; font-size: var(--fs-xs); color: var(--muted); font-weight: 600; margin-bottom: 2px; }
 .explicacion { font-family: var(--font-sans); font-size: var(--fs-base); line-height: 1.6; }
+
+/* =========================================================
+   Kit de interfaz · ajustes finales (se cargan al último)
+   ========================================================= */
+
+/* Tarjetas: borde sutil + sombra suave del kit. */
+.card { border: 1px solid var(--line); box-shadow: var(--shadow-card); border-radius: var(--r-lg); }
+
+/* Foco visible y uniforme en todo control. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+aside :where(button):focus-visible { outline-color: #9cc0ff; }
+
+/* Transiciones cortas; prefers-reduced-motion las anula más arriba. */
+.btn, nav button, .perfil-accion, .tabs [role="tab"] { transition: background-color var(--t-rapida), color var(--t-rapida), box-shadow var(--t-rapida); }
+
+/* Tablas: se deslizan dentro de su caja y la caja admite teclado. */
+.tabla-wrap { overflow-x: auto; max-width: 100%; }
+.tabla-wrap:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+/* Indicador del servidor según la respuesta real de /health. */
+.demo[data-estado="comprobando"] .demo-punto { background: var(--muted); }
+.demo[data-estado="caido"] { color: var(--bad); }
+.demo[data-estado="caido"] .demo-punto { background: var(--coral); }
+
+/* Escritorio: el cajón es parte normal de la barra lateral. */
+.shell { overflow-x: clip; }
+.cajon { display: contents; }
+.cajon-velo { display: none; }
+
+/* Tableta y teléfono (< 1024 px): barra superior con «Menú» y panel lateral deslizable. */
+@media (max-width: 1023px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  main { min-width: 0; }
+  aside {
+    position: sticky; top: 0; z-index: 20;
+    height: auto; overflow: visible;
+    padding: var(--sp-3) var(--sp-4);
+    display: block;
+  }
+  aside::before { display: none; }
+  .shell::after { display: none; }
+  .aside-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+  .brand small { display: none; }
+  .menu-boton {
+    display: inline-flex; align-items: center; gap: var(--sp-2);
+    min-height: 44px; min-width: 44px; padding: 0 var(--sp-3);
+    border: 1px solid rgb(255 255 255 / .35); border-radius: var(--r-sm);
+    background: transparent; color: #fff; font-weight: var(--fw-semibold);
+  }
+  .cajon {
+    display: flex; flex-direction: column; gap: var(--sp-5);
+    position: fixed; z-index: 30; top: 0; bottom: 0; left: 0;
+    width: min(300px, 86vw);
+    padding: 76px var(--sp-4) var(--sp-5);
+    background: var(--menu-fondo);
+    overflow-y: auto;
+    box-shadow: var(--shadow-flota);
+    transform: translateX(-102%);
+    visibility: hidden;
+    transition: transform 180ms ease, visibility 0s linear 180ms;
+  }
+  aside[data-abierto="true"] .cajon { transform: none; visibility: visible; transition: transform 180ms ease; }
+  aside[data-abierto="true"] .aside-cab { position: relative; z-index: 31; }
+  aside[data-abierto="false"] nav,
+  aside[data-abierto="false"] .perfil { display: flex; }
+  aside nav { display: grid; }
+  .cajon .perfil { display: block; margin-top: auto; }
+  nav button, .perfil-accion { min-height: 44px; }
+  .cajon-velo { display: block; position: fixed; inset: 0; z-index: 15; background: rgb(11 21 54 / .5); }
+
+  .barra-superior { margin: 0 0 var(--sp-4); padding: 0; }
+}
+@media (max-width: 1023px) and (min-width: 761px) {
+  main { padding: var(--sp-5); }
+}
+@media (max-width: 760px) {
+  .barra-superior { margin: 0 0 var(--sp-3); }
+}
+
+/* Pantallas muy anchas: el contenido no se estira sin límite. */
+@media (min-width: 1440px) {
+  main { max-width: 1560px; }
+}
