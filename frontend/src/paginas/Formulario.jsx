@@ -107,6 +107,7 @@ function ResultadoFuente({ verificacion, fuente }) {
           {' '}{r.editores.length === 1 ? 'editor' : 'editores'}
         </p>
       )}
+      {r.aviso && <p className="small"><strong>Aviso:</strong> {r.aviso}</p>}
     </div>
   )
 }

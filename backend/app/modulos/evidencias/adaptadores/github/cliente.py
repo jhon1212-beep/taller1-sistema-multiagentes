@@ -88,6 +88,8 @@ class GitHubClient:
         self.api_url = api_url.rstrip("/")
         self.timeout = timeout
         self.ultima_llamada_ok = None
+        # True si GitHub rechazó el token (vencido o mal copiado) y se siguió sin él.
+        self.token_rechazado = False
 
     # -- interno ----------------------------------------------------------
     def _headers(self) -> dict:
@@ -113,6 +115,12 @@ class GitHubClient:
         except urllib.error.HTTPError as err:
             cabeceras = dict(err.headers or {})
             restantes = cabeceras.get("X-RateLimit-Remaining")
+            if err.code == 401 and self.token:
+                # Un token vencido o mal copiado da 401 incluso en repositorios
+                # públicos, que no lo necesitan: se reintenta sin token y se avisa.
+                self.token = ""
+                self.token_rechazado = True
+                return self._get(ruta, params)
             if err.code in (403, 429) and restantes == "0":
                 reset = cabeceras.get("X-RateLimit-Reset")
                 raise RateLimitError(

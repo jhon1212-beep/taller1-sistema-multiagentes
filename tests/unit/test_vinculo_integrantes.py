@@ -81,7 +81,7 @@ def test_verificar_github_lista_autores_sin_correos(monkeypatch):
         _commit("ana-dev", "Ana Torres", "ana@ejemplo.test"), _commit("ana-dev", "Ana Torres", "ana@ejemplo.test"),
         _commit(None, "Luis Vega", "luis@ejemplo.test")])
     r = vf.verificar_github("https://github.com/o/r")
-    assert r == {"ok": True, "repositorio": "o/r", "privado": False, "rama": "main", "commits": 3,
+    assert r == {"ok": True, "aviso": None, "repositorio": "o/r", "privado": False, "rama": "main", "commits": 3,
                  "autores": [{"usuario": "ana-dev", "nombre": "Ana Torres", "commits": 2},
                              {"usuario": "Luis Vega", "nombre": "Luis Vega", "commits": 1}]}
     assert "ejemplo.test" not in str(r)
@@ -179,3 +179,43 @@ def test_rutas_de_verificacion_piden_sesion():
         assert sin_sesion.post(ruta, json={"enlace": "x"}).status_code == 401
     assert sin_sesion.post("/fuentes/vinculos", json={"notion": "n", "github": "g"}).status_code == 401
     app.dependency_overrides.clear()
+
+
+def test_token_rechazado_se_reintenta_sin_token_en_repositorio_publico(monkeypatch):
+    """Un GITHUB_TOKEN vencido da 401 hasta en repos públicos: se sigue sin token y se avisa."""
+    import io
+    import urllib.error
+    import urllib.request
+
+    llamadas = []
+
+    class Respuesta(io.BytesIO):
+        headers = {}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def abrir(peticion, timeout=None):
+        con_token = "Authorization" in peticion.headers
+        llamadas.append(con_token)
+        if con_token:
+            raise urllib.error.HTTPError(peticion.full_url, 401, "Bad credentials", {}, None)
+        if peticion.full_url.endswith("/repos/o/r"):
+            return Respuesta(b'{"full_name": "o/r", "private": false, "default_branch": "main"}')
+        return Respuesta(b'[]')
+
+    monkeypatch.setattr(urllib.request, "urlopen", abrir)
+    monkeypatch.setattr(vf, "cargar_env", lambda: {"GITHUB_TOKEN": "ghp_vencido"})
+    r = vf.verificar_github("https://github.com/o/r.git")
+    assert r["ok"] is True and r["repositorio"] == "o/r"
+    assert "rechazado" in r["aviso"]
+    assert llamadas[0] is True and llamadas[1:] and not any(llamadas[1:])
+
+
+def test_enlace_con_punto_git_se_entiende():
+    from app.modulos.evidencias.referencias import repositorio_github
+    assert repositorio_github("https://github.com/jhon1212-beep/taller1-sistema-multiagentes.git") == \
+        "jhon1212-beep/taller1-sistema-multiagentes"
