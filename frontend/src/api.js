@@ -173,6 +173,13 @@ export const obtenerDocumentos = (proyectoId, opciones) =>
 export const obtenerIntegrantes = (proyectoId, opciones) =>
   api.get(`/proyectos/${proyectoId}/integrantes`, opciones)
 
+/**
+ * Pull requests frente a su código y tareas en «Listo» frente a los PR (en vivo de GitHub).
+ * { estado: 'ok'|'fallo'|'no_disponible', mensaje?, aviso?, resumen, pull_requests, tareas }
+ */
+export const obtenerPullRequests = (proyectoId, { refrescar = false, ...opciones } = {}) =>
+  api.get(`/proyectos/${proyectoId}/pull-requests`, { ...opciones, parametros: refrescar ? { refrescar: true } : undefined })
+
 // -- Sprint 2 · Supervisión (TA-022, módulo supervision) -------------------------
 
 /**

@@ -358,6 +358,10 @@ test('CP-API11 · panel de proyectos, tendencias y accesibilidad WCAG A/AA con d
   await sinViolaciones('Integrantes')
   await page.getByRole('tab', { name: 'Verificación' }).click()
   await sinViolaciones('Integrantes · Verificación')
+  // Pull requests: el proyecto de prueba usa el dataset (sin enlace de GitHub), así que lo explica.
+  await page.getByRole('tab', { name: 'Pull requests' }).click()
+  await expect(page.getByText('Sin repositorio con enlace')).toBeVisible()
+  await sinViolaciones('Integrantes · Pull requests')
   await page.getByRole('tab', { name: 'Historia semanal' }).click()
   await page.locator('.plegable summary').first().click()
   await sinViolaciones('Integrantes · Historia semanal')

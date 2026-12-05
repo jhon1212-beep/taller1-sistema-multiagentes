@@ -274,6 +274,52 @@ class GitHubClient:
             "rama": (pr.get("head") or {}).get("ref"),
         } for pr in crudos]
 
+    def pull_requests_detallados(self, repo: str, maximo: int = 30) -> list[dict]:
+        """Los `maximo` PR más recientes con descripción, commits (y su autor) y archivos.
+
+        Cuesta 1 consulta para la lista y 2 por PR (commits y archivos).
+        """
+        datos, _ = self._get(f"{self._repo_ruta(repo)}/pulls",
+                             {"state": "all", "sort": "created", "direction": "desc", "per_page": maximo})
+        from concurrent.futures import ThreadPoolExecutor
+
+        lista = (datos or [])[:maximo]
+        def detalle(pr):
+            numero = pr.get("number")
+            commits, _ = self._get(f"{self._repo_ruta(repo)}/pulls/{numero}/commits", {"per_page": 100})
+            archivos, _ = self._get(f"{self._repo_ruta(repo)}/pulls/{numero}/files", {"per_page": 100})
+            return pr, commits, archivos
+
+        # Las consultas de cada PR son independientes: se hacen en paralelo (8 a la vez).
+        with ThreadPoolExecutor(max_workers=8) as hilos:
+            detalles = list(hilos.map(detalle, lista))
+        salida = []
+        for pr, commits, archivos in detalles:
+            numero = pr.get("number")
+            salida.append({
+                "numero": numero,
+                "titulo": pr.get("title") or "",
+                "descripcion": pr.get("body") or "",
+                "autor": (pr.get("user") or {}).get("login") or "desconocido",
+                "estado": "fusionado" if pr.get("merged_at") else pr.get("state"),
+                "fecha": pr.get("created_at"),
+                "url": pr.get("html_url"),
+                "rama": (pr.get("head") or {}).get("ref"),
+                "commits": [{
+                    "sha": (c.get("sha") or "")[:7],
+                    "autor": (c.get("author") or {}).get("login")
+                             or ((c.get("commit") or {}).get("author") or {}).get("name") or "desconocido",
+                    "mensaje": next(iter(((c.get("commit") or {}).get("message") or "").splitlines()), ""),
+                    "es_merge": len(c.get("parents") or []) > 1,
+                } for c in (commits or [])],
+                "archivos": [{
+                    "nombre": f.get("filename"),
+                    "adiciones": f.get("additions", 0),
+                    "eliminaciones": f.get("deletions", 0),
+                } for f in (archivos or []) if f.get("filename")],
+            })
+        return salida
+
     def issues(self, repo: str, estado: str = "all") -> list[dict]:
         """GET /repos/{org}/{repo}/issues?state=all (excluye PRs)."""
         crudos = self._paginado(f"{self._repo_ruta(repo)}/issues", {"state": estado})

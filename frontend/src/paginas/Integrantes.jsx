@@ -7,8 +7,8 @@
  * - Historia semanal: semana a semana, lo planificado frente a lo subido.
  */
 import { useEffect, useState } from 'react'
-import { obtenerIntegrantes } from '../api.js'
-import { Users } from 'lucide-react'
+import { obtenerIntegrantes, obtenerPullRequests } from '../api.js'
+import { GitPullRequest, RefreshCw, Users } from 'lucide-react'
 import {
   Boton, ConAyuda, EnlaceExterno, IconoCaja, Iniciales, ErrorReintentar, Esqueleto, FechaLima, Pill, Tabla, TituloConAyuda, Vacio,
   fechaCorta,
@@ -456,9 +456,158 @@ function VistaHistoria({ persona, proyecto }) {
   )
 }
 
+// -- Vista «Pull requests» --------------------------------------------------------
+
+const RESULTADO_PR = {
+  respaldado: { texto: 'Respaldado por su código', tono: 'ok' },
+  codigo_de_otro: { texto: 'Código de otro integrante', tono: 'bad' },
+  sin_cambios: { texto: 'Sin cambios', tono: 'bad' },
+  sin_tarea: { texto: 'No menciona tarea', tono: 'warn' },
+  solo_documentacion: { texto: 'Solo documentación', tono: 'neutro' },
+}
+const POR_PAGINA_PR = 9
+const RESULTADO_TAREA_PR = {
+  con_pr_propio: { texto: 'En un PR de su responsable', tono: 'ok' },
+  en_pr_de_otro: { texto: 'En el PR de otro integrante', tono: 'bad' },
+  sin_pr: { texto: 'Sin PR', tono: 'warn' },
+}
+
+/** Lo que dice cada PR frente al código que trae, y en qué PR está cada tarea en «Listo». */
+function VistaPullRequests({ proyecto, filtro }) {
+  const [estado, setEstado] = useState({ datos: null, error: null })
+  const [refrescar, setRefrescar] = useState(0)
+  const [resultado, setResultado] = useState('')
+  const [mostrados, setMostrados] = useState(POR_PAGINA_PR)
+  useEffect(() => {
+    const control = new AbortController()
+    setEstado({ datos: null, error: null })
+    obtenerPullRequests(proyecto.id, { senal: control.signal, refrescar: refrescar > 0 })
+      .then(datos => setEstado({ datos, error: null }))
+      .catch(e => { if (e.name !== 'AbortError') setEstado({ datos: null, error: e.message }) })
+    return () => control.abort()
+  }, [proyecto.id, refrescar])
+
+  const { datos, error } = estado
+  if (error) return <ErrorReintentar mensaje={error} onReintentar={() => setRefrescar(n => n + 1)} />
+  if (!datos) return <Esqueleto etiqueta="Leyendo los pull requests en GitHub…" lineas={5} />
+  if (datos.estado !== 'ok') {
+    return (
+      <Vacio titulo={datos.estado === 'fallo' ? 'No se pudieron leer los pull requests' : 'Sin repositorio con enlace'}>
+        {datos.mensaje}
+        {datos.estado === 'fallo' && (
+          <>{' '}<button type="button" className="enlace-boton" onClick={() => setRefrescar(n => n + 1)}>Reintentar</button></>
+        )}
+      </Vacio>
+    )
+  }
+
+  const { resumen } = datos
+  const prs = datos.pull_requests.filter(p =>
+    (!resultado || p.resultado === resultado) && (!filtro || p.autor === filtro || p.autores_commits.includes(filtro)))
+  const tareas = datos.tareas.filter(t =>
+    !filtro || t.responsables.includes(filtro) || t.prs.some(p => p.autor === filtro))
+
+  return (
+    <section aria-label="Pull requests frente a su código" className="vista-prs">
+      <div className="head subhead">
+        <div>
+          <TituloConAyuda
+            as="h3"
+            texto="¿Lo que dice cada pull request está en su código?"
+            ayuda="Se leen los 30 pull requests más recientes de GitHub. De cada uno se toman las tareas que menciona en el título o la descripción (por ejemplo TA-022), quién escribió sus commits y qué archivos cambia. «Respaldado»: trae código de quien abrió el PR. «Código de otro integrante»: lo abrió una persona, pero los commits son de otra. «Solo documentación»: no cambia archivos de código (es lo esperado en un spike teórico). No se usa IA: solo códigos de tarea, autores y tipos de archivo."
+          >
+            ¿Lo que dice cada pull request está en su código?
+          </TituloConAyuda>
+          <p className="muted">
+            {resumen.prs === 0
+              ? 'El repositorio todavía no tiene pull requests.'
+              : `${resumen.respaldado} de ${resumen.prs} pull requests traen código de quien los abrió.`}
+          </p>
+        </div>
+        <div className="acciones">
+          <label>
+            Resultado
+            <select value={resultado} onChange={e => { setResultado(e.target.value); setMostrados(POR_PAGINA_PR) }}>
+              <option value="">Todos</option>
+              {Object.entries(RESULTADO_PR).map(([clave, r]) => (
+                <option key={clave} value={clave}>{r.texto} ({resumen[clave] ?? 0})</option>
+              ))}
+            </select>
+          </label>
+          <Boton variante="secundario" icono={RefreshCw} onClick={() => setRefrescar(n => n + 1)}>
+            Volver a leer
+          </Boton>
+        </div>
+      </div>
+      {datos.aviso && <p className="nota-aviso small">{datos.aviso}</p>}
+
+      {resumen.prs > 0 && (
+        <ul className="tarjetas-pr">
+          {prs.length === 0 && <li className="muted">Ningún pull request coincide con el filtro.</li>}
+          {prs.slice(0, mostrados).map(p => (
+            <li key={p.numero} className="tarjeta-pr" data-resultado={p.resultado}>
+              <div className="tarjeta-pr-cab">
+                <span className="pr-numero"><GitPullRequest size={16} aria-hidden="true" />#{p.numero}</span>
+                <Pill tono={RESULTADO_PR[p.resultado].tono}>{RESULTADO_PR[p.resultado].texto}</Pill>
+              </div>
+              <b className="pr-titulo">{p.titulo}</b>
+              <div className="pr-autor small">
+                <Iniciales nombre={p.autor} /> {p.autor}
+                {p.estado && <span className="muted"> · {p.estado === 'fusionado' ? 'fusionado' : p.estado === 'open' ? 'abierto' : 'cerrado'}</span>}
+                {p.fecha && <span className="muted"> · {fechaCorta(p.fecha.slice(0, 10))}</span>}
+              </div>
+              <p className="pr-mensaje">{p.mensaje}</p>
+              {p.observaciones.length > 0 && (
+                <ul className="pr-observaciones small">
+                  {p.observaciones.map(o => <li key={o}>{o}</li>)}
+                </ul>
+              )}
+              <div className="pr-cifras small muted">
+                {p.commits} {p.commits === 1 ? 'commit' : 'commits'}
+                {p.autores_commits && ` de ${p.autores_commits}`} · {p.archivos_codigo} de {p.archivos_total} archivos son código
+              </div>
+              {p.url && (
+                <a className="small pr-enlace" href={p.url} target="_blank" rel="noreferrer">
+                  Abrir el PR #{p.numero} en GitHub<span className="solo-lectores"> (se abre en otra pestaña)</span>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {prs.length > mostrados && (
+        <div className="mas-prs">
+          <Boton variante="secundario" onClick={() => setMostrados(n => n + POR_PAGINA_PR)}>
+            Mostrar {Math.min(POR_PAGINA_PR, prs.length - mostrados)} más ({prs.length - mostrados} restantes)
+          </Boton>
+        </div>
+      )}
+
+      <h3 className="seccion">Tareas en «Listo» y su pull request</h3>
+      <Tabla
+        columnas={['Tarea', 'Responsable', 'Resultado', 'Pull requests']}
+        vacio="No hay tareas en «Listo» con código para buscar."
+        filas={tareas.map(t => [
+          <b key="t">{t.tarea}</b>,
+          t.responsables.length ? t.responsables.join(', ') : 'Sin responsable',
+          <div key="r">
+            <Pill tono={RESULTADO_TAREA_PR[t.resultado].tono}>{RESULTADO_TAREA_PR[t.resultado].texto}</Pill>
+            <div className="small">{t.mensaje}</div>
+          </div>,
+          t.prs.length
+            ? <ul key="p" className="lista-evidencia small">{t.prs.map(p => (
+              <li key={p.numero}>{p.url ? <a href={p.url} target="_blank" rel="noreferrer">PR #{p.numero}</a> : `PR #${p.numero}`} de {p.autor}</li>
+            ))}</ul>
+            : <span key="p" className="muted">—</span>,
+        ])}
+      />
+    </section>
+  )
+}
+
 // -- Pestaña ----------------------------------------------------------------------
 
-const VISTAS = { avance: 'Avance', verificacion: 'Verificación', historia: 'Historia semanal' }
+const VISTAS = { avance: 'Avance', verificacion: 'Verificación', prs: 'Pull requests', historia: 'Historia semanal' }
 
 export default function IntegrantesApi({ proyecto, onDashboard }) {
   const { datos, error, reintentar } = useConsulta(obtenerIntegrantes, proyecto.id)
@@ -522,6 +671,7 @@ export default function IntegrantesApi({ proyecto, onDashboard }) {
         {vista === 'verificacion' && datos.verificacion && (
           <VerificacionDeclarado verificacion={datos.verificacion} filtro={filtro} proyecto={proyecto} />
         )}
+        {vista === 'prs' && <VistaPullRequests proyecto={proyecto} filtro={filtro} />}
         {vista === 'historia' && <VistaHistoria persona={persona} proyecto={proyecto} />}
       </article>
 
