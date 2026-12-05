@@ -2,7 +2,9 @@
 import { useState } from 'react'
 import { API_ACTIVA, proponerVinculos, verificarDrive, verificarGithub, verificarNotion } from '../api.js'
 import { filasDe, repetidos } from '../datos/proyectos_api.js'
-import { Aviso, Boton, Campo, Encabezado } from '../componentes/UI.jsx'
+import { ArrowLeft, Eraser, FilePlus2, FolderPen, Globe, Layers, Plug, Save, ShieldCheck, Sparkles, UserPlus, Users } from 'lucide-react'
+import { Aviso, Boton, Campo, Encabezado, IconoCaja } from '../componentes/UI.jsx'
+import { LogoDrive, LogoGithub, LogoNotion } from '../componentes/Marcas.jsx'
 
 const VACIO = {
   nombre: '', curso: '', inicio: '', fin: '', integrantes: '',
@@ -71,6 +73,19 @@ function ResultadoNotion({ verificacion }) {
   )
 }
 
+/** Cabecera de cada bloque del formulario: ícono en un cuadro de color, título y detalle. */
+function CabeceraTarjeta({ icono, tono, titulo, detalle, id }) {
+  return (
+    <div className="cabecera-tarjeta">
+      <IconoCaja icono={icono} tono={tono} />
+      <div>
+        <h3 id={id}>{titulo}</h3>
+        {detalle && <p className="small muted">{detalle}</p>}
+      </div>
+    </div>
+  )
+}
+
 /** Resultado de «Verificar acceso» de GitHub o Drive. */
 function ResultadoFuente({ verificacion, fuente }) {
   if (verificacion.estado === 'cargando') {
@@ -125,7 +140,7 @@ function TablaIntegrantes({ filas, onCambio, opciones, marcas, invalido }) {
       {filas.map((f, i) => (
         <div className="fila-integrante" key={i}>
           <label>
-            <span className="solo-lectores">Integrante {i + 1}</span>
+            <span className="etiqueta-nombre">Integrante {i + 1}</span>
             <input value={f.nombre} placeholder="Nombre completo" autoComplete="off"
               aria-invalid={(invalido && !f.nombre.trim()) || marcada(i, 'nombre') ? 'true' : undefined}
               onChange={e => cambiar(i, 'nombre', e.target.value)} />
@@ -133,21 +148,21 @@ function TablaIntegrantes({ filas, onCambio, opciones, marcas, invalido }) {
           {conVinculo && (
             <>
               <label>
-                <span className="solo-lectores">Persona en Notion del integrante {i + 1}</span>
+                <span className="etiqueta-corta" aria-hidden="true">Notion</span><span className="solo-lectores">Persona en Notion del integrante {i + 1}</span>
                 <input value={f.notion} list={`opciones-notion-${i}`} placeholder="Responsable en Notion"
                   autoComplete="off" aria-invalid={marcada(i, 'notion') ? 'true' : undefined}
                   onChange={e => cambiar(i, 'notion', e.target.value)} />
                 {lista('notion', i, opciones.notion)}
               </label>
               <label>
-                <span className="solo-lectores">Usuario de GitHub del integrante {i + 1}</span>
+                <span className="etiqueta-corta" aria-hidden="true">GitHub</span><span className="solo-lectores">Usuario de GitHub del integrante {i + 1}</span>
                 <input value={f.github} list={`opciones-github-${i}`} placeholder="usuario-de-github"
                   autoComplete="off" spellCheck={false} aria-invalid={marcada(i, 'github') ? 'true' : undefined}
                   onChange={e => cambiar(i, 'github', e.target.value)} />
                 {lista('github', i, opciones.github)}
               </label>
               <label>
-                <span className="solo-lectores">Usuario de Drive del integrante {i + 1}</span>
+                <span className="etiqueta-corta" aria-hidden="true">Drive</span><span className="solo-lectores">Usuario de Drive del integrante {i + 1}</span>
                 <input value={f.drive} list={`opciones-drive-${i}`} placeholder="Opcional"
                   autoComplete="off" aria-invalid={marcada(i, 'drive') ? 'true' : undefined}
                   onChange={e => cambiar(i, 'drive', e.target.value)} />
@@ -161,8 +176,8 @@ function TablaIntegrantes({ filas, onCambio, opciones, marcas, invalido }) {
           </button>
         </div>
       ))}
-      <Boton variante="secundario" type="button" onClick={() => onCambio([...filas, { ...FILA_VACIA }])}>
-        + Agregar integrante
+      <Boton variante="secundario" type="button" icono={UserPlus} onClick={() => onCambio([...filas, { ...FILA_VACIA }])}>
+        Agregar integrante
       </Boton>
     </div>
   )
@@ -364,17 +379,20 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
       <Encabezado
         antetitulo={`Mis proyectos / ${editando ? 'Editar' : 'Registrar'} proyecto`}
         titulo={editando ? 'Editar proyecto' : 'Registrar proyecto académico'}
+        icono={editando ? FolderPen : FilePlus2}
         descripcion="Todos los campos son obligatorios salvo la carpeta de Google Drive. El equipo se registra como información del proyecto."
         accion={
-          <Boton variante="secundario" onClick={onCancelar}>
+          <Boton variante="secundario" icono={ArrowLeft} onClick={onCancelar}>
             Volver a Mis proyectos
           </Boton>
         }
       />
 
-      <form onSubmit={enviar} noValidate>
+      <form onSubmit={enviar} noValidate className="form-proyecto">
+        <div className="form-columnas">
+        <div className="form-columna">
         <article className="card">
-          <h3>1. Datos del proyecto</h3>
+          <CabeceraTarjeta icono={Layers} tono="verde" titulo="1. Datos del proyecto" detalle="Nombre, curso y periodo del proyecto." />
           <div className="grid dos">
             {campo('nombre', 'Nombre del proyecto')}
             {campo('curso', 'Curso')}
@@ -384,18 +402,20 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
         </article>
 
         <article className="card">
-          <h3>2. Fuentes de evidencia</h3>
-          <p className="small muted">Notion y GitHub son obligatorios; Drive es opcional. Verifica cada enlace antes de vincular a los integrantes.</p>
+          <CabeceraTarjeta icono={Plug} tono="violeta" titulo="2. Fuentes de evidencia"
+            detalle="Notion y GitHub son obligatorios; Drive es opcional. Verifica cada enlace antes de vincular a los integrantes." />
+          <div className="fuente-titulo"><LogoGithub size={18} /> GitHub</div>
           {campo('github', 'Repositorio de GitHub', 'url')}
           {API_ACTIVA && (
             <div className="acciones">
-              <Boton variante="secundario" type="button" aria-label="Verificar acceso a GitHub"
+              <Boton variante="secundario" type="button" icono={ShieldCheck} aria-label="Verificar acceso a GitHub"
                 onClick={() => verificarOtra('github')} disabled={verGithub.estado === 'cargando'}>
                 Verificar acceso
               </Boton>
             </div>
           )}
           <ResultadoFuente verificacion={verGithub} fuente="github" />
+          <div className="fuente-titulo"><LogoNotion size={18} /> Notion</div>
           {campo(
             'notion',
             'Notion del proyecto',
@@ -407,6 +427,7 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
               <Boton
                 variante="secundario"
                 type="button"
+                icono={ShieldCheck}
                 aria-label="Verificar acceso a Notion"
                 onClick={() => verificarEnlaceNotion()}
                 disabled={verificacion.estado === 'cargando'}
@@ -416,6 +437,7 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
             </div>
           )}
           <ResultadoNotion verificacion={verificacion} />
+          <div className="fuente-titulo"><LogoDrive size={18} /> Google Drive</div>
           {campo(
             'drive',
             'Carpeta de Google Drive (opcional)',
@@ -424,7 +446,7 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
           )}
           {API_ACTIVA && String(datos.drive ?? '').trim() && (
             <div className="acciones">
-              <Boton variante="secundario" type="button" aria-label="Verificar acceso a Google Drive"
+              <Boton variante="secundario" type="button" icono={ShieldCheck} aria-label="Verificar acceso a Google Drive"
                 onClick={() => verificarOtra('drive')} disabled={verDrive.estado === 'cargando'}>
                 Verificar acceso
               </Boton>
@@ -432,19 +454,18 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
           )}
           <ResultadoFuente verificacion={verDrive} fuente="drive" />
         </article>
+        </div>
+
+        <div className="form-columna">
 
         <section className="card" aria-labelledby="titulo-integrantes">
           <div className="head subhead">
-            <div>
-              <h3 id="titulo-integrantes">3. Integrantes y su vínculo</h3>
-              <p className="small muted">
-                {API_ACTIVA
-                  ? 'Cada integrante con su persona de Notion y sus usuarios de GitHub y Drive. Une lo que dice el tablero con lo que sube cada uno; una misma identidad no puede ir en dos integrantes.'
-                  : 'Al menos un integrante. No se crean cuentas para ellos.'}
-              </p>
-            </div>
+            <CabeceraTarjeta icono={Users} tono="azul" titulo="3. Integrantes y su vínculo" id="titulo-integrantes"
+              detalle={API_ACTIVA
+                ? 'Cada integrante con su persona de Notion y sus usuarios de GitHub y Drive. Una misma identidad no puede ir en dos integrantes.'
+                : 'Al menos un integrante. No se crean cuentas para ellos.'} />
             {API_ACTIVA && (
-              <Boton variante="secundario" type="button" onClick={proponer}
+              <Boton variante="secundario" type="button" icono={Sparkles} onClick={proponer}
                 disabled={propuesta.estado === 'cargando'}>
                 {propuesta.estado === 'cargando' ? 'Leyendo las fuentes…' : 'Proponer desde Notion y GitHub'}
               </Boton>
@@ -469,7 +490,7 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
         </section>
 
         <article className="card">
-          <h3>4. Aplicación a verificar</h3>
+          <CabeceraTarjeta icono={Globe} tono="naranja" titulo="4. Aplicación a verificar" detalle="La página pública que revisa la validación funcional (CP-17)." />
           <div className="grid dos">
             {campo('url', 'URL pública de la aplicación', 'url')}
             {campo('selector', 'Elemento a verificar (selector CSS)')}
@@ -480,6 +501,8 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
               : 'Ejemplo: h1 o #formulario-login. En la demostración la verificación se representa con datos simulados.'}
           </p>
         </article>
+        </div>
+        </div>
 
         {error && <Aviso tipo="error">{error}</Aviso>}
         {confirmarSinNotion && (
@@ -489,8 +512,12 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
           </Aviso>
         )}
 
-        <div className="acciones">
-          <Boton type="submit" disabled={verificacion.estado === 'cargando'}>
+        <div className="acciones barra-guardar">
+          <Boton variante="secundario" type="button" icono={ArrowLeft} className="btn-texto" onClick={onCancelar}>
+            Cancelar
+          </Boton>
+          <span className="espaciador" />
+          <Boton type="submit" icono={Save} disabled={verificacion.estado === 'cargando'}>
             {confirmarSinNotion ? 'Guardar de todos modos' : 'Guardar proyecto'}
           </Boton>
           <Boton
@@ -508,6 +535,7 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
               setVerificacion({ estado: 'sin' })
               setConfirmarSinNotion(false)
             }}
+            icono={Eraser}
           >
             Limpiar cambios
           </Boton>

@@ -8,8 +8,9 @@
  */
 import { useEffect, useState } from 'react'
 import { obtenerIntegrantes } from '../api.js'
+import { Users } from 'lucide-react'
 import {
-  Boton, ConAyuda, EnlaceExterno, ErrorReintentar, Esqueleto, FechaLima, Pill, Tabla, TituloConAyuda, Vacio,
+  Boton, ConAyuda, EnlaceExterno, IconoCaja, Iniciales, ErrorReintentar, Esqueleto, FechaLima, Pill, Tabla, TituloConAyuda, Vacio,
   fechaCorta,
 } from '../componentes/UI.jsx'
 import { enlaceEvidencia, tipoArchivo } from '../datos/supervision_api.js'
@@ -215,7 +216,7 @@ function VistaAvance({ visibles, sinEvidencia, onResumen, onDashboard }) {
       vacio="Ninguna persona coincide con el filtro."
       filas={visibles.map(i => [
         <div key="n" className="persona">
-          <b>{i.nombre}</b>
+          <span className="con-iniciales"><Iniciales nombre={i.nombre} /><b>{i.nombre}</b></span>
           {i.registrado && i.usuarios_github?.length > 0 && (
             <div className="small muted">GitHub: {i.usuarios_github.join(', ')}</div>
           )}
@@ -479,12 +480,15 @@ export default function IntegrantesApi({ proyecto, onDashboard }) {
     <>
       <article className="card">
         <div className="head">
-          <div>
-            <h2>Avance por integrante</h2>
-            <p className="muted">
-              Última supervisión: {totales.tareas} tareas de Notion, {totales.commits} commits y
-              {' '}{totales.documentos} documentos.
-            </p>
+          <div className="cabecera-tarjeta sin-margen">
+            <IconoCaja icono={Users} tono="azul" />
+            <div>
+              <h2>Avance por integrante</h2>
+              <p className="muted">
+                Última supervisión: {totales.tareas} tareas de Notion, {totales.commits} commits y
+                {' '}{totales.documentos} documentos.
+              </p>
+            </div>
           </div>
           <label>
             Integrante

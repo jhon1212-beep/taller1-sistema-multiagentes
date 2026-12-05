@@ -11,6 +11,34 @@ import {
 import { COMMITS, DOCUMENTOS, TAREAS, tonoEstado } from '../datos/demo.js'
 import { duracion, enlaceEvidencia, mensajeError, tipoArchivo } from '../datos/supervision_api.js'
 import IntegrantesApi from './Integrantes.jsx'
+import { ArrowLeft, CalendarDays, Clock, FileText, GitCommitHorizontal, Layers, LayoutDashboard, ShieldCheck, Users } from 'lucide-react'
+import { IconoCaja, Iniciales } from '../componentes/UI.jsx'
+import { LogoDrive, LogoGithub, LogoNotion } from '../componentes/Marcas.jsx'
+import { haceCuanto } from '../datos/fechas.js'
+
+const ICONOS_PESTANA = {
+  resumen: LayoutDashboard, github: LogoGithub, notion: LogoNotion, drive: LogoDrive,
+  integrantes: Users, validacion: ShieldCheck,
+}
+
+/** Nombre con sus iniciales en un círculo de color. */
+const Persona = ({ nombre }) => (
+  <span className="con-iniciales"><Iniciales nombre={nombre} />{nombre}</span>
+)
+
+/** Cifras de una fuente sobre la evidencia guardada. */
+function CifrasFuente({ items }) {
+  return (
+    <div className="cifras-fuente">
+      {items.map(i => (
+        <div key={i.etiqueta} className="cifra-fuente" data-tono={i.tono}>
+          <IconoCaja icono={i.icono} tono={i.tono} />
+          <div><strong>{i.valor}</strong><span>{i.etiqueta}</span></div>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 const PESTANAS = {
   resumen: 'Resumen',
@@ -50,10 +78,13 @@ function TareasNotionApi({ proyecto }) {
   return (
     <article className="card">
       <div className="head">
-        <div>
-          <div className="eyebrow">HU-004 · CP-07 / CP-08</div>
-          <h2>Tareas de Notion</h2>
-          <p className="muted">Responsables, estados y fechas límite del equipo.</p>
+        <div className="titulo-fuente">
+          <span className="logo-fuente"><LogoNotion size={34} /></span>
+          <div>
+            <div className="eyebrow">HU-004 · CP-07 / CP-08</div>
+            <h2>Tareas de Notion</h2>
+            <p className="muted">Responsables, estados y fechas límite del equipo.</p>
+          </div>
         </div>
         {datos?.estado === 'ok' && <Pill tono="ok">{datos.total} tareas</Pill>}
       </div>
@@ -80,7 +111,7 @@ function TareasNotionApi({ proyecto }) {
             columnas={['Tarea', 'Responsable', 'Estado', 'Fecha límite', 'Notion']}
             filas={datos.tareas.map(t => [
               t.tarea,
-              t.responsable ?? 'Sin responsable',
+              t.responsable ? <Persona key="r" nombre={t.responsable} /> : 'Sin responsable',
               <Pill key={t.id} tono={t.estado === 'Listo' ? 'ok' : t.estado === 'En curso' ? 'warn' : 'neutro'}>
                 {t.estado ?? 'Sin estado'}
               </Pill>,
@@ -113,15 +144,18 @@ function useConsulta(consulta, proyectoId) {
 }
 
 /** Tarjeta común de una fuente leída de la API: cabecera, carga, error y tabla. */
-function FuenteApi({ eyebrow, titulo, descripcion, unidad, estado, columnas, filas }) {
+function FuenteApi({ eyebrow, titulo, descripcion, unidad, estado, columnas, filas, logo: Logo, cifras }) {
   const { datos, error, reintentar } = estado
   return (
     <article className="card">
       <div className="head">
-        <div>
-          <div className="eyebrow">{eyebrow}</div>
-          <h2>{titulo}</h2>
-          <p className="muted">{descripcion}</p>
+        <div className="titulo-fuente">
+          {Logo && <span className="logo-fuente"><Logo size={34} /></span>}
+          <div>
+            <div className="eyebrow">{eyebrow}</div>
+            <h2>{titulo}</h2>
+            <p className="muted">{descripcion}</p>
+          </div>
         </div>
         {datos && datos.estado_fuente === 'no_configurada' && <Pill>No configurada</Pill>}
         {datos && datos.estado_fuente !== 'no_configurada' && (
@@ -143,6 +177,10 @@ function FuenteApi({ eyebrow, titulo, descripcion, unidad, estado, columnas, fil
         <Aviso>La fuente todavía no se ha sincronizado con éxito; se muestra lo último guardado.</Aviso>
       )}
 
+      {datos && datos.estado_fuente !== 'no_configurada' && cifras && datos.items.length > 0 && (
+        <CifrasFuente items={cifras(datos.items)} />
+      )}
+
       {datos && datos.estado_fuente !== 'no_configurada' && <Tabla columnas={columnas} filas={filas(datos.items)} vacio="Todavía no hay registros guardados: se guardan al ejecutar la supervisión desde el Dashboard." />}
     </article>
   )
@@ -157,9 +195,15 @@ function CommitsApi({ proyecto }) {
       descripcion="Últimos commits guardados del proyecto, del más reciente al más antiguo. Fechas en hora de Lima."
       unidad="commits"
       estado={estado}
+      logo={LogoGithub}
+      cifras={items => [
+        { icono: GitCommitHorizontal, tono: 'azul', valor: items.length, etiqueta: 'Commits guardados' },
+        { icono: Users, tono: 'verde', valor: new Set(items.map(c => c.autor)).size, etiqueta: 'Autores' },
+        { icono: Clock, tono: 'naranja', valor: haceCuanto(items[0].fecha) || '—', etiqueta: 'Último commit' },
+      ]}
       columnas={['Autor', 'Fecha', 'Mensaje', 'SHA corto', 'GitHub']}
       filas={items => items.map(c => [
-        c.autor, <FechaLima key="f" valor={c.fecha} />, c.mensaje, <code key={c.sha}>{c.sha.slice(0, 7)}</code>,
+        <Persona key="a" nombre={c.autor} />, <FechaLima key="f" valor={c.fecha} />, c.mensaje, <code key={c.sha}>{c.sha.slice(0, 7)}</code>,
         <EnlaceExterno key={`g-${c.sha}`} href={enlaceEvidencia('github', c.sha, proyecto)}
           descripcion={`Abrir el commit ${c.sha.slice(0, 7)} en GitHub`} />,
       ])}
@@ -176,9 +220,15 @@ function DocumentosApi({ proyecto }) {
       descripcion="Documentos guardados de la carpeta del proyecto, del más reciente al más antiguo. Fechas en hora de Lima."
       unidad="documentos"
       estado={estado}
+      logo={LogoDrive}
+      cifras={items => [
+        { icono: FileText, tono: 'azul', valor: items.length, etiqueta: 'Documentos guardados' },
+        { icono: Users, tono: 'verde', valor: new Set(items.map(d => d.ultimo_editor)).size, etiqueta: 'Editores' },
+        { icono: Clock, tono: 'naranja', valor: haceCuanto(items[0].fecha) || '—', etiqueta: 'Último cambio' },
+      ]}
       columnas={['Nombre', 'Último editor', 'Última modificación', 'Tipo', 'Drive']}
       filas={items => items.map(d => [
-        d.nombre, d.ultimo_editor, <FechaLima key="f" valor={d.fecha} />, tipoArchivo(d.tipo),
+        d.nombre, <Persona key="e" nombre={d.ultimo_editor} />, <FechaLima key="f" valor={d.fecha} />, tipoArchivo(d.tipo),
         <EnlaceExterno key={`d-${d.id}`} href={enlaceEvidencia('drive', d.id, proyecto)}
           descripcion={`Abrir «${d.nombre}» en Google Drive`} />,
       ])}
@@ -360,17 +410,25 @@ export default function Detalle({ proyecto, notionFallo, onNotionFallo, onVolver
   return (
     <>
       <Encabezado
-        antetitulo="Mis proyectos / Detalle"
+        antetitulo={`Mis proyectos / ${proyecto.nombre}`}
         titulo={proyecto.nombre}
+        icono={Layers}
         descripcion={`${proyecto.curso} · ${proyecto.integrantes}`}
         accion={
-          <Boton variante="secundario" onClick={onVolver}>
-            Volver a Mis proyectos
-          </Boton>
+          <div className="acciones encabezado-acciones">
+            <Pill tono={proyecto.activo === false ? 'warn' : 'ok'}>
+              <span className="punto" aria-hidden="true" />{proyecto.activo === false ? 'Inactivo' : 'Activo'}
+            </Pill>
+            <span className="chip-fechas"><CalendarDays size={16} aria-hidden="true" />
+              {fechaCorta(proyecto.inicio)} → {fechaCorta(proyecto.fin)}</span>
+            <Boton variante="secundario" icono={ArrowLeft} onClick={onVolver}>
+              Volver a Mis proyectos
+            </Boton>
+          </div>
         }
       />
 
-      <Tabs opciones={PESTANAS} activa={pestana} onCambio={setPestana} />
+      <Tabs opciones={PESTANAS} activa={pestana} onCambio={setPestana} iconos={ICONOS_PESTANA} />
 
       {pestana === 'resumen' && (
         <>

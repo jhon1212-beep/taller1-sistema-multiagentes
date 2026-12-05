@@ -1,6 +1,8 @@
 /** HU-001 · Inicio de sesión del docente. */
 import { useEffect, useState } from 'react'
+import { LogIn } from 'lucide-react'
 import { Aviso, Boton, Campo, CampoClave } from '../componentes/UI.jsx'
+import { MarcaApp } from '../componentes/Marcas.jsx'
 import { API_ACTIVA, establecerToken, iniciarSesion, obtenerEstado } from '../api.js'
 import { CLAVE_DEMO, CUENTAS } from '../datos/demo.js'
 
@@ -100,8 +102,11 @@ export default function Login({ bloqueado = false, onEntrar }) {
     <main className="login-wrap">
       <section className="login-intro" aria-labelledby="login-titulo">
         <div className="brand login-brand">
-          <span className="brand-marca" aria-hidden="true" />
-          AgenteSeguimiento
+          <MarcaApp size={34} />
+          <span className="brand-texto">
+            AgenteSeguimiento
+            <small>Supervisión académica</small>
+          </span>
         </div>
         <h1 id="login-titulo">Lo que el equipo dice, frente a lo que el equipo hace.</h1>
         <p>
@@ -151,7 +156,7 @@ export default function Login({ bloqueado = false, onEntrar }) {
               El servidor no responde todavía. Puedes intentar ingresar de todos modos.
             </p>
           )}
-          <Boton type="submit" disabled={enviando}>
+          <Boton type="submit" icono={LogIn} disabled={enviando}>
             {enviando ? 'Ingresando…' : 'Ingresar'}
           </Boton>
         </form>

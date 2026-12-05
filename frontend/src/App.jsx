@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import './estilos/tokens.css'
 import './estilos/base.css'
 
+import { Plus } from 'lucide-react'
 import Shell from './layout/Shell.jsx'
 import Login from './paginas/Login.jsx'
 import Proyectos from './paginas/Proyectos.jsx'
@@ -65,6 +66,7 @@ export default function App() {
   const [ultimaCorrida, setUltimaCorrida] = useState('Sin ejecución en esta sesión')
   const [aviso, setAviso] = useState('')
   const [alertaActual, setAlertaActual] = useState(null)
+  const [listaAlertas, setListaAlertas] = useState([])
   const [pestanaDetalle, setPestanaDetalle] = useState('resumen')
 
   // El hash manda: cualquier cambio (navegación, atrás/adelante, enlace
@@ -260,7 +262,7 @@ export default function App() {
           ? 'Cargando tus proyectos…'
           : 'Esta vista necesita un proyecto. Registra el primero para empezar a supervisarlo.'}
       </Aviso>
-      <Boton onClick={() => navegar('nuevo')}>+ Registrar proyecto</Boton>
+      <Boton icono={Plus} onClick={() => navegar('nuevo')}>Registrar proyecto</Boton>
     </>
   )
 
@@ -311,12 +313,12 @@ export default function App() {
         notionFallo={notionFallo}
         ultimaCorrida={ultimaCorrida}
         onSimular={registrarCorrida}
-        onAlerta={a => { setAlertaActual(a); navegar('alerta') }}
+        onAlerta={(a, lista = []) => { setAlertaActual(a); setListaAlertas(lista); navegar('alerta') }}
         onValidacion={() => { setPestanaDetalle('validacion'); navegar('detalle') }}
         onHistorial={() => navegar('historial')}
       />
     ),
-    alerta: <Alerta proyecto={proyecto} alerta={alertaActual} onVolver={() => navegar('dashboard')} />,
+    alerta: <Alerta proyecto={proyecto} alerta={alertaActual} alertas={listaAlertas} onCambiar={setAlertaActual} onVolver={() => navegar('dashboard')} />,
     historial: <Historial proyecto={proyecto} corridas={corridas} onDashboard={() => navegar('dashboard')} />,
     sistema: <SistemaVisual onEjemplo={() => setAviso('Ejemplo del componente botón')} />,
     cuenta: <Cuenta correo={sesion} />,
@@ -324,8 +326,7 @@ export default function App() {
 
   return (
     <>
-      {bandaDemo}
-      <Shell ruta={SECCION[ruta] ?? 'proyectos'} email={sesion} onNavegar={navegar} onSalir={salir}>
+      <Shell ruta={SECCION[ruta] ?? 'proyectos'} email={sesion} estado={bandaDemo} onNavegar={navegar} onSalir={salir}>
         {API_ACTIVA && proyectos.length > 1 && ['dashboard', 'historial'].includes(ruta) && (
           <label className="campo-corte selector-proyecto no-imprimir">
             Proyecto

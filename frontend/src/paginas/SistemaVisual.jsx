@@ -1,5 +1,6 @@
 /** EN-UI-001 · Muestrario del sistema visual compartido. */
 import { Boton, Campo, Encabezado, Pill, Tabla } from '../componentes/UI.jsx'
+import { Layers } from 'lucide-react'
 
 const COLORES = [
   ['brand', 'Marca'],
@@ -26,6 +27,7 @@ export default function SistemaVisual({ onEjemplo }) {
       <Encabezado
         antetitulo="Sistema visual / Guía"
         titulo="Diseño compartido"
+        icono={Layers}
         descripcion="Tokens y componentes que consumen todas las vistas."
       />
 
