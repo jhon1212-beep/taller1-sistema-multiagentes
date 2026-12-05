@@ -3,7 +3,7 @@
  * Consulta al montar y cada minuto; si no hay respuesta lo muestra sin disimularlo.
  */
 import { useEffect, useState } from 'react'
-import { comprobarServidor } from '../api.js'
+import { alResponderServidor, comprobarServidor } from '../api.js'
 
 const CADA_MS = 60_000
 const TEXTO = {
@@ -20,7 +20,8 @@ export default function EstadoServidor() {
     const consultar = () => comprobarServidor().then(vivo => { if (vigente) setEstado(vivo ? 'ok' : 'caido') })
     consultar()
     const reloj = setInterval(consultar, CADA_MS)
-    return () => { vigente = false; clearInterval(reloj) }
+    const dejar = alResponderServidor(() => { if (vigente) setEstado('ok') })
+    return () => { vigente = false; clearInterval(reloj); dejar() }
   }, [])
 
   const [titulo, detalle] = TEXTO[estado]

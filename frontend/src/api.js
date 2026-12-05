@@ -28,6 +28,19 @@ export const hayTokenGuardado = () => Boolean(tokenSesion)
 let alVencerSesion = () => {}
 export const alExpirarSesion = funcion => { alVencerSesion = funcion }
 
+// Cualquier respuesta HTTP de la API prueba que el servidor está vivo; el indicador
+// superior la usa para no depender solo de /health, que tiene límite de consultas.
+let ultimaRespuesta = 0
+const oyentesRespuesta = new Set()
+export function alResponderServidor(funcion) {
+  oyentesRespuesta.add(funcion)
+  return () => oyentesRespuesta.delete(funcion)
+}
+function registrarRespuesta() {
+  ultimaRespuesta = Date.now()
+  oyentesRespuesta.forEach(f => f())
+}
+
 async function solicitar(ruta, { metodo = 'GET', cuerpo, parametros, senal } = {}) {
   const url = new URL(`${BASE_URL}${ruta}`)
   Object.entries(parametros ?? {}).forEach(([clave, valor]) => {
@@ -50,6 +63,7 @@ async function solicitar(ruta, { metodo = 'GET', cuerpo, parametros, senal } = {
     if (error.name === 'AbortError') throw error
     throw new ApiError('No se pudo conectar con el servidor', 0, error.message)
   }
+  registrarRespuesta()
 
   if (!respuesta.ok) {
     const texto = await respuesta.text().catch(() => '')
@@ -78,6 +92,8 @@ export const obtenerEstado = (opciones) => api.get('/health', opciones)
 let comprobacion = null
 let comprobadoEn = 0
 export function comprobarServidor() {
+  // Si otra consulta ya obtuvo respuesta hace poco, no hace falta gastar /health.
+  if (Date.now() - ultimaRespuesta < 60_000) return Promise.resolve(true)
   if (comprobacion && Date.now() - comprobadoEn < 20_000) return comprobacion
   comprobadoEn = Date.now()
   comprobacion = obtenerEstado()
