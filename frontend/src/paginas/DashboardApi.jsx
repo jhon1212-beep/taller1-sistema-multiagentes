@@ -32,6 +32,13 @@ const FUENTES = [
   { id: 'drive', nombre: 'Google Drive', aporta: 'documentos' },
 ]
 
+/** Qué revisar cuando una fuente no se pudo leer en un corte. */
+const QUE_HACER = {
+  github: 'Revisa que el enlace sea el del repositorio y que el GITHUB_TOKEN del servidor esté vigente.',
+  notion: 'Revisa que la base de datos esté compartida con la integración de Notion del servidor.',
+  drive: 'Comparte la carpeta con la cuenta de servicio (la indica «Verificar acceso» de Drive en Editar proyecto). Si el equipo no usa Drive, borra ese enlace en Editar proyecto y deja de contarse como fuente.',
+}
+
 /** Cortes que se dibujan en la tendencia de cada indicador. */
 const CORTES_TENDENCIA = 8
 
@@ -172,6 +179,7 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
   const ejecucionDelCorte = ejecucion && ejecucion.fecha_corte.slice(0, 10) === diaMostrado ? ejecucion : null
   const estados = ind?.estado_fuentes ?? {}
   const disponibles = FUENTES.filter(f => estados[f.id] === 'ok').length
+  const caidas = FUENTES.filter(f => estados[f.id] === 'fallo')
   // Drive es opcional: si el proyecto no la registró no cuenta en el total.
   const configuradas = FUENTES.filter(f => estados[f.id] !== 'no_configurada').length
   const serie = historico.filter(c => diaMostrado && c.fecha_corte.slice(0, 10) <= diaMostrado).slice(-CORTES_TENDENCIA)
@@ -251,10 +259,22 @@ export default function DashboardApi({ proyecto, onAlerta, onValidacion, onHisto
         </div>
       )}
 
-      {estado === 'listo' && FUENTES.some(f => estados[f.id] === 'fallo') && (
+      {estado === 'listo' && caidas.length > 0 && (
         <Aviso tipo="error">
-          Alguna fuente falló en la última lectura: los indicadores se calcularon con la evidencia
-          disponible y la fuente caída queda marcada abajo.
+          <strong>
+            No se pudo leer {caidas.map(f => f.nombre).join(' ni ')} en este corte.
+          </strong>{' '}
+          Los indicadores se calcularon con las demás fuentes.
+          <ul className="lista-caidas">
+            {caidas.map(f => {
+              const detalle = ejecucionDelCorte?.fuentes?.[f.id]?.error
+              return (
+                <li key={f.id}>
+                  <b>{f.nombre}:</b> {detalle ? `${errorFuente(detalle)}. ` : ''}{QUE_HACER[f.id]}
+                </li>
+              )
+            })}
+          </ul>
         </Aviso>
       )}
 
