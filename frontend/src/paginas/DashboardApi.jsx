@@ -56,12 +56,22 @@ function TendenciaIndicador({ id, serie }) {
   )
 }
 
+/** Por qué un indicador queda en «—» (no se inventa un valor). */
+const SIN_VALOR = {
+  I1: 'Sin valor: en esa fecha no había tareas de Notion registradas, o Notion no se pudo leer en este corte.',
+  I2: 'Sin valor: en esa fecha no había tareas de Notion registradas, o Notion no se pudo leer en este corte.',
+  I3: 'Sin valor: no se pudieron leer las tareas de Notion en este corte.',
+  I4: 'Sin valor: ninguna fuente tenía evidencia con fecha anterior al corte.',
+}
+
 function AyudaIndicador({ id, valor, dia }) {
   return (
     <Ayuda id={`ayuda-${id}`} etiqueta={`${id} · ${INDICADORES[id].etiqueta}`}>
       <b>{INDICADORES[id].formula}</b>
       <br />
-      Valor guardado en el corte: {formatoIndicador(id, valor)}.
+      {valor == null
+        ? SIN_VALOR[id]
+        : <>Valor guardado en el corte: {formatoIndicador(id, valor)}.</>}
       <br />
       Fecha de corte: {textoCorte(dia)}
     </Ayuda>

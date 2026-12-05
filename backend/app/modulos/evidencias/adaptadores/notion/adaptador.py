@@ -72,6 +72,9 @@ def _detalle(tarea: dict) -> dict | None:
     detecta si una tarea sin terminar se pasó a una semana posterior (R6).
     """
     detalle = {c: tarea.get(c) for c in _CAMPOS_DETALLE if tarea.get(c) is not None}
+    if tarea.get("creada"):
+        # Con la fecha de creación, un corte pasado sabe qué tareas ya existían.
+        detalle["creada"] = tarea["creada"]
     if tarea.get("fecha_inicio") or tarea.get("fecha_limite"):
         detalle["plan"] = {"inicio": tarea.get("fecha_inicio"), "fin": tarea.get("fecha_limite")}
     for lista in ("adjuntos", "avance"):
