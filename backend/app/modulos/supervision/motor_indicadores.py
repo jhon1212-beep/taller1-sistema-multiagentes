@@ -68,6 +68,36 @@ def _hasta_corte(evidencias: Iterable[Any], corte: datetime) -> list[Any]:
     return resultado
 
 
+ESTADO_SIN_CONFIRMAR = "Sin confirmar al corte"
+
+
+def _tareas_al_corte(evidencias: Iterable[Any], corte: datetime) -> list[Any]:
+    """Tareas de Notion que ya existían en la fecha de corte.
+
+    La fecha de cada tarea es su última edición, así que en un corte pasado no sirve
+    para saber si existía: una tarea creada antes y editada después (por ejemplo,
+    pasada a «Listo») se perdía, y sin tareas I1 e I2 quedaban en «—». Ahora la
+    existencia se decide por la fecha de creación (detalle.creada) cuando se conoce.
+
+    Notion no guarda el historial de estados: si una tarea está hoy en «Listo» pero
+    se editó después del corte, no se sabe si ya estaba lista ese día. Se cuenta como
+    no completada (cota inferior) y no genera R1 ni R2.
+    """
+    resultado = []
+    for ev in evidencias:
+        if _campo(ev, "fuente") != "notion":
+            continue
+        editada = parsear_fecha(_campo(ev, "fecha"))
+        creada = parsear_fecha((_campo(ev, "detalle") or {}).get("creada"))
+        existia = creada <= corte if creada is not None else (editada is None or editada <= corte)
+        if not existia:
+            continue
+        if editada is not None and editada > corte and _campo(ev, "estado") == ESTADO_LISTO:
+            ev = {**(ev if isinstance(ev, Mapping) else vars(ev)), "estado": ESTADO_SIN_CONFIRMAR}
+        resultado.append(ev)
+    return resultado
+
+
 def _porcentaje(parte: int, total: int) -> float | None:
     return None if total == 0 else round(parte * 100 / total, 2)
 
@@ -79,7 +109,7 @@ def _dia_de_corte(fecha_corte: str) -> date:
 
 def _vencida(tarea: Any, dia_corte: date) -> bool:
     """No completada y con fecha limite anterior al dia del corte (R1 / I3)."""
-    if _campo(tarea, "estado") == ESTADO_LISTO:
+    if _campo(tarea, "estado") in (ESTADO_LISTO, ESTADO_SIN_CONFIRMAR):
         return False
     limite = _campo(tarea, "fecha_limite")
     if not limite:
@@ -103,8 +133,9 @@ def _ids_recientes(evidencias: list[Any]) -> list[str]:
 def calcular_indicadores(evidencias: Iterable[Any], fecha_corte: str) -> Indicadores:
     """I1 % completadas, I2 % pendientes, I3 tareas vencidas, I4 dias sin actividad."""
     corte = _parsear_corte(fecha_corte)
+    evidencias = list(evidencias)
     todas = _hasta_corte(evidencias, corte)
-    tareas = [e for e in todas if _campo(e, "fuente") == "notion"]
+    tareas = _tareas_al_corte(evidencias, corte)
 
     listas = sum(1 for t in tareas if _campo(t, "estado") == ESTADO_LISTO)
     pendientes = len(tareas) - listas  # incluye "Sin empezar" y "En curso"
@@ -123,8 +154,10 @@ def calcular_indicadores(evidencias: Iterable[Any], fecha_corte: str) -> Indicad
 def evaluar_reglas(evidencias: Iterable[Any], fecha_corte: str) -> list[Alerta]:
     """Evalua R1-R5 y devuelve alertas sin explicacion (la agrega otro componente)."""
     corte = _parsear_corte(fecha_corte)
+    evidencias = list(evidencias)
     todas = _hasta_corte(evidencias, corte)
-    por_fuente = {f: [e for e in todas if _campo(e, "fuente") == f] for f in ("github", "notion", "drive")}
+    por_fuente = {f: [e for e in todas if _campo(e, "fuente") == f] for f in ("github", "drive")}
+    por_fuente["notion"] = _tareas_al_corte(evidencias, corte)
     alertas: list[Alerta] = []
 
     def alerta(regla: str, fuente: str, ids: list[str]) -> Alerta:

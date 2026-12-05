@@ -1566,3 +1566,21 @@ aside :where(button):focus-visible { outline-color: #9cc0ff; }
   .grid.cuatro .stat-cab { flex-direction: column; align-items: flex-start; gap: 6px; }
   .barra-guardar .btn { white-space: nowrap; font-size: 14px; padding-inline: var(--sp-2); }
 }
+
+/* --- Correcciones visuales --------------------------------- */
+/* La ayuda (?) de una tarjeta quedaba debajo de las cifras de la tarjeta vecina:
+   cada tarjeta aísla sus capas y la que tiene la ayuda abierta pasa al frente. */
+.stat[data-tono] { overflow: visible; isolation: isolate; }
+.stat[data-tono]:hover, .stat[data-tono]:focus-within { z-index: 6; }
+.stat[data-tono] > * { z-index: auto; }
+.stat[data-tono] .ayuda-texto { z-index: 10; }
+.stat[data-tono]::after {
+  right: 0; bottom: 0; width: 150px; height: 110px; z-index: -1;
+  border-radius: 0 0 var(--r-lg) 0; filter: none;
+}
+/* Alertas: el número centrado dentro de su círculo. */
+.estado-corte-datos dd .pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; min-width: 38px; height: 38px; padding: 0; border-radius: 50%;
+  line-height: 1; font-size: var(--fs-sm); font-variant-numeric: tabular-nums;
+}

@@ -542,6 +542,7 @@ def _normalizar_pagina(pagina: dict) -> dict:
         "estado": normalizar_estado(estado_crudo),
         "fecha_limite": fecha_limite,
         "editada": pagina.get("last_edited_time"),
+        "creada": pagina.get("created_time"),
         "personas": identidades,
         **_extras(props),
     }
