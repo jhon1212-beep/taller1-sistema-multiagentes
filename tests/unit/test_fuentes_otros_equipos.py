@@ -41,6 +41,8 @@ def test_notion_lee_la_plantilla_en_ingles():
         "estado": "En curso",
         "fecha_limite": "2026-10-25",
         "editada": "2026-10-20T15:00:00.000Z",
+        "horas_estimadas": None, "horas_reales": None, "puntos": None, "fase": None,
+        "fecha_inicio": None, "adjuntos": [],
     }
 
 

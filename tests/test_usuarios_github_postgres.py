@@ -68,3 +68,48 @@ def test_la_columna_nueva_se_asegura_sin_error_si_ya_existe(motor):
     with motor.connect() as c:
         assert c.execute(text("select count(*) from information_schema.columns "
                               "where table_name = 'integrante' and column_name = 'usuarios_github'")).scalar() == 1
+
+
+def test_r6_admitida_en_la_base_y_plan_original_se_conserva(motor):
+    from datetime import datetime, timezone
+
+    from app.modulos.supervision.adaptadores.sql import SqlSupervisionRepository
+
+    _asegurar_columnas_nuevas(motor)
+    with motor.connect() as c:
+        definicion = c.execute(text("select pg_get_constraintdef(oid) from pg_constraint "
+                                    "where conname = 'ck_alerta_regla_valida'")).scalar()
+    assert "R6" in definicion
+
+    with Session(motor) as s:
+        docente = orm.Docente(nombre="Docente plan", correo="plan@prueba.test", password_hash="x")
+        s.add(docente)
+        s.flush()
+        proyecto = orm.Proyecto(docente_id=docente.id, nombre="Proyecto plan", curso="TI1",
+                                fecha_inicio=date(2026, 9, 1), fecha_fin=date(2026, 12, 1),
+                                url_publica="https://example.org", elemento_verificar="h1")
+        s.add(proyecto)
+        s.flush()
+        fuente = orm.Fuente(proyecto_id=proyecto.id, tipo="notion", referencia="n")
+        s.add(fuente)
+        s.flush()
+        repo = SqlSupervisionRepository(s)
+        momento = datetime(2026, 10, 12, tzinfo=timezone.utc)
+        try:
+            for inicio in ("2026-10-05", "2026-10-12"):
+                from app.modulos.evidencias.dominio import EvidenciaNotion
+                ev = EvidenciaNotion(fuente="notion", id_externo="t1", autor="Ana", fecha="2026-10-12",
+                                     descripcion="TA-001 x", proyecto_id=proyecto.id, estado="En curso",
+                                     detalle={"plan": {"inicio": inicio, "fin": None}})
+                repo._upsert_evidences([ev], {"notion": fuente.id}, momento)
+            guardado = s.scalars(select_detalle(fuente.id)).one()
+            assert guardado["plan"] == {"inicio": "2026-10-12", "fin": None}
+            assert guardado["plan_original"] == {"inicio": "2026-10-05", "fin": None}
+            assert repo.planes_guardados(proyecto.id) == {"t1": {"inicio": "2026-10-12", "fin": None}}
+        finally:
+            s.rollback()
+
+
+def select_detalle(fuente_id):
+    from sqlalchemy import select
+    return select(orm.Evidencia.detalle).where(orm.Evidencia.fuente_id == fuente_id)

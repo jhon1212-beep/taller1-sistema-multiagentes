@@ -4,6 +4,37 @@ import { Aviso, Boton, Campo, CampoClave } from '../componentes/UI.jsx'
 import { API_ACTIVA, establecerToken, iniciarSesion, obtenerEstado } from '../api.js'
 import { CLAVE_DEMO, CUENTAS } from '../datos/demo.js'
 
+// Ilustración de la idea central: la tarea declarada y la evidencia que la respalda.
+const EJEMPLO = [
+  { tarea: 'TA-022 Corte diario', evidencia: 'Commit «TA-022 corte con reintento» de Ana', tono: 'ok', resultado: 'Hecha por la responsable' },
+  { tarea: 'SP-001 Spike de agentes', evidencia: 'comparativa.pdf adjunto en la tarea', tono: 'ok', resultado: 'Respaldada con documento' },
+  { tarea: 'TA-030 Reintentos', evidencia: 'Commit de Luis, no del responsable', tono: 'warn', resultado: 'Subida por otro integrante' },
+  { tarea: 'TA-041 Componentes base', evidencia: 'Ningún commit la menciona', tono: 'bad', resultado: 'Sin evidencia' },
+]
+
+function LibroMayor() {
+  return (
+    <figure className="libro-mayor" aria-label="Ejemplo: tareas en «Listo» y su evidencia">
+      <div className="libro-cab" aria-hidden="true">
+        <span>Notion dice «Listo»</span>
+        <span>El repositorio muestra</span>
+      </div>
+      <ul>
+        {EJEMPLO.map(f => (
+          <li key={f.tarea} data-tono={f.tono}>
+            <span className="libro-tarea">{f.tarea}</span>
+            <span className="libro-evidencia">
+              {f.evidencia}
+              <b>{f.resultado}</b>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <figcaption>Ejemplo ilustrativo</figcaption>
+    </figure>
+  )
+}
+
 export default function Login({ bloqueado = false, onEntrar }) {
   const [correo, setCorreo] = useState('')
   const [clave, setClave] = useState('')
@@ -67,18 +98,18 @@ export default function Login({ bloqueado = false, onEntrar }) {
 
   return (
     <main className="login-wrap">
-      <div className="login-intro">
-        <div className="eyebrow">Supervisión de proyectos</div>
-        <h1>La evidencia de tus proyectos, en un solo lugar.</h1>
-        <p className="muted">
-          Consulta la actividad del equipo y decide dónde acompañar su trabajo.
+      <section className="login-intro" aria-labelledby="login-titulo">
+        <div className="brand login-brand">
+          <span className="brand-marca" aria-hidden="true" />
+          AgenteSeguimiento
+        </div>
+        <h1 id="login-titulo">Lo que el equipo dice, frente a lo que el equipo hace.</h1>
+        <p>
+          Cada tarea que un estudiante marca como terminada en Notion se cruza con sus commits de
+          GitHub y sus documentos, semana a semana.
         </p>
-        <ul>
-          <li>Commits de GitHub con autor y fecha.</li>
-          <li>Tareas y responsables desde Notion.</li>
-          <li>Documentos, alertas y seguimiento por proyecto.</li>
-        </ul>
-      </div>
+        <LibroMayor />
+      </section>
 
       <div className="card login-card">
         <h2>Iniciar sesión</h2>

@@ -25,6 +25,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 # Nombres explícitos para todas las restricciones: la migración es reproducible.
@@ -150,6 +151,8 @@ class Evidencia(Base):
     estado: Mapped[str | None] = mapped_column(String(12))  # Notion
     fecha_limite: Mapped[date | None] = mapped_column(Date)  # Notion
     tipo_archivo: Mapped[str | None] = mapped_column(String(150))  # Drive
+    # Notion, opcional: horas, puntos, fase, plan, adjuntos y avance (migración 0004).
+    detalle: Mapped[dict | None] = mapped_column(JSONB)
 
 
 class Indicador(Base):
@@ -183,7 +186,7 @@ class Alerta(Base):
     __tablename__ = "alerta"
     __table_args__ = (
         UniqueConstraint("proyecto_id", "fecha_corte", "regla", "evidencia_id"),
-        CheckConstraint("regla IN ('R1', 'R2', 'R3', 'R4', 'R5')", name="regla_valida"),
+        CheckConstraint("regla IN ('R1', 'R2', 'R3', 'R4', 'R5', 'R6')", name="regla_valida"),
         CheckConstraint(
             "origen_explicacion IN ('gemini', 'plantilla')", name="origen_valido"
         ),

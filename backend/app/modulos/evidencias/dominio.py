@@ -36,6 +36,8 @@ class EvidenciaNotion(Evidencia):
 
     estado: str | None = None
     fecha_limite: str | None = None
+    # Opcional: horas, puntos, fase, plan (inicio/fin), adjuntos y avance de la tarea.
+    detalle: dict | None = None
 
 
 @dataclass

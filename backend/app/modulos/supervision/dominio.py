@@ -10,7 +10,7 @@ Fuente = Literal["github", "notion", "drive"]
 EstadoFuente = Literal["pendiente", "ok", "fallo", "no_configurada"]
 # Drive es opcional: si el proyecto no la registra, no es un fallo ni genera R4.
 FUENTES_OPCIONALES: frozenset[str] = frozenset({"drive"})
-ReglaAlerta = Literal["R1", "R2", "R3", "R4", "R5"]
+ReglaAlerta = Literal["R1", "R2", "R3", "R4", "R5", "R6"]
 OrigenExplicacion = Literal["gemini", "plantilla"]
 
 

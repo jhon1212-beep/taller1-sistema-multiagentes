@@ -9,6 +9,8 @@ primero que ve la base es el que se usa.
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+
 from app.modulos.evidencias.adaptadores.notion.cliente import (  # noqa: F401
     NotionClient,
     NotionSinToken,
@@ -60,8 +62,27 @@ def _descripcion(tarea: dict) -> str:
     return titulo
 
 
+_CAMPOS_DETALLE = ("horas_estimadas", "horas_reales", "puntos", "fase", "fecha_inicio")
+
+
+def _detalle(tarea: dict) -> dict | None:
+    """Datos opcionales de la tarea (horas, puntos, fase, plan, adjuntos y avance).
+
+    `plan` es la semana planificada (inicio y fin) en este corte: con ella se
+    detecta si una tarea sin terminar se pasó a una semana posterior (R6).
+    """
+    detalle = {c: tarea.get(c) for c in _CAMPOS_DETALLE if tarea.get(c) is not None}
+    if tarea.get("fecha_inicio") or tarea.get("fecha_limite"):
+        detalle["plan"] = {"inicio": tarea.get("fecha_inicio"), "fin": tarea.get("fecha_limite")}
+    for lista in ("adjuntos", "avance"):
+        if tarea.get(lista):
+            detalle[lista] = tarea[lista]
+    return detalle or None
+
+
 def _normalizar_tarea(tarea: dict, proyecto_id: int) -> EvidenciaNotion:
     return EvidenciaNotion(
+        detalle=_detalle(tarea),
         fuente="notion",
         id_externo=tarea["id"],
         autor=tarea.get("responsable"),  # None si la tarea no tiene responsable
@@ -73,6 +94,41 @@ def _normalizar_tarea(tarea: dict, proyecto_id: int) -> EvidenciaNotion:
     )
 
 
+def _agregar_contenido(cliente, tareas: list[dict], maximo: int) -> None:
+    """Lee los adjuntos y el avance de las páginas de las tareas en curso o listas.
+
+    Cuesta una consulta por tarea, así que se hacen en paralelo (4 a la vez, dentro
+    del límite de Notion) y hasta `maximo` tareas. Si una página falla, esa tarea
+    sigue sin adjuntos: nunca se pierde el corte por esto.
+    """
+    elegidas = [t for t in tareas if t.get("estado") in ("Listo", "En curso")][:maximo]
+    if not elegidas:
+        return
+
+    def una(tarea):
+        try:
+            return tarea, cliente.contenido_tarea(tarea["id"])
+        except Exception:  # noqa: BLE001 - una página ilegible no detiene el corte
+            return tarea, None
+
+    with ThreadPoolExecutor(max_workers=4) as hilos:
+        resultados = list(hilos.map(una, elegidas))
+
+    nombres: dict[str, str | None] = {}
+    for tarea, contenido in resultados:
+        if not contenido:
+            continue
+        for item in contenido["adjuntos"] + contenido["avance"]:
+            usuario = item.pop("autor_id", None)
+            if usuario:
+                if usuario not in nombres:
+                    nombres[usuario] = cliente.nombre_usuario(usuario)
+                if nombres[usuario]:
+                    item["autor"] = nombres[usuario]
+        tarea["adjuntos"] = (tarea.get("adjuntos") or []) + contenido["adjuntos"]
+        tarea["avance"] = contenido["avance"]
+
+
 class FuenteEvidenciaNotion:
     """Implementación real del puerto FuenteEvidencia para Notion.
 
@@ -80,11 +136,15 @@ class FuenteEvidenciaNotion:
     manejarlo (ver agentes/agente_notion.py).
     """
 
-    def __init__(self, limite_por_defecto: int | None = LIMITE_TAREAS):
+    def __init__(self, limite_por_defecto: int | None = LIMITE_TAREAS, leer_paginas: bool = False,
+                 maximo_paginas: int = 120):
         # El Agente Notion (TA-007) y la pestaña Notion piden pocas tareas; la
         # supervisión necesita todas para que I1–I3 sean del Backlog completo
         # (ver supervision/sources.py).
         self.limite_por_defecto = limite_por_defecto
+        # La supervisión además lee adjuntos y avance de cada página (sources.py).
+        self.leer_paginas = leer_paginas
+        self.maximo_paginas = maximo_paginas
 
     def obtener_evidencias(
         self,
@@ -97,5 +157,12 @@ class FuenteEvidenciaNotion:
         if limite is _POR_DEFECTO:
             limite = self.limite_por_defecto
         base = base_notion(referencia)
-        tareas = con_cada_token(base, lambda cliente: cliente.tareas(base, desde=desde, maximo=limite))
+
+        def leer(cliente):
+            tareas = cliente.tareas(base, desde=desde, maximo=limite)
+            if self.leer_paginas:
+                _agregar_contenido(cliente, tareas, self.maximo_paginas)
+            return tareas
+
+        tareas = con_cada_token(base, leer)
         return [_normalizar_tarea(t, proyecto_id) for t in tareas]

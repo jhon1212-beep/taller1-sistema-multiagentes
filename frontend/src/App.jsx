@@ -215,7 +215,8 @@ export default function App() {
   }
 
   const bandaDemo = API_ACTIVA ? (
-    <div className="demo">
+    <div className="demo" data-modo="api" role="status">
+      <span className="demo-punto" aria-hidden="true" />
       <strong>Conectado al servidor.</strong>{' '}
       <span className="demo-detalle">
         Sesión, proyectos, evidencias, indicadores, alertas, historial y validación se leen de la API y
@@ -223,9 +224,10 @@ export default function App() {
       </span>
     </div>
   ) : (
-    <div className="demo">
-      <strong>Prototipo navegable · Datos simulados.</strong> Acceso exclusivo del docente. Sin
-      conexión a servicios reales.
+    <div className="demo" data-modo="demo" role="status">
+      <span className="demo-punto" aria-hidden="true" />
+      <strong>Prototipo navegable · Datos simulados.</strong>{' '}
+      <span className="demo-detalle">Acceso exclusivo del docente. Sin conexión a servicios reales.</span>
     </div>
   )
 

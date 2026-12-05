@@ -35,7 +35,7 @@ def evidencias_del_proyecto(sesion: Session, proyecto_id: int) -> list[dict]:
     return [
         {"fuente": tipo, "id_externo": e.id_externo, "autor": e.autor, "fecha": e.fecha,
          "descripcion": e.descripcion, "estado": e.estado, "fecha_limite": e.fecha_limite,
-         "tipo_archivo": e.tipo_archivo}
+         "tipo_archivo": e.tipo_archivo, "detalle": e.detalle}
         for e, tipo in filas
     ]
 

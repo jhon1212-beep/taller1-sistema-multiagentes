@@ -47,7 +47,7 @@ Al borrar un proyecto se borran en cascada sus integrantes, fuentes, evidencias,
 
 **fuente**: `proyecto_id NN FK` · `tipo NN` (`github`, `notion` o `drive`) · `referencia varchar(500) NN` (URL del repositorio, ID de la base de Notion o ID de la carpeta de Drive) · `estado NN = 'sin_verificar'` (`sin_verificar`, `ok` o `fallo`) · `ultima_sincronizacion timestamptz`
 
-**evidencia**: `proyecto_id NN FK` · `fuente_id NN FK` · `id_externo varchar(255) NN` (SHA, ID de página o ID de archivo) · `autor varchar(255)` · `fecha timestamptz NN` · `descripcion text NN` · `estado` (`Sin empezar`, `En curso` o `Listo`; solo Notion) · `fecha_limite date` (solo Notion) · `tipo_archivo varchar(150)` (solo Drive)
+**evidencia**: `proyecto_id NN FK` · `fuente_id NN FK` · `id_externo varchar(255) NN` (SHA, ID de página o ID de archivo) · `autor varchar(255)` · `fecha timestamptz NN` · `descripcion text NN` · `estado` (`Sin empezar`, `En curso` o `Listo`; solo Notion) · `fecha_limite date` (solo Notion) · `tipo_archivo varchar(150)` (solo Drive) · `detalle jsonb` (solo Notion, opcional, migración 0004: horas estimadas y reales, puntos de historia, fase, fecha de inicio, `plan` de la semana en el último corte, `plan_original` con que apareció la tarea, adjuntos y notas de avance de su página; sin esas columnas en la base queda NULL)
 
 **indicador**: `proyecto_id NN FK` · `fecha_corte date NN` · `i1_pct_completadas numeric(5,2)` (0–100) · `i2_pct_pendientes numeric(5,2)` (0–100) · `i3_tareas_vencidas integer NN` · `i4_dias_sin_actividad integer` · `calculado_en NN = now()`
 

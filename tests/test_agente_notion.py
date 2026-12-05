@@ -99,7 +99,7 @@ def test_agente_notion_pide_como_maximo_20_tareas(monkeypatch):
     assert estado["error"] is None
     assert set(estado["evidencias"][0]) == {
         "fuente", "id_externo", "autor", "fecha", "descripcion",
-        "proyecto_id", "estado", "fecha_limite",
+        "proyecto_id", "estado", "fecha_limite", "detalle",
     }
 
 

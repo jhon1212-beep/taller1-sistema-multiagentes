@@ -328,6 +328,9 @@ test('CP-API11 · panel de proyectos, tendencias y accesibilidad WCAG A/AA con d
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     expect(violations.map(v => `${v.id} (${v.impact})`), `Accesibilidad en ${vista}`).toEqual([])
   }
+  await page.goto('/')
+  await expect(page.getByText('Conectado al servidor.')).toBeVisible()
+  await sinViolaciones('Inicio de sesión')
   await entrar(page)
   await abrirDashboard(page)
   if (!REAL) {
@@ -351,6 +354,11 @@ test('CP-API11 · panel de proyectos, tendencias y accesibilidad WCAG A/AA con d
   await page.getByRole('tab', { name: 'Integrantes' }).click()
   await expect(page.getByRole('heading', { name: 'Avance por integrante' })).toBeVisible()
   await sinViolaciones('Integrantes')
+  await page.getByRole('tab', { name: 'Verificación' }).click()
+  await sinViolaciones('Integrantes · Verificación')
+  await page.getByRole('tab', { name: 'Historia semanal' }).click()
+  await page.locator('.plegable summary').first().click()
+  await sinViolaciones('Integrantes · Historia semanal')
   await page.getByRole('tab', { name: 'GitHub' }).click()
   await expect(page.getByRole('heading', { name: 'Commits de GitHub' })).toBeVisible()
   await sinViolaciones('GitHub')
@@ -380,8 +388,15 @@ test('CP-API12 · el usuario de GitHub de cada integrante se guarda y la pestañ
   await page.getByRole('button', { name: /Mis proyectos/ }).first().click()
   await page.locator('tr, .card', { hasText: PROYECTO }).first().getByRole('button', { name: 'Ver proyecto' }).click()
   await page.getByRole('tab', { name: 'Integrantes' }).click()
+  await page.getByRole('tab', { name: 'Verificación' }).click()
   const verificacion = page.getByLabel('Verificación de lo declarado en Notion')
   await expect(verificacion).toBeVisible()
   await expect(verificacion.getByRole('combobox', { name: /Resultado/ })).toBeVisible()
   await page.screenshot({ path: 'test-results-api/14_verificacion.png', fullPage: true })
+
+  // Historia semanal: una semana por fila, con su resumen en una frase.
+  await page.getByRole('tab', { name: 'Historia semanal' }).click()
+  await expect(page.getByRole('region', { name: /Historia semanal de / })).toBeVisible()
+  await expect(page.locator('.semana').first()).toContainText(/Semana \d+/)
+  await page.screenshot({ path: 'test-results-api/15_historia_semanal.png', fullPage: true })
 })

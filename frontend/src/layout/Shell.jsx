@@ -1,7 +1,6 @@
 /** TA-005 · Marco de la aplicación: barra lateral + contenido. */
 import { useState } from 'react'
 import { API_ACTIVA } from '../api.js'
-import { Boton } from '../componentes/UI.jsx'
 
 const SECCIONES = [
   ['proyectos', 'Mis proyectos'],
@@ -55,18 +54,18 @@ export default function Shell({ ruta, email, onNavegar, onSalir, children }) {
           <b>Cuenta docente</b>
           <small>{email}</small>
           {API_ACTIVA && (
-            <Boton
-              variante="secundario"
+            <button
+              type="button"
+              className="perfil-accion"
               aria-current={ruta === 'cuenta' ? 'page' : undefined}
               onClick={() => ir('cuenta')}
-              style={{ marginTop: 'var(--sp-4)' }}
             >
               Cambiar contraseña
-            </Boton>
+            </button>
           )}
-          <Boton variante="secundario" onClick={onSalir} style={{ marginTop: 'var(--sp-2)' }}>
+          <button type="button" className="perfil-accion" onClick={onSalir}>
             Cerrar sesión
-          </Boton>
+          </button>
         </div>
       </aside>
 

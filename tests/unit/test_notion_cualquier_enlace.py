@@ -178,7 +178,9 @@ def test_sin_nombre_conocido_se_elige_la_primera_base():
 
 def test_columnas_de_la_plantilla_del_docente():
     assert columnas_detectadas(ESQUEMA_DOCENTE) == {
-        "tarea": "Tareas", "codigo": "ID", "responsable": "Responsable", "responsable_respaldo": None,
+        "tarea": "Tareas", "codigo": "ID", "puntos": "SP", "horas_estimadas": None, "horas_reales": None,
+        "fase": "N° Fase", "fecha_inicio": "Fecha Inicio",
+        "responsable": "Responsable", "responsable_respaldo": None,
         "estado": "Status", "fecha_limite": "Fecha Fin",
     }
 
@@ -187,7 +189,9 @@ def test_columnas_con_responsable_como_texto_y_sin_fecha_fin():
     esquema = {"Tarea": {"type": "title"}, "Responsable (texto)": {"type": "select"},
                "Estado": {"type": "select"}, "Fecha inicio": {"type": "date"}}
     assert columnas_detectadas(esquema) == {
-        "tarea": "Tarea", "codigo": None, "responsable": None, "responsable_respaldo": "Responsable (texto)",
+        "tarea": "Tarea", "codigo": None, "puntos": None, "horas_estimadas": None, "horas_reales": None,
+        "fase": None, "fecha_inicio": "Fecha inicio",
+        "responsable": None, "responsable_respaldo": "Responsable (texto)",
         "estado": "Estado", "fecha_limite": None,
     }
 

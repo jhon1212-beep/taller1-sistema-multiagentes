@@ -1,5 +1,5 @@
 /**
- * HU-006 / HU-007 · Textos de los indicadores I1–I4 y de las reglas R1–R5.
+ * HU-006 / HU-007 · Textos de los indicadores I1–I4 y de las reglas R1–R6.
  *
  * Las fórmulas son las del motor de TA-019 (backend/app/modulos/supervision/
  * motor_indicadores.py). Los valores no se calculan aquí: llegan ya calculados
@@ -35,6 +35,7 @@ export const REGLAS = {
   R3: { titulo: 'Repositorio sin commits', fuente: 'GitHub' },
   R4: { titulo: 'Carpeta de Drive sin cambios', fuente: 'Google Drive' },
   R5: { titulo: 'Commit a revisar', fuente: 'GitHub' },
+  R6: { titulo: 'Tarea postergada', fuente: 'Notion' },
 }
 
 const pad = n => String(n).padStart(2, '0')

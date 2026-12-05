@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from app.modulos.evidencias.puertos import FuenteEvidencia
 from app.modulos.supervision.dominio import cutoff_day
+from app.modulos.supervision.motor_indicadores import evaluar_r6
 from app.modulos.supervision.grafo.supervisor import (
     build_supervisor_graph,
     build_supervisor_input,
@@ -60,6 +61,7 @@ class SupervisionService:
         started = time.perf_counter()
         final = graph.invoke(initial, config=config)
         graph_ms = round((time.perf_counter() - started) * 1000, 1)
+        final = self._con_r6(project_id, final)
 
         inicio_sql = time.perf_counter()
         saved = self._repo.guardar(final)
@@ -75,6 +77,23 @@ class SupervisionService:
             "duracion_sql_ms": sql_ms,
             "duracion_servicio_ms": servicio_ms,
         }
+
+    def _con_r6(self, project_id: int, final: Mapping[str, Any]) -> Mapping[str, Any]:
+        """Agrega las alertas R6 comparando el plan de cada tarea con el del corte anterior.
+
+        Se calcula antes de guardar, porque al guardar el plan nuevo reemplaza al
+        anterior. Si algo falla aquí, el corte sigue sin R6.
+        """
+        planes = getattr(self._repo, "planes_guardados", None)
+        if planes is None:
+            return final
+        try:
+            nuevas = evaluar_r6(final.get("evidencias") or [], planes(project_id))
+        except Exception:  # noqa: BLE001 - R6 es un agregado: nunca debe tumbar el corte
+            return final
+        if not nuevas:
+            return final
+        return {**final, "alertas": [*(final.get("alertas") or []), *nuevas]}
 
     def indicators(self, project_id: int, day: str | None) -> dict[str, Any] | None:
         state = self._repo.obtener_indicadores(

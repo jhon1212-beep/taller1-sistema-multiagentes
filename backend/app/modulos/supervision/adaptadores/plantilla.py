@@ -11,6 +11,7 @@ DESCRIPCIONES = {
     "R3": "Repositorio sin commits en los 7 días previos al corte.",
     "R4": "Carpeta sin documentos modificados en los 14 días previos al corte.",
     "R5": "Commit con posible incoherencia entre su mensaje y los archivos que modifica.",
+    "R6": "Tarea sin terminar que se pasó a una semana posterior desde el corte anterior.",
 }
 
 FUENTES_POR_REGLA = {
@@ -19,6 +20,7 @@ FUENTES_POR_REGLA = {
     "R3": "github",
     "R4": "drive",
     "R5": "github",
+    "R6": "notion",
 }
 
 # R5 no acusa: el docente revisa el commit y decide.

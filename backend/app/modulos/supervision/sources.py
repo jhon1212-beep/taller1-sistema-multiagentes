@@ -66,7 +66,10 @@ def build_source_adapters(mode: str | None = None) -> Mapping[str, FuenteEvidenc
             # La supervisión lee el Backlog completo (no solo las 20 tareas de la
             # pestaña Notion); si no, I1–I3 saldrían de una muestra parcial.
             "notion": FuenteEvidenciaNotion(
-                limite_por_defecto=int(os.getenv("SUPERVISION_LIMITE_TAREAS", "500"))
+                limite_por_defecto=int(os.getenv("SUPERVISION_LIMITE_TAREAS", "500")),
+                # Adjuntos y avance escritos en la página de cada tarea en curso o lista.
+                leer_paginas=os.getenv("SUPERVISION_LEER_PAGINAS", "1").strip().lower() not in ("0", "false", "no"),
+                maximo_paginas=int(os.getenv("SUPERVISION_MAXIMO_PAGINAS", "120")),
             ),
             "drive": FuenteEvidenciaDrive(),
         }
