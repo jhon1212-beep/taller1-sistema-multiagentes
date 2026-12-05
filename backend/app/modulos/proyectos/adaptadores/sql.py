@@ -12,6 +12,12 @@ from app.compartido import modelos_orm as orm
 from app.modulos.proyectos.dominio import Integrante, Proyecto
 
 
+def _usuarios(texto: str | None) -> str | None:
+    """«jhonk16,  @jhon17 ,» -> «jhonk16, jhon17» (None si queda vacío)."""
+    usuarios = [u.strip().lstrip("@") for u in (texto or "").split(",")]
+    return ", ".join(u for u in usuarios if u) or None
+
+
 class RepositorioProyectosSQL:
     def __init__(self, sesion: Session):
         self._s = sesion
@@ -32,7 +38,7 @@ class RepositorioProyectosSQL:
             url_publica=fila.url_publica,
             elemento_verificar=fila.elemento_verificar,
             activo=fila.activo,
-            integrantes=[Integrante(i.nombre, i.correo) for i in integrantes],
+            integrantes=[Integrante(i.nombre, i.correo, i.usuarios_github) for i in integrantes],
             fuentes={f.tipo: f.referencia for f in fuentes},
         )
 
@@ -56,7 +62,8 @@ class RepositorioProyectosSQL:
         self._s.execute(delete(orm.Integrante).where(orm.Integrante.proyecto_id == proyecto_id))
         self._s.execute(delete(orm.Fuente).where(orm.Fuente.proyecto_id == proyecto_id))
         for i in proyecto.integrantes:
-            self._s.add(orm.Integrante(proyecto_id=proyecto_id, nombre=i.nombre.strip(), correo=i.correo))
+            self._s.add(orm.Integrante(proyecto_id=proyecto_id, nombre=i.nombre.strip(), correo=i.correo,
+                                       usuarios_github=_usuarios(i.usuarios_github)))
         for tipo, referencia in proyecto.fuentes.items():
             self._s.add(orm.Fuente(proyecto_id=proyecto_id, tipo=tipo, referencia=referencia.strip()))
 

@@ -27,6 +27,8 @@ class ProyectoNoEncontrado(LookupError):
 class Integrante:
     nombre: str
     correo: str | None = None
+    # Usuarios de GitHub (o nombres de autor de git) separados por coma.
+    usuarios_github: str | None = None
 
 
 @dataclass

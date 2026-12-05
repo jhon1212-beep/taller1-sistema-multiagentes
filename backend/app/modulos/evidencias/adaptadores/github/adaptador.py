@@ -14,6 +14,7 @@ from app.modulos.evidencias.referencias import repositorio_github
 from app.modulos.evidencias.dominio import Evidencia, EvidenciaGitHub
 
 LIMITE_COMMITS = 20  # Criterio de aceptación de TA-006: hasta 20 commits
+_POR_DEFECTO = object()
 
 
 def _normalizar_commit(commit_crudo: dict, proyecto_id: int, detalle: dict | None = None) -> Evidencia:
@@ -42,23 +43,41 @@ class FuenteEvidenciaGitHub:
 
     Puede lanzar GitHubError / RateLimitError (ver cliente.py); quien la
     use decide cómo manejarlo (ver agentes/agente_github.py).
+
+    La pestaña GitHub y el Agente GitHub piden los últimos 20 commits. La
+    supervisión pide todo el historial (sources.py): sin él no se puede verificar
+    que una tarea dada por hecha en Notion tenga sus commits. El detalle de cada
+    commit (archivos y líneas, para R5) cuesta una llamada más a la API, así que
+    solo se pide para los `limite_detalle` más recientes; R5 solo mira los commits
+    de los últimos días.
     """
+
+    def __init__(self, limite_por_defecto: int | None = LIMITE_COMMITS,
+                 limite_detalle: int | None = None):
+        self.limite_por_defecto = limite_por_defecto
+        self.limite_detalle = limite_detalle
 
     def obtener_evidencias(
         self,
         referencia: str,
         proyecto_id: int,
         *,
-        limite: int | None = LIMITE_COMMITS,
+        limite: int | None = _POR_DEFECTO,  # type: ignore[assignment]
         desde: str | None = None,
     ) -> list[Evidencia]:
+        if limite is _POR_DEFECTO:
+            limite = self.limite_por_defecto
         env = cargar_env()
         cliente = GitHubClient(token=env.get("GITHUB_TOKEN"), org=env.get("GITHUB_ORG"))
         repo = repositorio_github(referencia)
         crudos = cliente.commits_detallados(repo, desde=desde, maximo=limite)
         if not _con_detalle():
             return [_normalizar_commit(c, proyecto_id) for c in crudos]
-        return [_normalizar_commit(c, proyecto_id, self._detalle(cliente, repo, c["sha"])) for c in crudos]
+        con_detalle = len(crudos) if self.limite_detalle is None else self.limite_detalle
+        return [
+            _normalizar_commit(c, proyecto_id, self._detalle(cliente, repo, c["sha"]) if i < con_detalle else None)
+            for i, c in enumerate(crudos)
+        ]
 
     @staticmethod
     def _detalle(cliente: GitHubClient, repo: str, sha: str) -> dict | None:

@@ -81,6 +81,9 @@ def avisos(columnas: dict, tareas: list[dict]) -> list[str]:
     if columnas["fecha_limite"] is None:
         salida.append("No hay una columna de fecha límite (por ejemplo «Fecha Fin»): "
                       "no se detectarán tareas vencidas (I3 y R1).")
+    if columnas.get("codigo") is None:
+        salida.append("No hay una columna de código (por ejemplo «ID» con TA-022): solo se podrán "
+                      "verificar en GitHub las tareas cuyo título empiece con su código.")
     if columnas["responsable"] is None and columnas["responsable_respaldo"] is None:
         salida.append("No hay una columna de responsable: las tareas quedarán sin responsable.")
     elif columnas["responsable"] is None:

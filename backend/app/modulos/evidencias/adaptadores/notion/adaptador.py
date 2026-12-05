@@ -46,13 +46,27 @@ def con_cada_token(base: str, operacion):
     raise ultimo_error
 
 
+def _descripcion(tarea: dict) -> str:
+    """Título de la tarea, precedido de su código si la base tiene columna ID.
+
+    El código («TA-022») es lo que el equipo escribe en sus commits; guardarlo con
+    el título permite verificar en GitHub lo que el tablero da por hecho
+    (evidencias/integrantes.py).
+    """
+    titulo = (tarea.get("tarea") or "").strip()
+    codigo = (tarea.get("codigo") or "").strip()
+    if codigo and not titulo.upper().startswith(codigo.upper()):
+        return f"{codigo} {titulo}".strip()
+    return titulo
+
+
 def _normalizar_tarea(tarea: dict, proyecto_id: int) -> EvidenciaNotion:
     return EvidenciaNotion(
         fuente="notion",
         id_externo=tarea["id"],
         autor=tarea.get("responsable"),  # None si la tarea no tiene responsable
         fecha=tarea.get("editada"),
-        descripcion=tarea.get("tarea") or "",
+        descripcion=_descripcion(tarea),
         proyecto_id=proyecto_id,
         estado=tarea.get("estado"),
         fecha_limite=tarea.get("fecha_limite"),

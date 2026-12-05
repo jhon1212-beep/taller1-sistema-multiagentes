@@ -90,6 +90,9 @@ class Integrante(Base):
     )
     nombre: Mapped[str] = mapped_column(String(120))
     correo: Mapped[str | None] = mapped_column(String(255))
+    # Usuarios de GitHub (o nombres de autor de git) de este integrante, separados
+    # por coma. Une sus commits con sus tareas de Notion (migración 0003).
+    usuarios_github: Mapped[str | None] = mapped_column(String(255))
 
 
 class Fuente(Base):

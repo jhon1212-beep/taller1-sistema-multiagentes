@@ -119,8 +119,10 @@ export const obtenerDocumentos = (proyectoId, opciones) =>
 
 /**
  * Avance por integrante (evidencia guardada de GitHub, Notion y Drive).
- * { totales, integrantes: [{ nombre, alias, fuentes, tareas, avance_tareas_pct, commits,
- *   documentos, participacion_pct, resumen: { tareas, commits, documentos } }] }
+ * { totales, integrantes: [{ nombre, alias, fuentes, usuarios_github, tareas, avance_tareas_pct,
+ *   commits, documentos, participacion_pct, verificacion, resumen: { tareas, commits, documentos } }],
+ *   github_sin_vincular: [{ usuario, commits }],
+ *   verificacion: { resumen, tareas: [{ id, tarea, codigo, responsables, resultado, mensaje, evidencia }] } }
  */
 export const obtenerIntegrantes = (proyectoId, opciones) =>
   api.get(`/proyectos/${proyectoId}/integrantes`, opciones)

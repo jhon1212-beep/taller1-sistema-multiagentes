@@ -1,6 +1,7 @@
 /** HU-002 · Alta y edición de un proyecto académico. */
 import { useState } from 'react'
 import { API_ACTIVA, verificarNotion } from '../api.js'
+import { nombresIntegrantes } from '../datos/proyectos_api.js'
 import { Aviso, Boton, Campo, Encabezado } from '../componentes/UI.jsx'
 
 const VACIO = {
@@ -30,6 +31,7 @@ const esDelServicio = (clave, valor) => SERVICIO[clave](new URL(valor))
 // Qué columna de la base usa el sistema para cada dato (respuesta de la verificación).
 const DATOS_NOTION = [
   ['tarea', 'Tarea'],
+  ['codigo', 'Código'],
   ['responsable', 'Responsable'],
   ['estado', 'Estado'],
   ['fecha_limite', 'Fecha límite'],
@@ -176,7 +178,7 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
         return
       }
     }
-    onGuardar(limpio)
+    onGuardar({ ...limpio, usuariosGithub: datos.usuariosGithub ?? {} })
   }
 
   return (
@@ -210,6 +212,33 @@ export default function Formulario({ proyecto, onGuardar, onCancelar }) {
             value={datos.integrantes}
             onChange={e => setDatos({ ...datos, integrantes: e.target.value })}
           />
+          {API_ACTIVA && nombresIntegrantes(datos.integrantes).length > 0 && (
+            <fieldset className="usuarios-github">
+              <legend>Usuario de GitHub de cada integrante (opcional)</legend>
+              <p className="small muted">
+                Une los commits de cada integrante con sus tareas de Notion, para comprobar en la
+                pestaña Integrantes que lo que el tablero da por hecho está en el repositorio. Si
+                usa más de una cuenta, o git le pone otro nombre en otra PC, sepáralos con coma.
+              </p>
+              <div className="grid dos">
+                {nombresIntegrantes(datos.integrantes).map(nombre => (
+                  <Campo
+                    key={nombre}
+                    etiqueta={nombre}
+                    name={`github-${nombre}`}
+                    placeholder="usuario-de-github"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={datos.usuariosGithub?.[nombre] ?? ''}
+                    onChange={e => setDatos({
+                      ...datos,
+                      usuariosGithub: { ...datos.usuariosGithub, [nombre]: e.target.value },
+                    })}
+                  />
+                ))}
+              </div>
+            </fieldset>
+          )}
         </article>
 
         <article className="card">

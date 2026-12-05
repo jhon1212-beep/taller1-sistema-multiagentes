@@ -43,7 +43,7 @@ Al borrar un proyecto se borran en cascada sus integrantes, fuentes, evidencias,
 
 **proyecto**: `docente_id NN FK` · `nombre varchar(150) NN` (no vacío) · `curso varchar(100) NN` · `fecha_inicio date NN` · `fecha_fin date NN` (≥ inicio) · `url_publica varchar(500) NN` · `elemento_verificar varchar(255) NN` · `activo boolean NN = true` · `creado_en NN = now()`
 
-**integrante**: `proyecto_id NN FK` · `nombre varchar(120) NN` · `correo varchar(255)`
+**integrante**: `proyecto_id NN FK` · `nombre varchar(120) NN` · `correo varchar(255)` · `usuarios_github varchar(255)` (migración 0003: usuarios de GitHub o nombres de autor de git del integrante, separados por coma; unen sus commits con sus tareas de Notion para la verificación de la pestaña Integrantes)
 
 **fuente**: `proyecto_id NN FK` · `tipo NN` (`github`, `notion` o `drive`) · `referencia varchar(500) NN` (URL del repositorio, ID de la base de Notion o ID de la carpeta de Drive) · `estado NN = 'sin_verificar'` (`sin_verificar`, `ok` o `fallo`) · `ultima_sincronizacion timestamptz`
 

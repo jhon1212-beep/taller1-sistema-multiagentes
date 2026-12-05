@@ -105,6 +105,112 @@ function ResumenIntegrante({ integrante, proyecto, onCerrar }) {
   )
 }
 
+// Resultado de comparar una tarea en «Listo» de Notion con los commits y documentos.
+const RESULTADO_VERIFICACION = {
+  sin_evidencia: { texto: 'Sin evidencia', tono: 'bad' },
+  subida_por_otro: { texto: 'Subida por otro integrante', tono: 'warn' },
+  solo_integracion: { texto: 'Solo en un merge', tono: 'warn' },
+  sin_responsable: { texto: 'Sin responsable en Notion', tono: 'warn' },
+  sin_codigo: { texto: 'Sin código', tono: 'neutro' },
+  respaldada: { texto: 'Hecha por el responsable', tono: 'ok' },
+}
+
+/** Evidencia que menciona la tarea: hasta 3 enlaces y cuántas más hay. */
+function EvidenciaTarea({ tarea, proyecto }) {
+  if (!tarea.evidencia.length) return <span className="muted">—</span>
+  const visibles = tarea.evidencia.slice(0, 3)
+  const resto = tarea.evidencia_total - visibles.length
+  return (
+    <ul className="lista-evidencia small">
+      {visibles.map(e => {
+        const enlace = enlaceEvidencia(e.tipo === 'documento' ? 'drive' : 'github', e.id, proyecto)
+        const etiqueta = e.tipo === 'documento' ? 'Documento' : e.tipo === 'merge' ? 'Merge' : `Commit ${e.id?.slice(0, 7)}`
+        return (
+          <li key={`${e.tipo}-${e.id}`}>
+            {enlace ? <a href={enlace} target="_blank" rel="noreferrer">{etiqueta}</a> : etiqueta}
+            {' '}de {e.autor}
+          </li>
+        )
+      })}
+      {resto > 0 && <li className="muted">y {resto} más</li>}
+    </ul>
+  )
+}
+
+/** ¿Lo que Notion da por hecho está en GitHub o Drive, y lo subió quien lo tenía asignado? */
+function VerificacionDeclarado({ verificacion, filtro, proyecto }) {
+  const [resultado, setResultado] = useState('')
+  const { resumen } = verificacion
+  const visibles = verificacion.tareas.filter(t =>
+    (!resultado || t.resultado === resultado)
+    && (!filtro || t.responsables.includes(filtro) || t.autores.some(a => a.nombre === filtro)))
+
+  return (
+    <article className="card" aria-label="Verificación de lo declarado en Notion">
+      <div className="head">
+        <div>
+          <div className="eyebrow">Notion contra GitHub y Drive</div>
+          <TituloConAyuda
+            texto="¿Lo que está en «Listo» está en el repositorio?"
+            ayuda="Cada tarea en «Listo» se busca por su código (por ejemplo TA-022) en la primera línea de los commits y en el nombre de los documentos de Drive guardados en la última supervisión. Luego se compara quién los subió con el responsable de la tarea en Notion. Los merges de pull requests no cuentan como trabajo propio de quien los integró."
+          >
+            ¿Lo que está en «Listo» está en el repositorio?
+          </TituloConAyuda>
+          <p className="muted">
+            {resumen.listas === 0
+              ? 'No hay tareas en «Listo» para verificar.'
+              : `${resumen.respaldada} de ${resumen.listas} tareas en «Listo» tienen commits o documentos de su responsable.`}
+          </p>
+        </div>
+        <label>
+          Resultado
+          <select value={resultado} onChange={e => setResultado(e.target.value)}>
+            <option value="">Todos</option>
+            {Object.entries(RESULTADO_VERIFICACION).map(([clave, r]) => (
+              <option key={clave} value={clave}>{r.texto} ({resumen[clave]})</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <Tabla
+        columnas={['Tarea', 'Responsable en Notion', 'Resultado', 'Evidencia que la menciona']}
+        vacio="Ninguna tarea coincide con el filtro."
+        filas={visibles.map(t => [
+          <div key="t">
+            <b>{t.tarea}</b>
+            <div className="small">
+              <EnlaceExterno href={enlaceEvidencia('notion', t.id, proyecto)}
+                descripcion={`Abrir «${t.tarea}» en Notion`} />
+            </div>
+          </div>,
+          t.responsables.length ? t.responsables.join(', ') : 'Sin responsable',
+          <div key="r">
+            <Pill tono={RESULTADO_VERIFICACION[t.resultado].tono}>{RESULTADO_VERIFICACION[t.resultado].texto}</Pill>
+            <div className="small">{t.mensaje}</div>
+          </div>,
+          <EvidenciaTarea key="e" tarea={t} proyecto={proyecto} />,
+        ])}
+      />
+    </article>
+  )
+}
+
+/** «3 de 5» tareas en «Listo» respaldadas, con avisos si hay tareas sin evidencia o subidas por otro. */
+function VerificadoIntegrante({ v }) {
+  if (!v || v.listas === 0) return <span className="muted">—</span>
+  return (
+    <div>
+      <b>{v.respaldada} de {v.listas}</b>
+      <div className="acciones small">
+        {v.sin_evidencia > 0 && <Pill tono="bad">{v.sin_evidencia} sin evidencia</Pill>}
+        {v.subida_por_otro + v.solo_integracion > 0 && (
+          <Pill tono="warn">{v.subida_por_otro + v.solo_integracion} subidas por otro</Pill>
+        )}
+      </div>
+    </div>
+  )
+}
+
 /** Avance por integrante con filtro, porcentajes y la opción «Resumen». */
 function IntegrantesApi({ proyecto, onDashboard }) {
   const { datos, error, reintentar } = useConsulta(obtenerIntegrantes, proyecto.id)
@@ -142,6 +248,15 @@ function IntegrantesApi({ proyecto, onDashboard }) {
           </label>
         </div>
 
+        {datos.github_sin_vincular?.length > 0 && (
+          <Aviso tipo="advertencia">
+            <b>Usuarios de GitHub sin vincular:</b>{' '}
+            {datos.github_sin_vincular.map(u => `${u.usuario} (${u.commits} ${u.commits === 1 ? 'commit' : 'commits'})`).join(', ')}.
+            {' '}Sus commits no se cuentan como de ningún integrante. Si son de un integrante, agrega
+            el usuario en «Editar proyecto» (Usuario de GitHub de cada integrante).
+          </Aviso>
+        )}
+
         {sinEvidencia && (
           <Vacio
             titulo="Todavía no hay evidencia guardada"
@@ -156,12 +271,17 @@ function IntegrantesApi({ proyecto, onDashboard }) {
           columnas={[
             <ConAyuda key="i" texto="Integrante">
               Personas que aparecen como responsables en Notion, autores en GitHub o editores en
-              Drive, más los integrantes registrados en el proyecto. Los nombres se unen solo si
-              coinciden; un usuario de GitHub con otro nombre aparece en su propia fila.
+              Drive, más los integrantes registrados en el proyecto. Los nombres se unen si
+              coinciden o si el usuario de GitHub está registrado como suyo en el proyecto; si no,
+              el usuario de GitHub aparece en su propia fila.
             </ConAyuda>,
             <ConAyuda key="a" texto="Avance de sus tareas">
               Tareas en «Listo» dividido entre las tareas que tiene asignadas en Notion. Si una
               tarea tiene dos responsables, cuenta para los dos.
+            </ConAyuda>,
+            <ConAyuda key="v" texto="Verificado en GitHub">
+              De sus tareas en «Listo», cuántas tienen al menos un commit o documento suyo que
+              menciona el código de la tarea. El detalle está en la tabla de abajo.
             </ConAyuda>,
             <ConAyuda key="p" texto="Participación">
               Sus tareas, commits y documentos dividido entre el total de la evidencia del equipo
@@ -184,6 +304,9 @@ function IntegrantesApi({ proyecto, onDashboard }) {
                 {i.fuentes.length ? i.fuentes.map(f => NOMBRE_FUENTE[f]).join(' · ') : 'Sin evidencia'}
                 {i.registrado ? ' · registrado' : ''}
               </div>
+              {i.registrado && i.usuarios_github?.length > 0 && (
+                <div className="small muted">GitHub: {i.usuarios_github.join(', ')}</div>
+              )}
               {(i.tareas.vencidas > 0 || (i.participacion_pct === 0 && !sinEvidencia)) && (
                 <div className="acciones small">
                   {i.tareas.vencidas > 0 && (
@@ -197,6 +320,7 @@ function IntegrantesApi({ proyecto, onDashboard }) {
               <Porcentaje valor={i.avance_tareas_pct} />
               <small className="muted">{i.tareas.listas} de {i.tareas.asignadas} listas</small>
             </div>,
+            <VerificadoIntegrante key="v" v={i.verificacion} />,
             <Porcentaje key="p" valor={i.participacion_pct} />,
             i.commits,
             i.documentos,
@@ -206,10 +330,14 @@ function IntegrantesApi({ proyecto, onDashboard }) {
         <p className="small muted">
           Avance de sus tareas: tareas en «Listo» sobre las que tiene asignadas en Notion.
           Participación: parte de la evidencia del equipo (tareas, commits y documentos) que es suya.
-          Los nombres de GitHub y Notion se unen solo cuando coinciden; un usuario de GitHub con otro
-          nombre aparece en su propia fila.
+          Los nombres de GitHub y Notion se unen cuando coinciden o cuando el usuario de GitHub está
+          registrado como del integrante; si no, aparece en su propia fila.
         </p>
       </article>
+
+      {datos.verificacion && (
+        <VerificacionDeclarado verificacion={datos.verificacion} filtro={filtro} proyecto={proyecto} />
+      )}
 
       {seleccionado && (
         <ResumenIntegrante integrante={seleccionado} proyecto={proyecto} onCerrar={() => setResumen(null)} />

@@ -57,7 +57,12 @@ def build_source_adapters(mode: str | None = None) -> Mapping[str, FuenteEvidenc
         from app.modulos.evidencias.adaptadores.notion.adaptador import FuenteEvidenciaNotion
 
         return {
-            "github": FuenteEvidenciaGitHub(),
+            # Todo el historial (hasta 10 páginas de 100): la pestaña Integrantes
+            # verifica con él que lo que Notion da por hecho tenga sus commits.
+            "github": FuenteEvidenciaGitHub(
+                limite_por_defecto=int(os.getenv("SUPERVISION_LIMITE_COMMITS", "1000")),
+                limite_detalle=int(os.getenv("SUPERVISION_DETALLE_COMMITS", "30")),
+            ),
             # La supervisión lee el Backlog completo (no solo las 20 tareas de la
             # pestaña Notion); si no, I1–I3 saldrían de una muestra parcial.
             "notion": FuenteEvidenciaNotion(
