@@ -603,6 +603,62 @@
         }
       }
     },
+    "/proyectos/{proyecto_id}/pull-requests": {
+      "get": {
+        "tags": [
+          "evidencias"
+        ],
+        "summary": "Verificar Pull Requests Proyecto",
+        "description": "Cada PR frente a su código y cada tarea en «Listo» frente a los PR que la mencionan.\n\nLos PR se leen en vivo de GitHub; las tareas y los integrantes, de lo guardado.",
+        "operationId": "verificar_pull_requests_proyecto_proyectos__proyecto_id__pull_requests_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proyecto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Proyecto Id"
+            }
+          },
+          {
+            "name": "refrescar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Refrescar"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/fuentes/notion/verificar": {
       "post": {
         "tags": [

@@ -1507,3 +1507,62 @@ aside :where(button):focus-visible { outline-color: #9cc0ff; }
 .franja-item strong { white-space: normal; overflow-wrap: anywhere; }
 .lista-caidas { margin: 6px 0 0; padding-left: 20px; }
 .lista-caidas li + li { margin-top: 4px; }
+
+/* --- Pull requests: una tarjeta por PR, con el borde del color de su resultado --- */
+.tarjetas-pr { list-style: none; margin: var(--sp-4) 0 var(--sp-5); padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--sp-4); }
+.tarjeta-pr { position: relative; display: grid; gap: 6px; align-content: start; min-width: 0;
+  padding: var(--sp-4) var(--sp-4) var(--sp-4) calc(var(--sp-4) + 4px);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 6px 18px rgb(38 64 129 / .06); }
+.tarjeta-pr::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--line); }
+.tarjeta-pr[data-resultado="respaldado"]::before { background: var(--green); }
+.tarjeta-pr[data-resultado="codigo_de_otro"]::before, .tarjeta-pr[data-resultado="sin_cambios"]::before { background: var(--coral); }
+.tarjeta-pr[data-resultado="sin_tarea"]::before { background: var(--orange); }
+.tarjeta-pr[data-resultado="solo_documentacion"]::before { background: var(--purple); }
+.tarjeta-pr-cab { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.pr-numero { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--brand2); font-variant-numeric: tabular-nums; }
+.pr-titulo { overflow-wrap: anywhere; }
+.pr-autor { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pr-autor .iniciales { width: 24px; height: 24px; font-size: 10px; }
+.pr-mensaje { margin: 2px 0 0; }
+.pr-observaciones { margin: 0; padding-left: 18px; color: var(--warn); }
+.pr-enlace { color: var(--brand2); font-weight: 600; }
+.vista-prs .subhead .acciones { align-items: flex-end; }
+.mas-prs { display: flex; justify-content: center; margin: calc(-1 * var(--sp-2)) 0 var(--sp-5); }
+
+/* Selector de vistas (segmentos): una sola fila que se desliza en pantallas angostas. */
+.segmentos { max-width: 100%; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+.segmentos::-webkit-scrollbar { display: none; }
+.segmentos button { white-space: nowrap; flex: none; }
+
+/* --- Teléfono: ajustes finos -------------------------------- */
+@media (max-width: 760px) {
+  /* En columna, «flex: 1 1 280px» se volvía 280 px de alto vacío bajo el título. */
+  .encabezado-texto { flex: none; }
+  .encabezado { gap: var(--sp-3); }
+  /* Barra de guardado: compacta, en dos filas (Guardar arriba; Cancelar y Limpiar abajo). */
+  .barra-guardar { display: grid !important; grid-template-columns: 1fr 1fr; gap: var(--sp-2); padding: var(--sp-3); }
+  .barra-guardar .espaciador { display: none; }
+  .barra-guardar .btn[type="submit"] { grid-column: 1 / -1; grid-row: 1; }
+  .barra-guardar .btn { width: 100%; min-height: 44px; }
+  /* Indicador del servidor en una línea. */
+  .barra-superior .demo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62vw; }
+  .tarjeta-pr { padding: var(--sp-3) var(--sp-3) var(--sp-3) calc(var(--sp-3) + 4px); }
+}
+
+/* --- Escritorio: tarjetas de proyecto con respuesta al pasar el cursor --- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tarjeta-proyecto, .tarjeta-pr { transition: transform var(--t-rapida) ease, box-shadow var(--t-rapida) ease; }
+  .tarjeta-proyecto:hover, .tarjeta-pr:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rgb(38 64 129 / .13); }
+}
+/* Teléfono: las cifras van de dos en dos (una por fila alargaba mucho la página). */
+@media (max-width: 760px) and (min-width: 360px) {
+  .grid.cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+  .grid.cuatro > .stat { padding: var(--sp-3); }
+  .grid.cuatro > .stat > strong { font-size: 26px; }
+  .grid.cuatro .stat-cab small { font-size: 12px; }
+}
+@media (max-width: 760px) {
+  .grid.cuatro .stat-cab { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .barra-guardar .btn { white-space: nowrap; font-size: 14px; padding-inline: var(--sp-2); }
+}
