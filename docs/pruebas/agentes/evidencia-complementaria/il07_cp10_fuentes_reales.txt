@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /tmp/repo
+configfile: pytest.ini
+plugins: platformdirs-4.13.0, anyio-4.16.0, langsmith-0.16.10
+collecting ... collected 2 items
+
+tests/integration/test_ta037_cp10_real_sources.py::test_cp10_check_with_demo_dataset PASSED [ 50%]
+tests/integration/test_ta037_cp10_real_sources.py::test_cp10_with_real_sources SKIPPED [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_ta037_cp10_real_sources.py:72: CP-10 real: faltan variables en .env: GITHUB_TOKEN, CP10_GITHUB_REPO, NOTION_TOKEN, NOTION_DATABASE_ID, GOOGLE_SERVICE_ACCOUNT_JSON, GOOGLE_DRIVE_FOLDER_ID
+========================= 1 passed, 1 skipped in 0.21s =========================

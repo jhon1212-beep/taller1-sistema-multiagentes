@@ -1,0 +1,28 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /tmp/repo
+configfile: pytest.ini
+plugins: platformdirs-4.13.0, anyio-4.16.0, langsmith-0.16.10
+collecting ... collected 18 items
+
+tests/unit/test_ta030_estabilidad.py::test_errores_transitorios_se_reintentan[error0] PASSED [  5%]
+tests/unit/test_ta030_estabilidad.py::test_errores_transitorios_se_reintentan[error1] PASSED [ 11%]
+tests/unit/test_ta030_estabilidad.py::test_errores_transitorios_se_reintentan[error2] PASSED [ 16%]
+tests/unit/test_ta030_estabilidad.py::test_errores_transitorios_se_reintentan[error3] PASSED [ 22%]
+tests/unit/test_ta030_estabilidad.py::test_errores_transitorios_se_reintentan[error4] PASSED [ 27%]
+tests/unit/test_ta030_estabilidad.py::test_errores_permanentes_no_se_reintentan[error0] PASSED [ 33%]
+tests/unit/test_ta030_estabilidad.py::test_errores_permanentes_no_se_reintentan[error1] PASSED [ 38%]
+tests/unit/test_ta030_estabilidad.py::test_errores_permanentes_no_se_reintentan[error2] PASSED [ 44%]
+tests/unit/test_ta030_estabilidad.py::test_errores_permanentes_no_se_reintentan[error3] PASSED [ 50%]
+tests/unit/test_ta030_estabilidad.py::test_errores_permanentes_no_se_reintentan[error4] PASSED [ 55%]
+tests/unit/test_ta030_estabilidad.py::test_reintenta_una_vez_y_devuelve_el_resultado PASSED [ 61%]
+tests/unit/test_ta030_estabilidad.py::test_error_permanente_falla_en_el_primer_intento PASSED [ 66%]
+tests/unit/test_ta030_estabilidad.py::test_fuente_colgada_se_corta_por_tiempo PASSED [ 72%]
+tests/unit/test_ta030_estabilidad.py::test_politica_desde_variables_de_entorno PASSED [ 77%]
+tests/unit/test_ta030_estabilidad.py::test_fallo_pasajero_de_github_ya_no_deja_la_fuente_en_fallo PASSED [ 83%]
+tests/unit/test_ta030_estabilidad.py::test_fallo_persistente_queda_en_fallo_con_sus_intentos PASSED [ 88%]
+tests/unit/test_ta030_estabilidad.py::test_fuente_lenta_no_detiene_el_corte PASSED [ 94%]
+tests/unit/test_ta030_estabilidad.py::test_dos_guardados_simultaneos_no_duplican_alertas SKIPPED [100%]
+
+======================== 17 passed, 1 skipped in 2.30s =========================

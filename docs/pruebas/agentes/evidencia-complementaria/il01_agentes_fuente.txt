@@ -1,0 +1,45 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /tmp/repo
+configfile: pytest.ini
+plugins: platformdirs-4.13.0, anyio-4.16.0, langsmith-0.16.10
+collecting ... collected 35 items
+
+tests/test_agente_github.py::test_normalizar_commit_mapea_los_campos_al_esquema_comun PASSED [  2%]
+tests/test_agente_github.py::test_normalizar_commit_usa_desconocido_si_falta_el_autor PASSED [  5%]
+tests/test_agente_github.py::test_agente_github_pide_como_maximo_20_commits PASSED [  8%]
+tests/test_agente_github.py::test_agente_github_devuelve_error_si_la_api_falla PASSED [ 11%]
+tests/test_agente_notion.py::test_normalizar_pagina_extrae_las_4_propiedades PASSED [ 14%]
+tests/test_agente_notion.py::test_normalizar_pagina_tolera_propiedades_vacias PASSED [ 17%]
+tests/test_agente_notion.py::test_normalizar_tarea_mapea_al_esquema_comun PASSED [ 20%]
+tests/test_agente_notion.py::test_tarea_sin_responsable_deja_autor_en_none PASSED [ 22%]
+tests/test_agente_notion.py::test_agente_notion_pide_como_maximo_20_tareas PASSED [ 25%]
+tests/test_agente_notion.py::test_error_403_se_registra_y_no_crea_tareas PASSED [ 28%]
+tests/test_agente_notion.py::test_sin_token_lanza_error_de_acceso PASSED [ 31%]
+tests/test_agente_notion.py::test_cliente_pagina_con_next_cursor_y_respeta_el_maximo PASSED [ 34%]
+tests/test_agente_notion.py::test_cliente_convierte_http_403_en_error_de_acceso PASSED [ 37%]
+tests/test_agente_drive.py::test_normalizar_archivo_mapea_los_campos PASSED [ 40%]
+tests/test_agente_drive.py::test_normalizar_archivo_usa_desconocido_si_falta_el_editor PASSED [ 42%]
+tests/test_agente_drive.py::test_agente_drive_devuelve_los_10_archivos PASSED [ 45%]
+tests/test_agente_drive.py::test_agente_drive_devuelve_error_si_la_api_falla PASSED [ 48%]
+tests/test_github_resiliencia.py::test_limite_http_se_convierte_en_error_controlado[403] PASSED [ 51%]
+tests/test_github_resiliencia.py::test_limite_http_se_convierte_en_error_controlado[429] PASSED [ 54%]
+tests/test_github_resiliencia.py::test_fallo_api_se_convierte_en_error_controlado[error0] PASSED [ 57%]
+tests/test_github_resiliencia.py::test_fallo_api_se_convierte_en_error_controlado[error1] PASSED [ 60%]
+tests/test_github_resiliencia.py::test_fallo_conserva_datos_y_continua_con_otro_equipo[error0-rate_limit] PASSED [ 62%]
+tests/test_github_resiliencia.py::test_fallo_conserva_datos_y_continua_con_otro_equipo[error1-error_api] PASSED [ 65%]
+tests/test_fallos_fuentes.py::test_cp16_github_caido_queda_en_fallo PASSED [ 68%]
+tests/test_fallos_fuentes.py::test_cp08_token_de_notion_invalido_queda_en_fallo PASSED [ 71%]
+tests/test_tareas_notion.py::test_lista_las_20_tareas_con_sus_campos PASSED [ 74%]
+tests/test_tareas_notion.py::test_resumen_por_estado_y_tarea_sin_responsable PASSED [ 77%]
+tests/test_tareas_notion.py::test_la_tarea_sin_responsable_llega_como_null PASSED [ 80%]
+tests/test_tareas_notion.py::test_limite_reduce_el_resultado PASSED      [ 82%]
+tests/test_tareas_notion.py::test_limite_fuera_de_rango_es_422 PASSED    [ 85%]
+tests/test_tareas_notion.py::test_se_consulta_la_base_de_notion_registrada_en_el_proyecto PASSED [ 88%]
+tests/test_tareas_notion.py::test_credenciales_rechazadas_no_inventan_tareas PASSED [ 91%]
+tests/test_tareas_notion.py::test_error_de_red_queda_como_fallo_controlado PASSED [ 94%]
+tests/test_tareas_notion.py::test_proyecto_inexistente_es_404 PASSED     [ 97%]
+tests/test_tareas_notion.py::test_un_docente_no_ve_las_tareas_de_otro PASSED [100%]
+
+============================== 35 passed in 0.97s ==============================
