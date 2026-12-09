@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Codigo de prueba copiado a docs/pruebas con claves fijas solo para pruebas"
+paths = ['''docs/pruebas/.*/codigo/.*''']
