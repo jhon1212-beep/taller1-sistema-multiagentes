@@ -1,0 +1,43 @@
+name: Pruebas de humo
+
+# Comprobación rápida después de un despliegue: backend, sesión, proyectos y frontend.
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: URL del backend
+        required: true
+        default: https://taller1-backend-wn21.onrender.com
+        type: string
+      front_url:
+        description: URL del frontend
+        required: true
+        default: https://taller1-sistema-multiagentes.vercel.app
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  humo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API_URL: ${{ inputs.api_url }}
+      FRONT_URL: ${{ inputs.front_url }}
+      HUMO_CORREO: ${{ secrets.E2E_CORREO }}
+      HUMO_CLAVE: ${{ secrets.E2E_CLAVE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ejecutar pruebas de humo
+        run: |
+          set -o pipefail
+          python scripts/pruebas_humo.py | tee humo.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-humo
+          path: humo.log
