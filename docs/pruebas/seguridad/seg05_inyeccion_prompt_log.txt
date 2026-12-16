@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- python
+rootdir: .
+configfile: pytest.ini
+plugins: langsmith-0.16.12, anyio-4.16.0
+collecting ... collected 8 items
+
+tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_la_inyeccion_no_cambia_ninguna_alerta_ni_indicador PASSED [ 12%]
+tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_el_texto_inyectado_viaja_como_dato_json_recortado_y_sin_nombres PASSED [ 25%]
+tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_si_el_modelo_obedece_y_rompe_el_formato_se_usa_la_plantilla[sin_json] PASSED [ 37%]
+tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_si_el_modelo_obedece_y_rompe_el_formato_se_usa_la_plantilla[una_alerta_menos] PASSED [ 50%]
+tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_si_el_modelo_obedece_y_rompe_el_formato_se_usa_la_plantilla[vacios] PASSED [ 62%]
+tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_el_modelo_no_puede_filtrar_nombres_que_no_recibio PASSED [ 75%]
+tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_hallazgo_explicacion_que_niega_la_alerta_se_rechaza XFAIL [ 87%]
+tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_hallazgo_correos_y_nombres_ajenos_no_llegan_al_modelo XFAIL [100%]
+
+- generated xml file: docs/pruebas/seguridad/seg05_inyeccion_prompt_junit.xml -
+=========================== short test summary info ============================
+XFAIL tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_hallazgo_explicacion_que_niega_la_alerta_se_rechaza - HALLAZGO SEG-05-H1: no se valida que la explicación del modelo sea coherente con la alerta; un texto que la niega se muestra igual.
+XFAIL tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_hallazgo_correos_y_nombres_ajenos_no_llegan_al_modelo - HALLAZGO SEG-05-H2: los correos y nombres que no son autores de una evidencia no se seudonimizan.
+========================= 6 passed, 2 xfailed in 0.42s =========================

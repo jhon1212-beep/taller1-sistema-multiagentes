@@ -1,0 +1,20 @@
+..s..s...s...s....s...s................................................s [ 12%]
+............................x......xx................................... [ 25%]
+........................................................................ [ 38%]
+........................................................................ [ 50%]
+........................................................................ [ 63%]
+........................................................................ [ 76%]
+........................................................................ [ 88%]
+................................................................         [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_cp01_cp08.py:94: BLOQUEADO (parcial): el dataset solo contiene commits; PR e issues se verifican contra la API real (docs/sprint1/pruebas-github-por-caso).
+SKIPPED [1] tests/integration/test_cp01_cp08.py:126: BLOQUEADO (parcial): el código registra reintento_en_segundos pero no programa la ejecución futura (ver TA-003, CP-02).
+SKIPPED [1] tests/integration/test_cp01_cp08.py:201: BLOQUEADO: falta el conector real de Drive y la clasificación existente / faltante / desactualizado con lista de entregables y umbral.
+SKIPPED [1] tests/integration/test_cp01_cp08.py:241: BLOQUEADO (parcial): no existe aún la API consolidada por equipo y semana; se verifica el consolidado del grafo de TA-015.
+SKIPPED [1] tests/integration/test_cp01_cp08.py:299: BLOQUEADO: la clasificación verde/amarillo/rojo y sus umbrales aprobados no están implementados; hoy solo existen las alertas R1-R4.
+SKIPPED [1] tests/integration/test_cp01_cp08.py:345: BLOQUEADO: no hay rol estudiante; las rutas ya exigen el token del docente, falta el control por rol.
+SKIPPED [1] tests/integration/test_ta037_cp10_real_sources.py:72: CP-10 real: faltan variables en .env: CP10_GITHUB_REPO, NOTION_TOKEN, NOTION_DATABASE_ID, GOOGLE_SERVICE_ACCOUNT_JSON, GOOGLE_DRIVE_FOLDER_ID
+XFAIL tests/seguridad/test_seg04_limite_llm.py::test_seg04_hallazgo_login_limita_intentos_fallidos - HALLAZGO SEG-04-H1: solo /health tiene límite (5/min); /auth/login y POST /consolidacion no limitan peticiones, lo que permite fuerza bruta de contraseñas y gastar la cuota de Gemini con cortes repetidos.
+XFAIL tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_hallazgo_explicacion_que_niega_la_alerta_se_rechaza - HALLAZGO SEG-05-H1: no se valida que la explicación del modelo sea coherente con la alerta; un texto que la niega se muestra igual.
+XFAIL tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_hallazgo_correos_y_nombres_ajenos_no_llegan_al_modelo - HALLAZGO SEG-05-H2: los correos y nombres que no son autores de una evidencia no se seudonimizan.
+558 passed, 7 skipped, 3 xfailed in 20.15s

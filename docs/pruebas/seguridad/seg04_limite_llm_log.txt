@@ -1,0 +1,18 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- python
+rootdir: .
+configfile: pytest.ini
+plugins: langsmith-0.16.12, anyio-4.16.0
+collecting ... collected 6 items
+
+tests/seguridad/test_seg04_limite_llm.py::test_seg04_intervalo_minimo_de_13_s_entre_solicitudes PASSED [ 16%]
+tests/seguridad/test_seg04_limite_llm.py::test_seg04_una_sola_solicitud_por_proyecto_y_corte PASSED [ 33%]
+tests/seguridad/test_seg04_limite_llm.py::test_seg04_ante_429_no_reintenta_y_usa_la_plantilla PASSED [ 50%]
+tests/seguridad/test_seg04_limite_llm.py::test_seg04_cuota_diaria_agotada_en_57_proyectos_no_deja_alertas_sin_texto PASSED [ 66%]
+tests/seguridad/test_seg04_limite_llm.py::test_seg04_el_cliente_real_no_reintenta_por_su_cuenta PASSED [ 83%]
+tests/seguridad/test_seg04_limite_llm.py::test_seg04_hallazgo_login_limita_intentos_fallidos XFAIL [100%]
+
+- generated xml file: docs/pruebas/seguridad/seg04_limite_llm_junit.xml -
+=========================== short test summary info ============================
+XFAIL tests/seguridad/test_seg04_limite_llm.py::test_seg04_hallazgo_login_limita_intentos_fallidos - HALLAZGO SEG-04-H1: solo /health tiene límite (5/min); /auth/login y POST /consolidacion no limitan peticiones, lo que permite fuerza bruta de contraseñas y gastar la cuota de Gemini con cortes repetidos.
+========================= 5 passed, 1 xfailed in 7.21s =========================
