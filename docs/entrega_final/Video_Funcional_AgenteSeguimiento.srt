@@ -1,0 +1,179 @@
+1
+00:00:04,207 --> 00:00:07,088
+Te damos la bienvenida a AgenteSeguimiento.
+
+2
+00:00:07,284 --> 00:00:11,162
+Para empezar, escribe tu correo institucional y tu contraseña,
+
+3
+00:00:11,012 --> 00:00:12,725
+y pulsa el botón Ingresar.
+
+4
+00:00:17,693 --> 00:00:19,720
+Esta es la vista Mis proyectos.
+
+5
+00:00:20,001 --> 00:00:21,951
+Cada tarjeta resume el avance,
+
+6
+00:00:21,801 --> 00:00:24,951
+las alertas abiertas y los integrantes del equipo.
+
+7
+00:00:25,222 --> 00:00:28,039
+Si tienes muchos proyectos, usa el buscador:
+
+8
+00:00:28,117 --> 00:00:31,574
+puedes escribir el nombre del proyecto, o el de un estudiante.
+
+9
+00:00:32,424 --> 00:00:35,859
+Para agregar un proyecto nuevo, pulsa Registrar proyecto.
+
+10
+00:00:36,064 --> 00:00:39,919
+Completa el nombre, el repositorio de GitHub, la base de Notion y,
+
+11
+00:00:39,769 --> 00:00:42,613
+si el equipo la usa, su carpeta de Google Drive.
+
+12
+00:00:42,910 --> 00:00:45,912
+Antes de guardar, pulsa Verificar acceso a GitHub,
+
+13
+00:00:45,762 --> 00:00:48,649
+para comprobar que el repositorio se puede leer.
+
+14
+00:00:57,400 --> 00:01:00,302
+Ahora abre un proyecto con el botón Ver proyecto.
+
+15
+00:01:00,601 --> 00:01:02,151
+En las pestañas GitHub,
+
+16
+00:01:02,001 --> 00:01:05,316
+Notion y Google Drive verás lo que leyó cada agente:
+
+17
+00:01:05,398 --> 00:01:08,001
+los commits, las tareas y los documentos.
+
+18
+00:01:14,101 --> 00:01:17,899
+En la pestaña Integrantes revisas el avance de cada estudiante.
+
+19
+00:01:18,150 --> 00:01:19,249
+En Verificación,
+
+20
+00:01:19,099 --> 00:01:23,697
+cada tarea marcada como lista se compara con los commits de su responsable.
+
+21
+00:01:23,905 --> 00:01:27,959
+Y en Historia semanal ves lo que hizo cada integrante, semana a semana.
+
+22
+00:01:38,090 --> 00:01:41,888
+En el proyecto del Grupo doce, abre la pestaña Pull requests.
+
+23
+00:01:42,059 --> 00:01:46,094
+Ahí sabrás si lo que describe cada pull request aparece en su código,
+
+24
+00:01:45,944 --> 00:01:47,670
+y quién escribió ese código.
+
+25
+00:01:54,969 --> 00:01:57,999
+Para obtener los indicadores, entra al Dashboard.
+
+26
+00:01:58,228 --> 00:02:01,770
+Elige la fecha de corte y pulsa Ejecutar supervisión.
+
+27
+00:02:02,034 --> 00:02:03,163
+En unos segundos,
+
+28
+00:02:03,013 --> 00:02:07,539
+los agentes leen las fuentes y calculan los cuatro indicadores del proyecto.
+
+29
+00:02:08,390 --> 00:02:10,375
+¿Tienes dudas sobre un indicador?
+
+30
+00:02:10,556 --> 00:02:13,417
+Pulsa el signo de pregunta, y verás su fórmula,
+
+31
+00:02:13,267 --> 00:02:15,954
+las cifras del proyecto y la fecha de corte.
+
+32
+00:02:17,088 --> 00:02:19,137
+Más abajo están las alertas.
+
+33
+00:02:19,434 --> 00:02:21,946
+Usa los filtros para ver una sola regla,
+
+34
+00:02:21,796 --> 00:02:23,893
+o pulsa Todas para verlas juntas.
+
+35
+00:02:25,471 --> 00:02:27,605
+Pulsa Ver detalle y evidencia.
+
+36
+00:02:27,812 --> 00:02:31,348
+Aquí se explica por qué se generó la alerta, con la fuente,
+
+37
+00:02:31,198 --> 00:02:32,954
+el responsable y las fechas.
+
+38
+00:02:33,804 --> 00:02:36,483
+En Historial comparas los cortes guardados,
+
+39
+00:02:36,333 --> 00:02:38,775
+y ves cómo evolucionan los indicadores.
+
+40
+00:02:38,983 --> 00:02:42,141
+Si lo necesitas, también puedes imprimir el reporte.
+
+41
+00:02:42,994 --> 00:02:46,664
+Para cambiar tu clave, entra a la opción Cambiar contraseña.
+
+42
+00:02:47,614 --> 00:02:50,943
+Desde el teléfono, la aplicación se adapta a la pantalla.
+
+43
+00:02:51,119 --> 00:02:53,338
+El menú se abre con el botón Menú.
+
+44
+00:02:56,421 --> 00:02:58,854
+Cuando termines, pulsa Cerrar sesión.
+
+45
+00:02:59,183 --> 00:03:03,130
+Así de fácil es supervisar tus proyectos con AgenteSeguimiento.
