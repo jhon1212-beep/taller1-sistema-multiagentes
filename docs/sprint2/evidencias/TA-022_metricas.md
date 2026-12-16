@@ -1,5 +1,8 @@
 # Métricas de viabilidad · semana 10 · 2026-11-04T04:38:33+00:00
 
+> **Nota (15/12/2026):** las cifras de tiempo de este documento (n = 5) fueron reemplazadas por las de `docs/cifras_oficiales.md` (n = 30: 314,82 ms en paralelo, 901,11 ms en secuencia, 2,86 veces).
+
+
 ## A. Exactitud del motor (dataset TA-017)
 
 | Proyecto | Alertas esperadas | Obtenidas | Precisión | Exhaustividad | Indicadores iguales al JSON |

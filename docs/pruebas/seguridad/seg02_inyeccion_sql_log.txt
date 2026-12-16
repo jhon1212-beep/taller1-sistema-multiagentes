@@ -1,0 +1,33 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.1.1, pluggy-1.7.0 -- python
+rootdir: .
+configfile: pytest.ini
+plugins: langsmith-0.16.12, anyio-4.16.0
+collecting ... collected 23 items
+
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_carga_en_correo_no_entra[' OR '1'='1] PASSED [  4%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_carga_en_correo_no_entra[' OR 1=1--] PASSED [  8%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_carga_en_correo_no_entra[admin'--] PASSED [ 13%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_carga_en_correo_no_entra[1; DROP TABLE docente;--] PASSED [ 17%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_carga_en_correo_no_entra[' UNION SELECT id, correo, password_hash, NULL, NULL FROM docente--] PASSED [ 21%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_carga_en_correo_no_entra[1' AND pg_sleep(3)--] PASSED [ 26%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_carga_en_correo_no_entra['; UPDATE docente SET activo=false;--] PASSED [ 30%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_correo_real_y_carga_en_password_no_entra[' OR '1'='1] PASSED [ 34%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_correo_real_y_carga_en_password_no_entra[' OR 1=1--] PASSED [ 39%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_correo_real_y_carga_en_password_no_entra[admin'--] PASSED [ 43%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_correo_real_y_carga_en_password_no_entra[1; DROP TABLE docente;--] PASSED [ 47%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_correo_real_y_carga_en_password_no_entra[' UNION SELECT id, correo, password_hash, NULL, NULL FROM docente--] PASSED [ 52%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_correo_real_y_carga_en_password_no_entra[1' AND pg_sleep(3)--] PASSED [ 56%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_login_con_correo_real_y_carga_en_password_no_entra['; UPDATE docente SET activo=false;--] PASSED [ 60%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_carga_en_la_ruta_y_en_fecha_corte_se_rechaza[' OR '1'='1] PASSED [ 65%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_carga_en_la_ruta_y_en_fecha_corte_se_rechaza[' OR 1=1--] PASSED [ 69%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_carga_en_la_ruta_y_en_fecha_corte_se_rechaza[admin'--] PASSED [ 73%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_carga_en_la_ruta_y_en_fecha_corte_se_rechaza[1; DROP TABLE docente;--] PASSED [ 78%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_carga_en_la_ruta_y_en_fecha_corte_se_rechaza[' UNION SELECT id, correo, password_hash, NULL, NULL FROM docente--] PASSED [ 82%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_carga_en_la_ruta_y_en_fecha_corte_se_rechaza[1' AND pg_sleep(3)--] PASSED [ 86%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_carga_en_la_ruta_y_en_fecha_corte_se_rechaza['; UPDATE docente SET activo=false;--] PASSED [ 91%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_carga_guardada_como_texto_vuelve_literal_y_no_altera_tablas PASSED [ 95%]
+tests/seguridad/test_seg02_inyeccion_sql.py::test_seg02_el_codigo_no_arma_sql_con_texto PASSED [100%]
+
+- generated xml file: docs/pruebas/seguridad/seg02_inyeccion_sql_junit.xml -
+============================== 23 passed in 3.69s ==============================

@@ -87,3 +87,19 @@ pytest
 - [TA-003: plan CP-01 a CP-08 y plantilla de horas](docs/sprint1/TA-003.md).
 - [TA-035: integración continua y verificación](docs/sprint1/TA-035.md).
 - [RN-001: reglas de seguridad y evidencias](docs/sprint1/RN-001.md).
+
+## Licencia
+
+- **Código:** [MIT](LICENSE).
+- **Datos y documentación:** [CC BY 4.0](LICENSE-DATA.md) (dataset sintético TA-017, métricas, logs de pruebas y `docs/`).
+
+## Evidencia de las observaciones del docente (15/12/2026)
+
+| Observación | Dónde está la evidencia |
+|---|---|
+| Licencias | `LICENSE`, `LICENSE-DATA.md` |
+| Repetir T1–T3 en otra máquina con la misma semilla | `docs/metricas/replica_t1_t3/` |
+| Autoría del oráculo y revisión independiente | `docs/pruebas/oraculo/` |
+| Resultados de SEG-02, SEG-04 y SEG-05 | `docs/pruebas/seguridad/`, `tests/seguridad/`, `docs/sprint2/seguridad.md` |
+| Cifras unificadas | `docs/cifras_oficiales.md`, `docs/pruebas/regresion_2026-12-15/` |
+| Segunda verificación de las 15 citas | `docs/referencias/verificacion_citas.md` |

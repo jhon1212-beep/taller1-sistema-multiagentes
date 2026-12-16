@@ -1,0 +1,27 @@
+### Objetivo 1: POST /auth/login (cuerpo JSON: correo y password)
+[21:21:41] [WARNING] heuristic (basic) test shows that (custom) POST parameter 'JSON correo' might not be SQL injectable
+[21:23:06] [WARNING] (custom) POST parameter 'JSON correo' does not seem to be injectable
+[21:23:07] [WARNING] heuristic (basic) test shows that (custom) POST parameter 'JSON password' might not be SQL injectable
+[21:24:09] [WARNING] (custom) POST parameter 'JSON password' does not seem to be injectable
+[21:24:10] [WARNING] heuristic (basic) test shows that parameter 'User-Agent' might not be SQL injectable
+[21:25:34] [WARNING] parameter 'User-Agent' does not seem to be injectable
+[21:25:34] [WARNING] heuristic (basic) test shows that parameter 'Referer' might not be SQL injectable
+[21:26:58] [WARNING] parameter 'Referer' does not seem to be injectable
+[21:26:58] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
+[21:26:58] [WARNING] HTTP error codes detected during run:
+
+### Objetivo 2: GET /proyectos/{id}/indicadores?fecha_corte= (con token)
+[21:27:00] [WARNING] heuristic (basic) test shows that GET parameter 'fecha_corte' might not be SQL injectable
+[21:27:03] [WARNING] GET parameter 'fecha_corte' does not seem to be injectable
+[21:27:03] [WARNING] heuristic (basic) test shows that parameter 'User-Agent' might not be SQL injectable
+[21:27:06] [WARNING] parameter 'User-Agent' does not seem to be injectable
+[21:27:06] [WARNING] heuristic (basic) test shows that parameter 'Referer' might not be SQL injectable
+[21:27:09] [WARNING] parameter 'Referer' does not seem to be injectable
+[21:27:09] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
+[21:27:09] [WARNING] HTTP error codes detected during run:
+
+### Objetivo 3: GET /proyectos/{id} (parámetro de ruta, con token)
+[21:27:10] [WARNING] heuristic (basic) test shows that URI parameter '#1*' might not be SQL injectable
+[21:27:13] [WARNING] URI parameter '#1*' does not seem to be injectable
+[21:27:13] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
+[21:27:13] [WARNING] HTTP error codes detected during run:

@@ -5,11 +5,19 @@ Escribe docs/metricas/muestras_paralelismo.csv, que el cuaderno
 docs/metricas/analisis_metricas.ipynb usa para la prueba estadística.
 
 Uso desde la raíz del repositorio:
-    python backend/scripts/medir_paralelismo.py --n 30 --delay 0.3
+    python backend/scripts/medir_paralelismo.py --n 30 --delay 0.3 --seed 2026
+
+T1 = grafo_sin_latencia, T2 = lectura_paralela, T3 = lectura_secuencial.
+El cálculo no usa números aleatorios: el dataset TA-017 es fijo y sus identificadores
+se derivan con SHA-1. La semilla se fija igual (random, PYTHONHASHSEED) para que la
+corrida sea repetible en cualquier máquina y queda escrita junto a las muestras.
 """
 from __future__ import annotations
 
 import argparse
+import json
+import platform
+import random
 import csv
 import os
 import sys
@@ -32,7 +40,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--n", type=int, default=30, help="repeticiones por condición")
     parser.add_argument("--delay", type=float, default=0.3, help="latencia simulada por fuente (s)")
+    parser.add_argument("--seed", type=int, default=2026, help="semilla fija para random y PYTHONHASHSEED")
+    parser.add_argument("--salida", type=Path, default=SALIDA, help="CSV de salida")
     args = parser.parse_args()
+    random.seed(args.seed)
+    os.environ["PYTHONHASHSEED"] = str(args.seed)
 
     base = build_source_adapters("dataset")
     lentas = {s: DelayedSource(a, args.delay) for s, a in base.items()}
@@ -46,13 +58,21 @@ def main() -> None:
             adaptador.obtener_evidencias("dataset:1", 1)
         filas.append(("lectura_secuencial", i + 1, round((time.perf_counter() - inicio) * 1000, 2)))
 
-    SALIDA.parent.mkdir(parents=True, exist_ok=True)
-    with SALIDA.open("w", newline="", encoding="utf-8") as f:
+    salida = args.salida.resolve()
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    with salida.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["condicion", "repeticion", "ms"])
         w.writerows(filas)
     exactitud = accuracy()
-    print(f"{len(filas)} muestras en {SALIDA.relative_to(ROOT)}")
+    entorno = {
+        "semilla": args.seed, "n": args.n, "delay_s": args.delay,
+        "python": platform.python_version(), "sistema": platform.platform(),
+        "procesador": platform.processor() or platform.machine(), "cpus": os.cpu_count(),
+    }
+    salida.with_suffix(".entorno.json").write_text(json.dumps(entorno, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"{len(filas)} muestras en {salida}")
+    print(json.dumps(entorno, ensure_ascii=False))
     for proyecto, r in exactitud.items():
         print(proyecto, r["alertas_esperadas"], r["alertas_obtenidas"], r["precision_pct"],
               r["exhaustividad_pct"], f'{r["indicadores_coinciden"]}/{r["indicadores_total"]}')
