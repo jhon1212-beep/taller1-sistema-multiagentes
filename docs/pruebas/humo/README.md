@@ -33,6 +33,6 @@ python scripts/pruebas_humo.py
 
 ## 4. Resultado registrado
 
-Ejecución del 14/12/2026 sobre el sistema completo levantado en local (backend FastAPI + PostgreSQL + frontend compilado): **9 PASS, 0 FAIL**. Log: [`../logs/humo_local_2026-12-14.log`](../logs/humo_local_2026-12-14.log).
+Ejecución del 15/12/2026 sobre el sistema completo levantado en local (backend FastAPI + PostgreSQL + frontend compilado): **9 PASS, 0 FAIL**. Log: [`../logs/humo_local_2026-12-15.log`](../logs/humo_local_2026-12-15.log).
 
 Para producción, el flujo *Pruebas de humo* de GitHub Actions ejecuta el mismo script contra las URL de Render y Vercel con los secretos `E2E_CORREO` y `E2E_CLAVE`.

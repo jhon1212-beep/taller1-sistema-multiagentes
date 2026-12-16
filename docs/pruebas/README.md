@@ -16,7 +16,7 @@ Cada escenario tiene su carpeta con `README.md` (escenario, datos técnicos, sal
 
 Los documentos de funcionalidad y de agentes reutilizan pruebas automatizadas de pytest que también aparecen en unitarias e integración, por eso no se suman en un total único.
 
-### Pruebas agregadas el 14/12/2026
+### Pruebas agregadas el 14/12/2026 (resultados del 15/12/2026)
 
 | Documento de pruebas | Escenarios | Casos | Resultado |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Los documentos de funcionalidad y de agentes reutilizan pruebas automatizadas de
 | [Humo](humo/README.md) (`scripts/pruebas_humo.py`) | 1 | 9 | 9 PASS, 0 FAIL |
 | [End-to-End](e2e/README.md) (Playwright) | 2 suites | 40 | 37 aprobados, 3 omitidos (fuentes reales), 0 fallos |
 | [Casos funcionales en Excel](funcionalidad/Casos_de_Prueba_Funcionales_G12.xlsx) | 11 (FUN-01 a FUN-11) | 57 verificaciones | 52 aprobadas, 4 bloqueadas, 1 no aplica |
-| Suite completa del backend (pytest) | — | 560 | 553 aprobadas, 7 omitidas, 0 fallos |
+| Suite completa del backend (pytest, PostgreSQL 16) | — | 597 | 587 aprobadas, 7 omitidas, 3 hallazgos de seguridad (xfail), 0 fallos ([log](regresion_2026-12-15/log_pytest.txt)) |
 
 Logs de ejecución: [`logs/`](logs/).
 
@@ -115,5 +115,5 @@ Logs de ejecución: [`logs/`](logs/).
 
 ## Regresión completa
 
-- Informe de funcionalidad (TA-052, 28/11/2026): 377 aprobadas, 22 omitidas, 0 fallidas; Playwright en modo demostración 18 de 18.
+- Informe de funcionalidad (TA-052, 28/11/2026): 377 aprobadas, 22 omitidas, 0 fallidas; Playwright en modo demostración 18 de 18. Son cifras históricas; las vigentes están en [`../cifras_oficiales.md`](../cifras_oficiales.md).
 - Plan de agentes (27/11/2026): 256 aprobadas, 22 omitidas, 0 fallidas de 278 en los componentes de agentes.

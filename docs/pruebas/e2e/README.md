@@ -1,6 +1,6 @@
 # Pruebas End-to-End (E2E) — Grupo 12 · Taller Integrador I
 
-**Herramienta:** Playwright (Chromium) · **Fecha de ejecución registrada:** 14/12/2026.
+**Herramienta:** Playwright (Chromium) · **Fecha de ejecución registrada:** 15/12/2026 (igual resultado que la del 14/12/2026).
 
 ## 1. Por qué se aplican
 
@@ -19,8 +19,8 @@ El valor del sistema está en un flujo completo: el docente inicia sesión, regi
 
 | Suite | Resultado | Log |
 | --- | --- | --- |
-| Interfaz y accesibilidad | 24 aprobadas, 0 fallos | [`../logs/playwright_demo_2026-12-14.log`](../logs/playwright_demo_2026-12-14.log) |
-| Sistema conectado | 13 aprobadas, 3 omitidas, 0 fallos | [`../logs/playwright_api_2026-12-14.log`](../logs/playwright_api_2026-12-14.log) |
+| Interfaz y accesibilidad | 24 aprobadas, 0 fallos | [`../logs/playwright_demo_2026-12-15.log`](../logs/playwright_demo_2026-12-15.log) |
+| Sistema conectado | 13 aprobadas, 3 omitidas, 0 fallos | [`../logs/playwright_api_2026-12-15.log`](../logs/playwright_api_2026-12-15.log) |
 
 Las 3 omitidas son las variantes «fuentes reales» de CP-API2 a CP-API4: solo corren con `E2E_DATOS=real` contra producción, con los tokens de GitHub y Notion.
 

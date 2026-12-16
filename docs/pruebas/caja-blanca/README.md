@@ -1,6 +1,6 @@
 # Pruebas de caja blanca — Grupo 12 · Taller Integrador I
 
-**Fecha de ejecución:** 14/12/2026 · **Herramientas:** pytest 9.1, coverage.py (cobertura de sentencias y de ramas), radon (complejidad ciclomática).
+**Fecha de ejecución:** 15/12/2026 (las 29 pruebas se escribieron el 14/12/2026) · **Herramientas:** pytest 9.1, coverage.py (cobertura de sentencias y de ramas), radon (complejidad ciclomática).
 
 ## 1. Por qué se aplican
 
@@ -15,9 +15,9 @@ El motor de indicadores y reglas decide qué valor tiene cada indicador (I1–I4
 | Seudonimización antes de Gemini | `backend/app/modulos/supervision/pseudonymizer.py` | `Pseudonymizer.__init__` 12 | 54/55 | 20/22 | **96,1 %** |
 | Autenticación | `backend/app/modulos/autenticacion/servicio.py` | `cambiar_password` 6 | 63/64 | 13/14 | **97,4 %** |
 | Verificación de pull requests | `backend/app/modulos/evidencias/pull_requests.py` | `_revisar_pr` 50 · `_revisar_tareas` 16 | 125/137 | 48/60 | **87,8 %** |
-| Backend completo | `backend/app` | Promedio de los bloques analizados: B (6,5) | 3684/4094 | 829/1014 | **88,4 %** |
+| Backend completo | `backend/app` | Promedio de los bloques analizados: B (6,5) | 3685/4094 | 830/1014 | **88,4 %** |
 
-Fuente: [`../logs/pytest_backend_cobertura_2026-12-14.log`](../logs/pytest_backend_cobertura_2026-12-14.log) y [`../logs/radon_complejidad_2026-12-14.log`](../logs/radon_complejidad_2026-12-14.log).
+Fuente: [`../regresion_2026-12-15/log_pytest.txt`](../regresion_2026-12-15/log_pytest.txt) (suite completa con cobertura) y [`../logs/radon_complejidad_2026-12-15.log`](../logs/radon_complejidad_2026-12-15.log).
 
 En `pull_requests.py` quedan sin cubrir las ramas de nombres de GitHub que se resuelven por coincidencia de palabras y las de tareas con varios PR propios; se registran como pendientes.
 
@@ -83,4 +83,4 @@ radon cc -s -a backend/app/modulos/supervision/motor_indicadores.py
 
 - 29/29 casos de camino básico aprobados.
 - Cobertura de ramas del 100 % en el motor de indicadores y reglas y en la regla R5.
-- Suite completa del backend: 553 aprobadas, 7 omitidas (requieren credenciales de servicios reales), 0 fallos; cobertura combinada del backend: 88,4 %.
+- Suite completa del backend (15/12/2026, PostgreSQL 16): 587 aprobadas, 7 omitidas, 3 hallazgos de seguridad abiertos (xfail), 0 fallos; cobertura combinada del backend: 88,4 %. Es la cifra oficial de `docs/cifras_oficiales.md`.
