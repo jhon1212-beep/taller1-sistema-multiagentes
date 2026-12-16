@@ -9,9 +9,9 @@
       "fuera_de_corte": 0
     },
     "notion": {
-      "estado": "ok",
-      "error": null,
-      "evidencias": 8,
+      "estado": "fallo",
+      "error": "ConnectionError: notion is unavailable (simulated)",
+      "evidencias": 0,
       "fuera_de_corte": 0
     },
     "drive": {
@@ -21,7 +21,7 @@
       "fuera_de_corte": 0
     }
   },
-  "total_evidencias": 26,
+  "total_evidencias": 18,
   "evidencias": [
     {
       "fuente": "github",
@@ -48,16 +48,6 @@
       "proyecto_id": 2
     },
     {
-      "fuente": "notion",
-      "id_externo": "tarea-p2-06",
-      "autor": "Carlos León",
-      "fecha": "2026-10-02T15:00:00Z",
-      "descripcion": "Módulo de catálogo · 6",
-      "proyecto_id": 2,
-      "estado": "En curso",
-      "fecha_limite": "2026-10-31"
-    },
-    {
       "fuente": "github",
       "id_externo": "d99002a557b92139768ed46d5fe6e99927a193b3",
       "autor": "Elena Ríos",
@@ -82,16 +72,6 @@
       "proyecto_id": 2
     },
     {
-      "fuente": "notion",
-      "id_externo": "tarea-p2-05",
-      "autor": "Elena Ríos",
-      "fecha": "2026-09-28T15:00:00Z",
-      "descripcion": "Módulo de catálogo · 5",
-      "proyecto_id": 2,
-      "estado": "En curso",
-      "fecha_limite": "2026-10-30"
-    },
-    {
       "fuente": "github",
       "id_externo": "fd489cf11b4e0f1844c666bae5abbe6479685f2e",
       "autor": "Carlos León",
@@ -100,62 +80,12 @@
       "proyecto_id": 2
     },
     {
-      "fuente": "notion",
-      "id_externo": "tarea-p2-04",
-      "autor": "Carlos León",
-      "fecha": "2026-09-27T15:00:00Z",
-      "descripcion": "Módulo de catálogo · 4",
-      "proyecto_id": 2,
-      "estado": "En curso",
-      "fecha_limite": "2026-10-04"
-    },
-    {
-      "fuente": "notion",
-      "id_externo": "tarea-p2-08",
-      "autor": "Carlos León",
-      "fecha": "2026-09-27T15:00:00Z",
-      "descripcion": "Módulo de catálogo · 8",
-      "proyecto_id": 2,
-      "estado": "Sin empezar",
-      "fecha_limite": "2026-11-05"
-    },
-    {
       "fuente": "github",
       "id_externo": "b20ba74544337069f4d07481b6d5155d29bf7895",
       "autor": "Elena Ríos",
       "fecha": "2026-09-26T15:00:00Z",
       "descripcion": "Añadir estados de integración",
       "proyecto_id": 2
-    },
-    {
-      "fuente": "notion",
-      "id_externo": "tarea-p2-03",
-      "autor": "Elena Ríos",
-      "fecha": "2026-09-26T15:00:00Z",
-      "descripcion": "Módulo de catálogo · 3",
-      "proyecto_id": 2,
-      "estado": "Listo",
-      "fecha_limite": "2026-10-02"
-    },
-    {
-      "fuente": "notion",
-      "id_externo": "tarea-p2-07",
-      "autor": "Elena Ríos",
-      "fecha": "2026-09-26T15:00:00Z",
-      "descripcion": "Módulo de catálogo · 7",
-      "proyecto_id": 2,
-      "estado": "Sin empezar",
-      "fecha_limite": "2026-10-03"
-    },
-    {
-      "fuente": "notion",
-      "id_externo": "tarea-p2-02",
-      "autor": "Carlos León",
-      "fecha": "2026-09-25T15:00:00Z",
-      "descripcion": "Módulo de catálogo · 2",
-      "proyecto_id": 2,
-      "estado": "Listo",
-      "fecha_limite": "2026-10-01"
     },
     {
       "fuente": "drive",
@@ -173,16 +103,6 @@
       "fecha": "2026-09-25T09:00:00Z",
       "descripcion": "Documentar ejecución de pruebas",
       "proyecto_id": 2
-    },
-    {
-      "fuente": "notion",
-      "id_externo": "tarea-p2-01",
-      "autor": "Elena Ríos",
-      "fecha": "2026-09-24T15:00:00Z",
-      "descripcion": "Módulo de catálogo · 1",
-      "proyecto_id": 2,
-      "estado": "Listo",
-      "fecha_limite": "2026-09-30"
     },
     {
       "fuente": "github",
@@ -255,57 +175,12 @@
     }
   ],
   "indicadores": {
-    "I1": 37.5,
-    "I2": 62.5,
-    "I3": 2,
+    "I1": null,
+    "I2": null,
+    "I3": 0,
     "I4": 7
   },
   "alertas": [
-    {
-      "regla": "R1",
-      "fuente": "notion",
-      "evidencia_ids": [
-        "tarea-p2-04"
-      ],
-      "explicacion": "Regla R1: Tarea no completada con fecha limite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-12T23:59:59-05:00. Referencias de evidencia: tarea-p2-04.",
-      "origen_explicacion": "plantilla"
-    },
-    {
-      "regla": "R1",
-      "fuente": "notion",
-      "evidencia_ids": [
-        "tarea-p2-07"
-      ],
-      "explicacion": "Regla R1: Tarea no completada con fecha limite anterior al corte. Fuente: notion. Fecha de corte: 2026-10-12T23:59:59-05:00. Referencias de evidencia: tarea-p2-07.",
-      "origen_explicacion": "plantilla"
-    },
-    {
-      "regla": "R2",
-      "fuente": "notion",
-      "evidencia_ids": [
-        "tarea-p2-06"
-      ],
-      "explicacion": "Regla R2: Tarea en curso sin ediciones durante mas de 7 dias. Fuente: notion. Fecha de corte: 2026-10-12T23:59:59-05:00. Referencias de evidencia: tarea-p2-06.",
-      "origen_explicacion": "plantilla"
-    },
-    {
-      "regla": "R2",
-      "fuente": "notion",
-      "evidencia_ids": [
-        "tarea-p2-05"
-      ],
-      "explicacion": "Regla R2: Tarea en curso sin ediciones durante mas de 7 dias. Fuente: notion. Fecha de corte: 2026-10-12T23:59:59-05:00. Referencias de evidencia: tarea-p2-05.",
-      "origen_explicacion": "plantilla"
-    },
-    {
-      "regla": "R2",
-      "fuente": "notion",
-      "evidencia_ids": [
-        "tarea-p2-04"
-      ],
-      "explicacion": "Regla R2: Tarea en curso sin ediciones durante mas de 7 dias. Fuente: notion. Fecha de corte: 2026-10-12T23:59:59-05:00. Referencias de evidencia: tarea-p2-04.",
-      "origen_explicacion": "plantilla"
-    },
     {
       "regla": "R3",
       "fuente": "github",
@@ -325,5 +200,19 @@
       "origen_explicacion": "plantilla"
     }
   ],
+  "estabilidad": {
+    "github": {
+      "intentos": 1,
+      "duracion_ms": 3.1
+    },
+    "notion": {
+      "intentos": 2,
+      "duracion_ms": 2012.1
+    },
+    "drive": {
+      "intentos": 1,
+      "duracion_ms": 7.3
+    }
+  },
   "respaldos_plantilla": []
 }
