@@ -1,27 +1,25 @@
 sequenceDiagram
   autonumber
   actor D as Docente
-  participant UI as SPA React<br/>(Formulario.jsx)
-  participant RN as API · evidencias/rutas_notion.py
-  participant V as notion_verificacion.py
-  participant N as Notion API
-  participant RP as API · proyectos/rutas.py
-  participant SP as ServicioProyectos
-  participant B as PostgreSQL
-  D->>UI: Completa datos, integrantes y enlaces
-  D->>UI: Pulsa «Verificar acceso»
-  UI->>RN: POST /fuentes/notion/verificar (JWT)
-  RN->>V: verificar_enlace(url)
-  V->>N: GET /databases/{id} o /blocks/{id}/children
-  N-->>V: base o página con base hija
-  V-->>RN: columnas detectadas y número de tareas
-  RN-->>UI: resultado de la verificación
-  D->>UI: Pulsa «Guardar»
-  UI->>RP: POST /proyectos (JWT)
-  RP->>SP: registrar(datos, docente_id)
-  SP->>SP: valida fechas y fuentes obligatorias
-  SP->>B: INSERT proyecto, integrantes y fuentes
-  B-->>SP: id del proyecto
-  SP-->>RP: proyecto creado
-  RP-->>UI: 201 Created
+  participant UI as Interfaz web
+  participant V as Verificador de fuentes
+  participant NO as Notion
+  participant GH as GitHub
+  participant P as Gestión de proyectos
+  D->>UI: Completa los datos, los integrantes y los enlaces de las fuentes
+  D->>UI: Pulsa «Verificar acceso a Notion»
+  UI->>V: Verificar el enlace de Notion
+  V->>NO: Lee la base de tareas o la página del grupo
+  NO-->>V: Base de tareas
+  V-->>UI: Columnas detectadas y número de tareas
+  D->>UI: Pulsa «Verificar acceso a GitHub»
+  UI->>V: Verificar el repositorio
+  V->>GH: Consulta el repositorio
+  GH-->>V: Repositorio encontrado
+  V-->>UI: Resultado de la verificación
+  D->>UI: Pulsa «Guardar proyecto»
+  UI->>UI: Valida campos obligatorios, fechas y enlaces
+  UI->>P: Registrar el proyecto
+  P->>P: Valida las fuentes y guarda el proyecto con sus integrantes
+  P-->>UI: Proyecto registrado
   UI-->>D: Tarjeta del proyecto en «Mis proyectos»

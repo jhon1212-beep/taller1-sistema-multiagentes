@@ -1,48 +1,47 @@
 sequenceDiagram
   autonumber
   actor D as Docente
-  participant UI as SPA React<br/>(DashboardApi.jsx)
-  participant R as API · supervision/rutas.py
-  participant S as SupervisionService<br/>(service.py)
-  participant G as Grafo LangGraph<br/>(supervisor.py)
-  participant A as Agentes GitHub · Notion · Drive<br/>(evidencias/adaptadores)
-  participant X as APIs externas
-  participant M as Motor I1–I4 · R1–R5<br/>(motor_indicadores.py)
-  participant E as Explicador resiliente<br/>(pseudonymizer + gemini/plantilla)
-  participant Q as Repositorio SQL<br/>(adaptadores/sql.py)
-  participant B as PostgreSQL
-  D->>UI: Elige fecha de corte y pulsa «Ejecutar supervisión»
-  UI->>R: POST /proyectos/{id}/consolidacion (JWT)
-  R->>R: docente_actual() valida el token y owned_project()
-  R->>S: run_cutoff(id, referencias, fecha_corte)
-  S->>G: invoke(estado inicial)
-  par Lectura en paralelo (Send)
-    G->>A: github_agent(referencia)
-    A->>X: GET /repos/{o}/{r}/commits
-    X-->>A: commits (JSON)
+  participant UI as Interfaz web
+  participant S as Agente Supervisor
+  participant AG as Agente GitHub
+  participant AN as Agente Notion
+  participant AD as Agente Drive
+  participant GH as GitHub
+  participant NO as Notion
+  participant GD as Google Drive
+  participant M as Motor de indicadores y reglas
+  participant E as Generador de explicaciones
+  participant GE as Gemini
+  D->>UI: Elige la fecha de corte y pulsa «Ejecutar supervisión»
+  UI->>S: Solicita el corte del proyecto
+  S->>S: Comprueba que el proyecto sea del docente y esté activo
+  par Lectura en paralelo
+    S->>AG: Leer la actividad del repositorio
+    AG->>GH: Consulta los commits
+    GH-->>AG: Commits
+    AG-->>S: Evidencias de GitHub
   and
-    G->>A: notion_agent(referencia)
-    A->>X: POST /data_sources/{id}/query
-    X-->>A: tareas (JSON)
+    S->>AN: Leer las tareas
+    AN->>NO: Consulta la base de tareas
+    NO-->>AN: Tareas
+    AN-->>S: Evidencias de Notion
   and
-    G->>A: drive_agent(referencia)
-    A->>X: GET /drive/v3/files
-    X-->>A: archivos (JSON)
+    S->>AD: Leer los documentos
+    AD->>GD: Consulta la carpeta del proyecto
+    GD-->>AD: Documentos
+    AD-->>S: Evidencias de Drive
   end
-  A-->>G: evidencias normalizadas y estado por fuente
-  G->>G: consolidate(): deduplicar y ordenar
-  G->>M: calcular(evidencias, fecha_corte)
-  M-->>G: indicadores y alertas
-  G->>E: generar_lote(alertas seudonimizadas)
-  alt Gemini responde
-    E-->>G: N explicaciones (origen = gemini)
-  else 429, 503 o tiempo agotado
-    E-->>G: N explicaciones (origen = plantilla)
+  S->>S: Consolida, quita duplicados y descarta la evidencia posterior al corte
+  S->>M: Calcular I1–I4 y evaluar las reglas R1–R6
+  M-->>S: Indicadores y alertas
+  S->>E: Explicar las alertas (con nombres seudonimizados)
+  alt Gemini disponible
+    E->>GE: Solicita las explicaciones en una sola petición
+    GE-->>E: Explicaciones
+  else Límite de uso o error
+    E->>E: Redacta las explicaciones con la plantilla
   end
-  G-->>S: estado final
-  S->>Q: guardar(evidencias, indicadores, alertas)
-  Q->>B: INSERT / UPSERT en una transacción
-  B-->>Q: OK
-  S-->>R: consolidado del corte
-  R-->>UI: 200 OK (JSON)
-  UI-->>D: Indicadores, alertas y estado de las fuentes
+  E-->>S: Explicación de cada alerta
+  S->>S: Guarda el corte con su evidencia
+  S-->>UI: Indicadores, alertas y estado de las fuentes
+  UI-->>D: Muestra el Dashboard del corte
