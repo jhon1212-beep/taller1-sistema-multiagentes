@@ -1,21 +1,14 @@
 sequenceDiagram
   autonumber
   actor D as Docente
-  participant UI as SPA React<br/>(Detalle.jsx)
-  participant RV as API · validacion/rutas.py
-  participant SV as ServicioValidacion
-  participant AD as Adaptador local o GitHub Actions
-  participant W as URL pública del equipo
-  participant B as PostgreSQL
+  participant UI as Interfaz web
+  participant AV as Agente de Validación
+  participant W as Aplicación del equipo
   D->>UI: Pulsa «Ejecutar validación»
-  UI->>RV: POST /validaciones (JWT)
-  RV->>SV: validar(proyecto)
-  SV->>AD: ejecutar(url_publica, elemento)
-  AD->>W: Playwright abre la página
-  W-->>AD: HTML renderizado
-  AD->>AD: busca el selector esperado
-  AD-->>SV: PASS o FAIL, duración y run_id
-  SV->>B: INSERT validacion
-  SV-->>RV: resultado
-  RV-->>UI: 201 Created
-  UI-->>D: Resultado PASS/FAIL con hora de Lima
+  UI->>AV: Validar la aplicación del proyecto
+  AV->>W: Abre la URL pública en un navegador
+  W-->>AV: Página cargada
+  AV->>AV: Busca el elemento esperado
+  AV->>AV: Registra PASS o FAIL con la duración y, si falla, la captura
+  AV-->>UI: Resultado de la validación
+  UI-->>D: PASS o FAIL con la hora de Lima
