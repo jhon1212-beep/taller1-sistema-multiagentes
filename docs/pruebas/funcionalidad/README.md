@@ -2,6 +2,8 @@
 
 **Alcance:** CP-01 a CP-19. **Responsable:** Jhon Xavier Chavez Canaquiri.
 
+> **Plan por caso de uso (18/12/2026):** la misma funcionalidad, presentada con la plantilla del curso en 60 casos paso a paso, ejecutados en la interfaz y la API: [plan_pruebas/](plan_pruebas/README.md) (60 de 60 en PASE).
+
 ## Escenarios
 
 | ID | Escenario | Verificaciones | Estado | Carpeta |

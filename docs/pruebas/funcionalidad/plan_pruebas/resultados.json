@@ -1,0 +1,1463 @@
+{
+ "fecha": "2026-12-18T07:00:50.533Z",
+ "resultados": [
+  {
+   "id": "1.1",
+   "grupo": "1",
+   "grupoNombre": "Autenticación",
+   "area": "Seguridad",
+   "nombre": "Inicio de sesión con credenciales válidas",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir la aplicación",
+     "esperado": "Se muestra el formulario de ingreso y el aviso «Conectado al servidor.»",
+     "obtenido": "Formulario visible con «Conectado al servidor.»",
+     "ok": true
+    },
+    {
+     "datos": "Correo «docente.demo@upao.edu.pe» y su contraseña",
+     "esperado": null,
+     "obtenido": "Datos ingresados",
+     "ok": true
+    },
+    {
+     "datos": "Clic en «Ingresar»",
+     "esperado": "Se abre «Mis proyectos» con los proyectos del docente",
+     "obtenido": "Se abrió «Mis proyectos» con 4 proyectos",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/1.1.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "1.2",
+   "grupo": "1",
+   "grupoNombre": "Autenticación",
+   "area": "Seguridad",
+   "nombre": "Inicio de sesión con contraseña incorrecta",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir la aplicación",
+     "esperado": null,
+     "obtenido": "Formulario visible",
+     "ok": true
+    },
+    {
+     "datos": "Correo «docente.demo@upao.edu.pe» y contraseña «Incorrecta-2026»",
+     "esperado": null,
+     "obtenido": "Datos ingresados",
+     "ok": true
+    },
+    {
+     "datos": "Clic en «Ingresar»",
+     "esperado": "Mensaje «Correo o contraseña incorrectos.» y no inicia sesión",
+     "obtenido": "Mensaje: «Correo o contraseña incorrectos.»; sigue en el ingreso",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/1.2.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "1.3",
+   "grupo": "1",
+   "grupoNombre": "Autenticación",
+   "area": "Seguridad",
+   "nombre": "Inicio de sesión con un correo no registrado",
+   "severidad": 3,
+   "rol": "Sin sesión",
+   "acceso": "noexiste@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Correo «noexiste@upao.edu.pe» y contraseña «Cualquiera-2026»; clic en «Ingresar»",
+     "esperado": "El mismo mensaje genérico, sin revelar si el correo existe",
+     "obtenido": "Mensaje: «Correo o contraseña incorrectos.»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/1.3.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "1.4",
+   "grupo": "1",
+   "grupoNombre": "Autenticación",
+   "area": "Seguridad",
+   "nombre": "Campos obligatorios en el formulario de ingreso",
+   "severidad": 2,
+   "rol": "Sin sesión",
+   "acceso": "—",
+   "pasos": [
+    {
+     "datos": "Abrir la aplicación y pulsar «Ingresar» con los dos campos vacíos",
+     "esperado": "No envía el formulario y pide completar los campos",
+     "obtenido": "Mensaje: «Completa el correo y la contraseña para continuar.»; no se envió",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/1.4.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "1.5",
+   "grupo": "1",
+   "grupoNombre": "Autenticación",
+   "area": "Seguridad",
+   "nombre": "Cierre de sesión",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Iniciar sesión con la cuenta del docente",
+     "esperado": null,
+     "obtenido": "Sesión iniciada",
+     "ok": true
+    },
+    {
+     "datos": "Clic en «Cerrar sesión» en la barra lateral",
+     "esperado": "Vuelve al formulario de ingreso",
+     "obtenido": "Se mostró el formulario de ingreso",
+     "ok": true
+    },
+    {
+     "datos": "Escribir en la barra de direcciones la ruta #proyectos",
+     "esperado": "No muestra los proyectos sin una nueva sesión",
+     "obtenido": "No se muestran proyectos; sigue el formulario de ingreso",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/1.5.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "1.6",
+   "grupo": "1",
+   "grupoNombre": "Autenticación",
+   "area": "Seguridad",
+   "nombre": "La sesión se mantiene al recargar la página",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Iniciar sesión",
+     "esperado": null,
+     "obtenido": "Sesión iniciada",
+     "ok": true
+    },
+    {
+     "datos": "Recargar la página (F5)",
+     "esperado": "Sigue en «Mis proyectos» con los mismos proyectos",
+     "obtenido": "Sigue en «Mis proyectos» con 4 proyectos",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/1.6.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "1.7",
+   "grupo": "1",
+   "grupoNombre": "Autenticación",
+   "area": "Seguridad",
+   "nombre": "La API rechaza solicitudes sin sesión",
+   "severidad": 4,
+   "rol": "Sin sesión",
+   "acceso": "—",
+   "pasos": [
+    {
+     "datos": "GET /proyectos sin el encabezado Authorization",
+     "esperado": "HTTP 401",
+     "obtenido": "HTTP 401",
+     "ok": true
+    },
+    {
+     "datos": "GET /proyectos con un token alterado («Bearer abc.def.ghi»)",
+     "esperado": "HTTP 401",
+     "obtenido": "HTTP 401",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/1.7.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "2.1",
+   "grupo": "2",
+   "grupoNombre": "Cuenta del docente",
+   "area": "Seguridad",
+   "nombre": "Campos incompletos al cambiar la contraseña",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir «Cambiar contraseña» y enviar con los tres campos vacíos",
+     "esperado": "Pide completar los tres campos",
+     "obtenido": "Mensaje: «Completa los tres campos.»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/2.1.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "2.2",
+   "grupo": "2",
+   "grupoNombre": "Cuenta del docente",
+   "area": "Seguridad",
+   "nombre": "Contraseña nueva con menos de 8 caracteres",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Actual: la vigente; nueva y repetición: «Corta1»",
+     "esperado": "Rechaza: debe tener al menos 8 caracteres",
+     "obtenido": "Mensaje: «La contraseña nueva debe tener al menos 8 caracteres.»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/2.2.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "2.3",
+   "grupo": "2",
+   "grupoNombre": "Cuenta del docente",
+   "area": "Seguridad",
+   "nombre": "La repetición no coincide con la contraseña nueva",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Nueva «Nueva-Clave-2026», repetición «Otra-Clave-2026»",
+     "esperado": "Rechaza: no coinciden",
+     "obtenido": "Mensaje: «La contraseña nueva y su repetición no coinciden.»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/2.3.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "2.4",
+   "grupo": "2",
+   "grupoNombre": "Cuenta del docente",
+   "area": "Seguridad",
+   "nombre": "La contraseña nueva es igual a la actual",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Nueva y repetición iguales a la contraseña vigente",
+     "esperado": "Rechaza: debe ser distinta de la actual",
+     "obtenido": "Mensaje: «La contraseña nueva debe ser distinta de la actual.»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/2.4.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "2.5",
+   "grupo": "2",
+   "grupoNombre": "Cuenta del docente",
+   "area": "Seguridad",
+   "nombre": "Contraseña actual incorrecta",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Actual «Equivocada-2026», nueva y repetición «Nueva-Clave-2026»",
+     "esperado": "El servidor rechaza el cambio y la contraseña no cambia",
+     "obtenido": "Mensaje: «La contraseña actual no es correcta.»; la contraseña vigente sigue funcionando (HTTP 200)",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/2.5.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "2.6",
+   "grupo": "2",
+   "grupoNombre": "Cuenta del docente",
+   "area": "Seguridad",
+   "nombre": "Cambio de contraseña correcto",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Actual: la vigente; nueva y repetición «Nueva-Clave-2026»",
+     "esperado": "Confirma el cambio",
+     "obtenido": "Se mostró la confirmación del cambio",
+     "ok": true
+    },
+    {
+     "datos": "Iniciar sesión por la API con la contraseña anterior y con la nueva",
+     "esperado": "La anterior se rechaza (401) y la nueva entra (200)",
+     "obtenido": "Anterior: HTTP 401; nueva: HTTP 200",
+     "ok": true
+    },
+    {
+     "datos": "Restaurar la contraseña original desde la misma pantalla",
+     "esperado": "Confirma el cambio",
+     "obtenido": "Contraseña original restaurada (HTTP 200)",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/2.6.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "3.1",
+   "grupo": "3",
+   "grupoNombre": "Mis proyectos",
+   "area": "Proyectos",
+   "nombre": "Lista de proyectos con su resumen",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir «Mis proyectos»",
+     "esperado": "Cada proyecto activo aparece en una tarjeta y arriba hay un resumen",
+     "obtenido": "4 tarjetas (Seguimiento académico, Biblioteca digital, G12 · Agentes de seguimiento, Proyecto de prueba 401800); resumen visible",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/3.1.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "3.2",
+   "grupo": "3",
+   "grupoNombre": "Mis proyectos",
+   "area": "Proyectos",
+   "nombre": "Búsqueda por nombre del proyecto",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Escribir «Biblioteca» en el buscador",
+     "esperado": "Solo queda «Biblioteca digital»",
+     "obtenido": "1 tarjeta: Biblioteca digital",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/3.2.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "3.3",
+   "grupo": "3",
+   "grupoNombre": "Mis proyectos",
+   "area": "Proyectos",
+   "nombre": "Búsqueda por nombre de un integrante",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Escribir «Ana Torres» en el buscador",
+     "esperado": "Solo queda el proyecto donde participa",
+     "obtenido": "1 tarjeta: Seguimiento académico",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/3.3.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "3.4",
+   "grupo": "3",
+   "grupoNombre": "Mis proyectos",
+   "area": "Proyectos",
+   "nombre": "Búsqueda sin coincidencias",
+   "severidad": 1,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Escribir «zzzz» en el buscador",
+     "esperado": "Mensaje «Ningún proyecto coincide con la búsqueda»",
+     "obtenido": "0 tarjetas; mensaje visible",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/3.4.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "3.5",
+   "grupo": "3",
+   "grupoNombre": "Mis proyectos",
+   "area": "Proyectos",
+   "nombre": "Cambio entre vista de tarjetas y de lista",
+   "severidad": 1,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Clic en «Ver como lista»",
+     "esperado": "Los proyectos se muestran en una tabla",
+     "obtenido": "Tabla con 4 filas",
+     "ok": true
+    },
+    {
+     "datos": "Clic en «Ver como tarjetas»",
+     "esperado": "Vuelven las tarjetas",
+     "obtenido": "4 tarjetas",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/3.5.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "3.6",
+   "grupo": "3",
+   "grupoNombre": "Mis proyectos",
+   "area": "Proyectos",
+   "nombre": "Proyecto sin cortes de supervisión",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Revisar la tarjeta de «G12 · Agentes de seguimiento», que no tiene cortes",
+     "esperado": "Indica que aún no tiene supervisión",
+     "obtenido": "Tarjeta: «Activo Taller Integrador 1 G12 · Agentes de seguimiento Chávez Canaquiri Jhon Xavier, Reyes Guerrero Luis Benjamin, Mondragón Tirado Henry Alain, Castro Mendez »",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/3.6.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "3.7",
+   "grupo": "3",
+   "grupoNombre": "Mis proyectos",
+   "area": "Proyectos",
+   "nombre": "Desactivar y reactivar un proyecto",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "En la tarjeta «Proyecto de prueba 103729», clic en «Desactivar» y confirmar con «Sí, desactivar»",
+     "esperado": "El proyecto deja de aparecer entre los activos",
+     "obtenido": "Ya no aparece entre los activos",
+     "ok": true
+    },
+    {
+     "datos": "En «Mostrar», elegir «Todos los proyectos»",
+     "esperado": "Aparece el proyecto marcado como desactivado",
+     "obtenido": "Tarjeta visible: «Inactivo Taller Integrador 1 Proyecto de prueba 103729 Integrante Uno 21/09/2026 → 04/12/2026 GitHub Notion Sin supervis»",
+     "ok": true
+    },
+    {
+     "datos": "Clic en «Reactivar»",
+     "esperado": "El proyecto vuelve a estar activo",
+     "obtenido": "Aparece de nuevo entre los activos",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/3.7.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "4.1",
+   "grupo": "4",
+   "grupoNombre": "Registro y edición de proyectos",
+   "area": "Proyectos",
+   "nombre": "Guardar el formulario vacío",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Clic en «Registrar proyecto» y luego en «Guardar proyecto» sin llenar nada",
+     "esperado": "Indica los campos obligatorios y no guarda",
+     "obtenido": "Mensaje: «El nombre del proyecto es obligatorio. Completa todos los campos obligatorios. Registra al menos un integrante.»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/4.1.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "4.2",
+   "grupo": "4",
+   "grupoNombre": "Registro y edición de proyectos",
+   "area": "Proyectos",
+   "nombre": "Fecha de fin anterior a la fecha de inicio",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Datos válidos, pero inicio 2026-12-04 y fin 2026-09-21; clic en «Guardar proyecto»",
+     "esperado": "Rechaza: la fecha de fin debe ser igual o posterior a la de inicio",
+     "obtenido": "Mensaje: «La fecha de fin debe ser igual o posterior a la fecha de inicio.»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/4.2.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "4.3",
+   "grupo": "4",
+   "grupoNombre": "Registro y edición de proyectos",
+   "area": "Proyectos",
+   "nombre": "Enlace con formato no válido",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Repositorio de GitHub «repositorio-sin-url»; clic en «Guardar proyecto»",
+     "esperado": "Rechaza: deben ser direcciones HTTP o HTTPS válidas",
+     "obtenido": "Mensaje: «Las referencias de fuentes y la URL pública deben ser direcciones HTTP o HTTPS válidas.»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/4.3.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "4.4",
+   "grupo": "4",
+   "grupoNombre": "Registro y edición de proyectos",
+   "area": "Proyectos",
+   "nombre": "Enlace de otro servicio en el campo de GitHub",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Repositorio de GitHub «https://drive.google.com/drive/folders/abc»; clic en «Guardar proyecto»",
+     "esperado": "Rechaza: cada fuente debe ser un enlace de su servicio",
+     "obtenido": "Mensaje: «Cada fuente debe ser un enlace de su servicio: github.com/usuario/repositorio, una página de Notion y una carpeta de drive.google.com.»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/4.4.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "4.5",
+   "grupo": "4",
+   "grupoNombre": "Registro y edición de proyectos",
+   "area": "Proyectos",
+   "nombre": "Proyecto sin integrantes",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Datos válidos con la fila del integrante vacía; clic en «Guardar proyecto»",
+     "esperado": "Rechaza: registra al menos un integrante",
+     "obtenido": "Mensaje: «Registra al menos un integrante.»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/4.5.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "4.6",
+   "grupo": "4",
+   "grupoNombre": "Registro y edición de proyectos",
+   "area": "Proyectos",
+   "nombre": "Verificar acceso a un repositorio de GitHub público",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Repositorio «https://github.com/jhon1212-beep/taller1-sistema-multiagentes»; clic en «Verificar acceso a GitHub»",
+     "esperado": "Confirma que el repositorio existe y se puede leer",
+     "obtenido": "Resultado: «Repositorio encontrado: jhon1212-beep/taller1-sistema-multiagentes»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/4.6.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "4.7",
+   "grupo": "4",
+   "grupoNombre": "Registro y edición de proyectos",
+   "area": "Proyectos",
+   "nombre": "Verificar acceso a un repositorio inexistente",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Repositorio «https://github.com/jhon1212-beep/repositorio-que-no-existe-2026»; clic en «Verificar acceso a GitHub»",
+     "esperado": "Avisa que no encuentra el repositorio",
+     "obtenido": "Resultado: «GitHub no encontró el repositorio. Revisa que el enlace sea el de la página del repositorio (github.com/usuario/repositorio). Si es privado, el token de GitHub del servidor debe tener permiso de lectura sobre él.»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/4.7.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "4.8",
+   "grupo": "4",
+   "grupoNombre": "Registro y edición de proyectos",
+   "area": "Proyectos",
+   "nombre": "Verificar GitHub sin escribir el enlace",
+   "severidad": 1,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Campo de GitHub vacío; clic en «Verificar acceso a GitHub»",
+     "esperado": "Pide pegar primero el enlace del repositorio",
+     "obtenido": "Resultado: «Pega primero el enlace del repositorio (github.com/usuario/repositorio).»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/4.8.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "4.9",
+   "grupo": "4",
+   "grupoNombre": "Registro y edición de proyectos",
+   "area": "Proyectos",
+   "nombre": "Registro de un proyecto válido",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Nombre «Registro 103729», curso, fechas 21/09–04/12/2026, un integrante, GitHub, Notion, URL pública y elemento; sin carpeta de Drive",
+     "esperado": null,
+     "obtenido": "Formulario completo",
+     "ok": true
+    },
+    {
+     "datos": "Clic en «Guardar proyecto» (y en «Guardar de todos modos» si el sistema no puede leer el Notion de ejemplo)",
+     "esperado": "Vuelve a «Mis proyectos» y el proyecto aparece en la lista",
+     "obtenido": "Aviso previo: «El servidor no tiene configurada ninguna integración de Notion.». El proyecto aparece en «Mis proyectos»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/4.9.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "4.10",
+   "grupo": "4",
+   "grupoNombre": "Registro y edición de proyectos",
+   "area": "Proyectos",
+   "nombre": "Edición de un proyecto",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "En «Registro 103729», clic en «Editar» y cambiar el curso a «Taller Integrador 1 - Sección B»",
+     "esperado": null,
+     "obtenido": "Curso cambiado en el formulario",
+     "ok": true
+    },
+    {
+     "datos": "Clic en «Guardar proyecto»",
+     "esperado": "El cambio se guarda y se ve en la tarjeta",
+     "obtenido": "Tarjeta: «Activo Taller Integrador 1 - Sección B Registro 103729 Integrante Uno 21/09/2026 → 04/12/2026 GitHub Notion Sin supervisión todavía. En el Dashboard e»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/4.10.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "4.11",
+   "grupo": "4",
+   "grupoNombre": "Registro y edición de proyectos",
+   "area": "Proyectos",
+   "nombre": "Cancelar el registro",
+   "severidad": 1,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir «Registrar proyecto», escribir el nombre «No debe guardarse» y pulsar «Cancelar»",
+     "esperado": "Vuelve a la lista sin crear el proyecto",
+     "obtenido": "Volvió a «Mis proyectos»; no se creó ningún proyecto",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/4.11.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "5.1",
+   "grupo": "5",
+   "grupoNombre": "Fuentes de evidencia del proyecto",
+   "area": "Evidencias",
+   "nombre": "Resumen del proyecto con las cifras de la evidencia",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Clic en «Ver proyecto» de «Seguimiento académico»",
+     "esperado": "Pestaña Resumen con commits, tareas terminadas, documentos y fuentes",
+     "obtenido": "Commits guardados: ? 20; Tareas terminadas: ? 8 / 20; Documentos guardados: ? 10; Fuentes previstas: ? 3",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/5.1.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "5.2",
+   "grupo": "5",
+   "grupoNombre": "Fuentes de evidencia del proyecto",
+   "area": "Evidencias",
+   "nombre": "Commits leídos de GitHub",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir la pestaña «GitHub»",
+     "esperado": "Lista de commits con autor, fecha, mensaje y SHA",
+     "obtenido": "20 commits; primera fila: «DP Diego Paz 12/10/2026 04:00 · hace 2 meses Añadir estados de integración 1e7e027 —»",
+     "ok": true
+    },
+    {
+     "datos": "Escribir «Ana» en «Buscar por mensaje, autor o SHA…»",
+     "esperado": "Solo quedan los commits que coinciden",
+     "obtenido": "20 → 5 commits; primero: «AT Ana Torres 09/10/2026 01:00 · hace 2 meses Mostrar tareas por proyecto 223218f —»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "Los commits del dataset TA-017 no traen URL, por eso la columna del enlace muestra «—». El botón para abrir el commit en GitHub se comprobó con datos que sí la traen en CP-API7 (e2e-api/conectado.spec.js).",
+   "captura": "capturas/5.2.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "5.3",
+   "grupo": "5",
+   "grupoNombre": "Fuentes de evidencia del proyecto",
+   "area": "Evidencias",
+   "nombre": "Tareas leídas de Notion",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir la pestaña «Notion»",
+     "esperado": "Lista de tareas con responsable, estado y fecha límite",
+     "obtenido": "20 tareas; columnas: Tarea Responsable Estado Fecha límite Notion ",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/5.3.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "5.4",
+   "grupo": "5",
+   "grupoNombre": "Fuentes de evidencia del proyecto",
+   "area": "Evidencias",
+   "nombre": "Documentos leídos de Google Drive",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir la pestaña «Google Drive»",
+     "esperado": "Lista de documentos con tipo y fecha de modificación",
+     "obtenido": "10 documentos en la tabla",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/5.4.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "5.5",
+   "grupo": "5",
+   "grupoNombre": "Fuentes de evidencia del proyecto",
+   "area": "Evidencias",
+   "nombre": "Proyecto sin carpeta de Google Drive",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir «Registro 103729» (registrado sin Drive) y revisar el Resumen",
+     "esperado": "Drive figura como no configurada y no hay error",
+     "obtenido": "«Drive: No configurada (opcional)» visible; Fuentes previstas 2",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/5.5.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "6.1",
+   "grupo": "6",
+   "grupoNombre": "Aporte de los integrantes",
+   "area": "Evidencias",
+   "nombre": "Avance por integrante",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir «Seguimiento académico» y la pestaña «Integrantes» (vista «Avance»)",
+     "esperado": "Una fila por integrante con avance, tareas verificadas, puntos, horas y aporte",
+     "obtenido": "4 integrantes (Ana Torres, Luis Vega, Marta Ruiz, Diego Paz); fila: «AT Ana Torres GitHub: Ana Torres 3 tareas vencidas 40 % 2 de 5 listas 0 de 2 — — 26.5 % 5 commits · 3 do»",
+     "ok": true
+    },
+    {
+     "datos": "En el selector «Integrante», elegir «Ana Torres»",
+     "esperado": "Solo se muestra el detalle de esa integrante",
+     "obtenido": "Se muestra Ana Torres: sí; otros integrantes en la vista: ninguno",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/6.1.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "6.2",
+   "grupo": "6",
+   "grupoNombre": "Aporte de los integrantes",
+   "area": "Evidencias",
+   "nombre": "Verificación de tareas en «Listo» contra los commits",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Volver a «Todos» y abrir la vista «Verificación»",
+     "esperado": "Cada tarea en «Listo» indica si la respaldan commits de su responsable",
+     "obtenido": "«0 de 8 tareas en «Listo» tienen evidencia de su responsable.» Clasificación: Todos, Sin evidencia (0), Subida por otro integrante (0), Solo en un merge (0), Sin responsable en Notion (0), Sin código (8), Respaldada con documento (0), Hecha por el responsable (0)",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/6.2.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "6.3",
+   "grupo": "6",
+   "grupoNombre": "Aporte de los integrantes",
+   "area": "Evidencias",
+   "nombre": "Historia semanal por integrante",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir la vista «Historia semanal»",
+     "esperado": "Semana a semana: lo planificado frente a lo hecho",
+     "obtenido": "Historia semanal de Ana Torres: «Historia de Ana Torres ? Lo que planificó frente a lo que subió, de la semana más reciente a la primera. Semana 5 19–25 oct Planificó 2 tareas y terminó 0. En curso Listado de commits · 13 Sin empezar»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/6.3.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "6.4",
+   "grupo": "6",
+   "grupoNombre": "Aporte de los integrantes",
+   "area": "Evidencias",
+   "nombre": "Pull requests frente a su código",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir «G12 · Agentes de seguimiento» → «Integrantes» → «Pull requests»",
+     "esperado": "Cada pull request indica si el código es de quien lo abrió y si menciona una tarea",
+     "obtenido": "«6 de 30 pull requests traen código de quien los abrió.» Clasificación: Todos, Respaldado por su código (6), Código de otro integrante (0), Sin cambios (3), No menciona tarea (20), Solo documentación (1)",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/6.4.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "7.1",
+   "grupo": "7",
+   "grupoNombre": "Supervisión y cálculo de indicadores",
+   "area": "Supervisión",
+   "nombre": "Ejecutar la supervisión de un proyecto con fecha de corte",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir «Seguimiento académico» → «Ver Dashboard»; fecha de corte 12/10/2026; clic en «Ejecutar supervisión»",
+     "esperado": "Se guarda el corte y se muestran I1–I4 con el estado de las fuentes",
+     "obtenido": "Traza: «Supervisor: corte 2026-10-12T23:59:59-05:00 iniciado GitHub: 20 evidencias · OK Notion: 20 evidencias · OK Google Drive: 10 evidencias · OK Motor de reglas: I1 40 % · I2 60 % · I3 4 · I4 0 Explicación»",
+     "ok": true
+    },
+    {
+     "datos": "Comparar I1–I4 con el oráculo del dataset TA-017 (40 %, 60 %, 4 y 0)",
+     "esperado": "I1 = 40 %, I2 = 60 %, I3 = 4, I4 = 0",
+     "obtenido": "I1 = 40, I2 = 60, I3 = 4, I4 = 0",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/7.1.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "7.2",
+   "grupo": "7",
+   "grupoNombre": "Supervisión y cálculo de indicadores",
+   "area": "Supervisión",
+   "nombre": "Indicadores de un proyecto estancado",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir «Biblioteca digital» → «Ver Dashboard»; corte 12/10/2026; «Ejecutar supervisión»",
+     "esperado": "I1 = 37,5 %, I2 = 62,5 %, I3 = 2, I4 = 7 (oráculo)",
+     "obtenido": "I1 = 37,5, I2 = 62,5, I3 = 2, I4 = 7",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/7.2.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "7.3",
+   "grupo": "7",
+   "grupoNombre": "Supervisión y cálculo de indicadores",
+   "area": "Supervisión",
+   "nombre": "Ayuda de un indicador",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Clic en el botón «?» de I1 («Cómo se calcula: I1»)",
+     "esperado": "Muestra la fórmula y las cifras del proyecto",
+     "obtenido": "«I1 = tareas en estado «Listo» ÷ total de tareas × 100 Valor guardado en el corte: 37,5 %. Fecha de corte: 12/10/2026 · 23:59 (hora de Lima)»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/7.3.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "7.4",
+   "grupo": "7",
+   "grupoNombre": "Supervisión y cálculo de indicadores",
+   "area": "Supervisión",
+   "nombre": "Estado de las fuentes en el corte",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Revisar el bloque del estado de las fuentes en el Dashboard",
+     "esperado": "GitHub, Notion y Drive aparecen como disponibles",
+     "obtenido": "GitHub, Notion o Drive Estado de las fuentes · 3 de 3 disponible; GitHub Disponible; Notion Disponible",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/7.4.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "7.5",
+   "grupo": "7",
+   "grupoNombre": "Supervisión y cálculo de indicadores",
+   "area": "Supervisión",
+   "nombre": "Repetir el corte del mismo día no duplica el historial",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "En «Biblioteca digital», ejecutar otra vez la supervisión con corte 12/10/2026",
+     "esperado": "El historial sigue con un solo corte de esa fecha",
+     "obtenido": "Cortes del 12/10/2026 en el historial: 1; total de cortes: 2",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/7.5.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "7.6",
+   "grupo": "7",
+   "grupoNombre": "Supervisión y cálculo de indicadores",
+   "area": "Supervisión",
+   "nombre": "Un proyecto desactivado no admite cortes",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Desactivar «Proyecto de prueba 103729» y pedir un corte por la API (POST /proyectos/{id}/consolidacion)",
+     "esperado": "La API rechaza el corte",
+     "obtenido": "HTTP 409: {\"detail\":\"El proyecto está desactivado.\"}",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/7.6.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "8.1",
+   "grupo": "8",
+   "grupoNombre": "Alertas y su evidencia",
+   "area": "Supervisión",
+   "nombre": "Alertas del corte con su conteo por regla",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "En el Dashboard de «Seguimiento académico» con corte 12/10/2026, revisar la sección Alertas",
+     "esperado": "6 alertas: R1 (4) y R2 (2), igual que el oráculo",
+     "obtenido": "Alertas · 6; filtros: Todas (6), R1 (4), R2 (2), R3 (0), R4 (0), R5 (0), R6 (0)",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/8.1.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "8.2",
+   "grupo": "8",
+   "grupoNombre": "Alertas y su evidencia",
+   "area": "Supervisión",
+   "nombre": "Filtro de alertas por regla",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Clic en el filtro «R1 (4)»",
+     "esperado": "Solo se listan las 4 alertas R1",
+     "obtenido": "4 alertas R1 y 0 de otras reglas",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/8.2.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "8.3",
+   "grupo": "8",
+   "grupoNombre": "Alertas y su evidencia",
+   "area": "Supervisión",
+   "nombre": "Detalle de una alerta con explicación y evidencia",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Clic en «Ver detalle y evidencia» de la primera alerta R1",
+     "esperado": "Muestra por qué se generó, la regla, la explicación y la evidencia de origen",
+     "obtenido": "¿Por qué se generó?: sí; Regla R1: sí; explicación: Explicación: plantilla; evidencia de origen: sí",
+     "ok": true
+    },
+    {
+     "datos": "Leer el aviso al pie del detalle",
+     "esperado": "Indica que la alerta no asigna notas",
+     "obtenido": "Aviso «… no asigna notas …» visible",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/8.3.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "8.4",
+   "grupo": "8",
+   "grupoNombre": "Alertas y su evidencia",
+   "area": "Supervisión",
+   "nombre": "Navegar entre las alertas del corte",
+   "severidad": 1,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Clic en «Alerta siguiente»",
+     "esperado": "Se abre otra alerta del mismo corte",
+     "obtenido": "Antes: «Tarea: Registro de proyecto»; después: «Tarea: Consulta de tareas»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/8.4.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "8.5",
+   "grupo": "8",
+   "grupoNombre": "Alertas y su evidencia",
+   "area": "Supervisión",
+   "nombre": "Marcar una alerta como revisada",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Clic en «Marcar revisada»",
+     "esperado": "La alerta cambia a revisada",
+     "obtenido": "Estado: «Estado de la alerta Revisada en esta sesión Regla R1 · Tarea vencida Fuente Notion Fecha de corte 12/10/2026 · 23:59 (ho»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "El estado «revisada» se guarda solo durante la sesión del navegador (declarado en el manual de usuario).",
+   "captura": "capturas/8.5.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "8.6",
+   "grupo": "8",
+   "grupoNombre": "Alertas y su evidencia",
+   "area": "Supervisión",
+   "nombre": "Alertas de inactividad en GitHub y Drive (R3 y R4)",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Dashboard de «Biblioteca digital» con corte 12/10/2026",
+     "esperado": "7 alertas: R1 (2), R2 (3), R3 (1) y R4 (1)",
+     "obtenido": "Alertas · 7; filtros: Todas (7), R1 (2), R2 (3), R3 (1), R4 (1), R5 (0), R6 (0)",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/8.6.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "9.1",
+   "grupo": "9",
+   "grupoNombre": "Historial y reporte",
+   "area": "Supervisión",
+   "nombre": "Historial de cortes del proyecto",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "En «Seguimiento académico», clic en «Historial» de la barra lateral",
+     "esperado": "Lista los cortes guardados con sus indicadores",
+     "obtenido": "Corte 06/10/2026: sí; corte 12/10/2026: sí",
+     "ok": true
+    },
+    {
+     "datos": "Revisar la sección «Comparación entre cortes»",
+     "esperado": "Muestra la evolución de I1 e I2",
+     "obtenido": "Sección visible; gráfico: «Evolución de I1 e I2 en 2 cortes. I1 pasó de 50 % a 40 % entre el primer y el último corte (-10 puntos).»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/9.1.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "9.2",
+   "grupo": "9",
+   "grupoNombre": "Historial y reporte",
+   "area": "Supervisión",
+   "nombre": "Reporte imprimible",
+   "severidad": 2,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Clic en «Imprimir reporte»",
+     "esperado": "Abre el diálogo de impresión del navegador (se puede guardar como PDF)",
+     "obtenido": "Se invocó la impresión del navegador",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "En la ejecución automática se interceptó window.print para no abrir el diálogo.",
+   "captura": "capturas/9.2.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "10.1",
+   "grupo": "10",
+   "grupoNombre": "Validación de la aplicación del equipo",
+   "area": "Validación",
+   "nombre": "Validación con la aplicación disponible (PASS)",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "En «Registro 103729» (URL http://localhost:4174/, elemento «text=Iniciar sesión»): pestaña «Validación web» → «Ejecutar validación»",
+     "esperado": "Resultado PASS registrado con fecha y duración",
+     "obtenido": "«PASS 18/12/2026 02:00 · hoy Duración: 0,4 s»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/10.1.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "10.2",
+   "grupo": "10",
+   "grupoNombre": "Validación de la aplicación del equipo",
+   "area": "Validación",
+   "nombre": "Validación con la aplicación caída (FAIL)",
+   "severidad": 4,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "En «Validación FAIL 103729» (URL http://localhost:9/, sin servicio): «Ejecutar validación»",
+     "esperado": "Resultado FAIL registrado con el motivo",
+     "obtenido": "«FAIL 18/12/2026 02:00 · hoy Duración: 0,3 s Ver captura del fallo»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/10.2.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "11.1",
+   "grupo": "11",
+   "grupoNombre": "Acceso y aislamiento entre docentes",
+   "area": "Seguridad",
+   "nombre": "Un docente no ve los proyectos de otro",
+   "severidad": 4,
+   "rol": "Docente B",
+   "acceso": "docente.b@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Iniciar sesión con «docente.b@upao.edu.pe»",
+     "esperado": "Mis proyectos no muestra los proyectos del docente A",
+     "obtenido": "0 proyectos visibles; «Seguimiento académico»: no visible",
+     "ok": true
+    },
+    {
+     "datos": "Pedir por la API el proyecto 1 del docente A con el token del docente B (GET /proyectos/1)",
+     "esperado": "HTTP 404 sin datos",
+     "obtenido": "HTTP 404: {\"detail\":\"Proyecto 1 no encontrado.\"}",
+     "ok": true
+    },
+    {
+     "datos": "Pedir los commits del proyecto 1 con el token del docente B (GET /proyectos/1/commits)",
+     "esperado": "HTTP 404 sin datos",
+     "obtenido": "HTTP 404",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/11.1.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "11.2",
+   "grupo": "11",
+   "grupoNombre": "Acceso y aislamiento entre docentes",
+   "area": "Seguridad",
+   "nombre": "Rutas privadas sin sesión",
+   "severidad": 4,
+   "rol": "Sin sesión",
+   "acceso": "—",
+   "pasos": [
+    {
+     "datos": "Sin iniciar sesión, abrir directamente #dashboard",
+     "esperado": "Se muestra el formulario de ingreso",
+     "obtenido": "Formulario de ingreso visible; Dashboard no visible",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/11.2.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "12.1",
+   "grupo": "12",
+   "grupoNombre": "Interfaz en teléfono y navegación",
+   "area": "Interfaz",
+   "nombre": "Uso en un teléfono (390 × 844)",
+   "severidad": 3,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir la aplicación en una pantalla de 390 × 844 e iniciar sesión",
+     "esperado": "Se muestran los proyectos sin desplazamiento horizontal",
+     "obtenido": "Ancho del documento: 390 px",
+     "ok": true
+    },
+    {
+     "datos": "Clic en el botón «Menú»",
+     "esperado": "Se abre el panel de navegación con sus secciones",
+     "obtenido": "Panel abierto con «Mis proyectos», «Dashboard», «Historial» y «Cuenta docente»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/12.1.jpg",
+   "estado": "PASE"
+  },
+  {
+   "id": "12.2",
+   "grupo": "12",
+   "grupoNombre": "Interfaz en teléfono y navegación",
+   "area": "Interfaz",
+   "nombre": "Título de la pestaña según la pantalla",
+   "severidad": 1,
+   "rol": "Docente",
+   "acceso": "docente.demo@upao.edu.pe",
+   "pasos": [
+    {
+     "datos": "Abrir «Mis proyectos» y luego «Cambiar contraseña»",
+     "esperado": "El título del navegador cambia con cada pantalla",
+     "obtenido": "«Mis proyectos · Seguimiento de proyectos académicos» → «Cambiar contraseña · Seguimiento de proyectos académicos»",
+     "ok": true
+    }
+   ],
+   "problemas": "",
+   "comentarios": "",
+   "captura": "capturas/12.2.jpg",
+   "estado": "PASE"
+  }
+ ]
+}
