@@ -1,11 +1,191 @@
+# Fecha: 15/12/2026 22:3x (hora de Lima) · rama sobre main 1ff5b2a + pruebas de caja blanca
+# Comando: DATABASE_URL=<PostgreSQL 16 local> python -m pytest -q -rsx --junitxml=junit.xml --cov=backend/app --cov-branch --cov-report=term
+# Python 3.13.18 · PostgreSQL 16 · migraciones 0001-0005
+
 ..s..s...s...s....s...s................................................s [ 12%]
-............................x......xx................................... [ 25%]
-........................................................................ [ 38%]
-........................................................................ [ 50%]
-........................................................................ [ 63%]
-........................................................................ [ 76%]
-........................................................................ [ 88%]
-................................................................         [100%]
+............................x......xx................................... [ 24%]
+........................................................................ [ 36%]
+........................................................................ [ 48%]
+........................................................................ [ 60%]
+........................................................................ [ 72%]
+........................................................................ [ 84%]
+........................................................................ [ 96%]
+.....................                                                    [100%]
+=============================== warnings summary ===============================
+tests/unit/test_validaciones_repositorio.py::test_listar_respeta_el_limite[sql]
+  /usr/local/lib/python3.13/site-packages/sqlalchemy/sql/base.py:910: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f2a1185ce50>
+    @classmethod
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/unit/test_validaciones_repositorio.py::test_listar_respeta_el_limite[sql]
+  /usr/local/lib/python3.13/site-packages/sqlalchemy/sql/base.py:910: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f29f9fd0b80>
+    @classmethod
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/unit/test_validaciones_repositorio.py::test_listar_respeta_el_limite[sql]
+  /usr/local/lib/python3.13/site-packages/sqlalchemy/sql/base.py:910: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f29f9fd34c0>
+    @classmethod
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/unit/test_validaciones_repositorio.py::test_cada_proyecto_ve_solo_sus_validaciones[sql]
+  /usr/local/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py:1516: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f2a12e31030>
+    def memo(*a, **kw):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/unit/test_validaciones_repositorio.py::test_cada_proyecto_ve_solo_sus_validaciones[sql]
+  /usr/local/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py:1516: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f2a12e31b70>
+    def memo(*a, **kw):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/unit/test_validaciones_repositorio.py::test_parametros_invalidos_lanzan_validacion_invalida[sql-limite_cero]
+  /usr/local/lib/python3.13/site-packages/sqlalchemy/sql/visitors.py:116: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f29f9fd3d30>
+    def _compiler_dispatch(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/unit/test_validaciones_repositorio.py::test_parametros_invalidos_lanzan_validacion_invalida[sql-limite_cero]
+  /usr/local/lib/python3.13/site-packages/sqlalchemy/sql/visitors.py:116: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f29f9fd13f0>
+    def _compiler_dispatch(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/unit/test_validaciones_repositorio.py::test_parametros_invalidos_lanzan_validacion_invalida[sql-limite_cero]
+  /usr/local/lib/python3.13/site-packages/sqlalchemy/sql/visitors.py:116: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f2a12e30c70>
+    def _compiler_dispatch(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/unit/test_validaciones_repositorio.py::test_parametros_invalidos_lanzan_validacion_invalida[sql-limite_cero]
+  /usr/local/lib/python3.13/site-packages/sqlalchemy/sql/visitors.py:116: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f2a12e30130>
+    def _compiler_dispatch(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/unit/test_validaciones_repositorio.py::test_parametros_invalidos_lanzan_validacion_invalida[sql-limite_cero]
+  /usr/local/lib/python3.13/site-packages/sqlalchemy/sql/visitors.py:116: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f2a12e315d0>
+    def _compiler_dispatch(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/unit/test_validaciones_repositorio.py::test_parametros_invalidos_lanzan_validacion_invalida[sql-limite_cero]
+  /usr/local/lib/python3.13/site-packages/sqlalchemy/sql/visitors.py:116: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f2a12e31f30>
+    def _compiler_dispatch(
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/unit/test_vinculo_integrantes.py::test_una_identidad_no_se_repite[integrantes0-El integrante \xabana  torres\xbb est\xe1 repetido.]
+  /usr/local/lib/python3.13/threading.py:1268: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f2a12f0ea70>
+    def _make_invoke_excepthook():
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                                                                 Stmts   Miss Branch BrPart  Cover
+------------------------------------------------------------------------------------------------------
+backend/app/__init__.py                                                  0      0      0      0   100%
+backend/app/compartido/__init__.py                                       0      0      0      0   100%
+backend/app/compartido/config.py                                        10      1      2      1    83%
+backend/app/compartido/db.py                                            30      4      6      2    83%
+backend/app/compartido/modelos_orm.py                                   95      0      0      0   100%
+backend/app/main.py                                                     49      4      2      0    88%
+backend/app/modulos/__init__.py                                          0      0      0      0   100%
+backend/app/modulos/autenticacion/__init__.py                            0      0      0      0   100%
+backend/app/modulos/autenticacion/adaptadores/__init__.py                0      0      0      0   100%
+backend/app/modulos/autenticacion/adaptadores/falso.py                  58      3     16      4    91%
+backend/app/modulos/autenticacion/adaptadores/memoria.py                20      1      8      3    86%
+backend/app/modulos/autenticacion/adaptadores/sql.py                    20      3      0      0    85%
+backend/app/modulos/autenticacion/dominio.py                            25      0      4      0   100%
+backend/app/modulos/autenticacion/puertos.py                            12      0      0      0   100%
+backend/app/modulos/autenticacion/rutas.py                              68      1      6      2    96%
+backend/app/modulos/autenticacion/servicio.py                           64      1     14      1    97%
+backend/app/modulos/evidencias/__init__.py                               0      0      0      0   100%
+backend/app/modulos/evidencias/adaptadores/__init__.py                   0      0      0      0   100%
+backend/app/modulos/evidencias/adaptadores/compuesta.py                 14      1      2      1    88%
+backend/app/modulos/evidencias/adaptadores/dataset.py                   15      0      0      0   100%
+backend/app/modulos/evidencias/adaptadores/drive/__init__.py             0      0      0      0   100%
+backend/app/modulos/evidencias/adaptadores/drive/adaptador.py           12      0      0      0   100%
+backend/app/modulos/evidencias/adaptadores/drive/cliente.py             72     20     22      3    69%
+backend/app/modulos/evidencias/adaptadores/falso.py                      9      0      2      0   100%
+backend/app/modulos/evidencias/adaptadores/github/__init__.py            0      0      0      0   100%
+backend/app/modulos/evidencias/adaptadores/github/adaptador.py          37      1      6      2    93%
+backend/app/modulos/evidencias/adaptadores/github/cliente.py           175     53     52      7    63%
+backend/app/modulos/evidencias/adaptadores/notion/__init__.py            0      0      0      0   100%
+backend/app/modulos/evidencias/adaptadores/notion/adaptador.py          81      2     36      5    94%
+backend/app/modulos/evidencias/adaptadores/notion/cliente.py           323     33    132     17    89%
+backend/app/modulos/evidencias/adaptadores/postgres/__init__.py          0      0      0      0   100%
+backend/app/modulos/evidencias/adaptadores/postgres/repositorio.py      27     27      6      0     0%
+backend/app/modulos/evidencias/agentes/__init__.py                       0      0      0      0   100%
+backend/app/modulos/evidencias/agentes/agente_drive.py                  29     11      2      1    61%
+backend/app/modulos/evidencias/agentes/agente_github.py                 30     11      2      1    62%
+backend/app/modulos/evidencias/agentes/agente_notion.py                 37     15      2      1    59%
+backend/app/modulos/evidencias/dataset/__init__.py                      18      0      4      0   100%
+backend/app/modulos/evidencias/dominio.py                               26      0      0      0   100%
+backend/app/modulos/evidencias/esquema.py                               18      0      2      0   100%
+backend/app/modulos/evidencias/integrantes.py                          339      5    132      8    97%
+backend/app/modulos/evidencias/normalizacion.py                         13      0      4      0   100%
+backend/app/modulos/evidencias/notion_verificacion.py                   65     10     32      9    80%
+backend/app/modulos/evidencias/puertos.py                                6      0      0      0   100%
+backend/app/modulos/evidencias/pull_requests.py                        137     12     60      8    88%
+backend/app/modulos/evidencias/referencias.py                           35      1     14      1    96%
+backend/app/modulos/evidencias/rutas.py                                 77     16     10      1    78%
+backend/app/modulos/evidencias/rutas_notion.py                          30      6      0      0    80%
+backend/app/modulos/evidencias/rutas_tareas.py                          50      1      2      0    98%
+backend/app/modulos/evidencias/servicio.py                              19      9      4      0    43%
+backend/app/modulos/evidencias/tareas.py                                28      0      0      0   100%
+backend/app/modulos/evidencias/verificacion_fuentes.py                 124     30     34      6    76%
+backend/app/modulos/proyectos/__init__.py                                0      0      0      0   100%
+backend/app/modulos/proyectos/adaptadores/__init__.py                    0      0      0      0   100%
+backend/app/modulos/proyectos/adaptadores/memoria.py                    23      0      2      0   100%
+backend/app/modulos/proyectos/adaptadores/sql.py                        52     17      6      0    67%
+backend/app/modulos/proyectos/dominio.py                                28      0      0      0   100%
+backend/app/modulos/proyectos/puertos.py                                 4      0      0      0   100%
+backend/app/modulos/proyectos/rutas.py                                  74      3      0      0    96%
+backend/app/modulos/proyectos/servicio.py                               77      6     32      6    89%
+backend/app/modulos/supervision/__init__.py                              0      0      0      0   100%
+backend/app/modulos/supervision/adaptadores/__init__.py                  0      0      0      0   100%
+backend/app/modulos/supervision/adaptadores/gemini.py                   84      6     30      5    90%
+backend/app/modulos/supervision/adaptadores/memoria.py                  24      0      4      0   100%
+backend/app/modulos/supervision/adaptadores/plantilla.py                20      1      6      1    92%
+backend/app/modulos/supervision/adaptadores/resilient.py                33      1      4      1    95%
+backend/app/modulos/supervision/adaptadores/sql.py                     165     15     50      8    89%
+backend/app/modulos/supervision/coherencia.py                           31      0     12      0   100%
+backend/app/modulos/supervision/contrato.py                             75      0      0      0   100%
+backend/app/modulos/supervision/dominio.py                              30      1      4      1    94%
+backend/app/modulos/supervision/estabilidad.py                          44      0      6      0   100%
+backend/app/modulos/supervision/explicacion.py                          12      1      6      1    89%
+backend/app/modulos/supervision/grafo/__init__.py                        0      0      0      0   100%
+backend/app/modulos/supervision/grafo/construir_grafo.py                45      0      8      1    98%
+backend/app/modulos/supervision/grafo/estado.py                         14      0      0      0   100%
+backend/app/modulos/supervision/grafo/supervisor.py                    162      1     26      2    98%
+backend/app/modulos/supervision/motor.py                                63      1     22      1    98%
+backend/app/modulos/supervision/motor_indicadores.py                   147      0     60      0   100%
+backend/app/modulos/supervision/pseudonymizer.py                        55      1     22      2    96%
+backend/app/modulos/supervision/puertos.py                               9      0      0      0   100%
+backend/app/modulos/supervision/rutas.py                                76      6     16      2    91%
+backend/app/modulos/supervision/service.py                              69      4     12      2    93%
+backend/app/modulos/supervision/sources.py                              42      5     12      3    85%
+backend/app/modulos/validacion/__init__.py                               0      0      0      0   100%
+backend/app/modulos/validacion/adaptadores/__init__.py                   0      0      0      0   100%
+backend/app/modulos/validacion/adaptadores/falso.py                     11      0      0      0   100%
+backend/app/modulos/validacion/adaptadores/github_actions.py            80      9     20      1    90%
+backend/app/modulos/validacion/adaptadores/local.py                     30     30      4      0     0%
+backend/app/modulos/validacion/adaptadores/memoria.py                   25      0      2      0   100%
+backend/app/modulos/validacion/adaptadores/sql.py                       37      0      4      0   100%
+backend/app/modulos/validacion/dominio.py                               44      1     12      1    96%
+backend/app/modulos/validacion/puertos.py                               10      0      0      0   100%
+backend/app/modulos/validacion/revision.py                               8      0      4      0   100%
+backend/app/modulos/validacion/rutas.py                                 82     18      8      2    76%
+backend/app/modulos/validacion/servicio.py                              12      0      0      0   100%
+------------------------------------------------------------------------------------------------------
+TOTAL                                                                 4094    409   1014    124    88%
 =========================== short test summary info ============================
 SKIPPED [1] tests/integration/test_cp01_cp08.py:94: BLOQUEADO (parcial): el dataset solo contiene commits; PR e issues se verifican contra la API real (docs/sprint1/pruebas-github-por-caso).
 SKIPPED [1] tests/integration/test_cp01_cp08.py:126: BLOQUEADO (parcial): el código registra reintento_en_segundos pero no programa la ejecución futura (ver TA-003, CP-02).
@@ -17,4 +197,7 @@ SKIPPED [1] tests/integration/test_ta037_cp10_real_sources.py:72: CP-10 real: fa
 XFAIL tests/seguridad/test_seg04_limite_llm.py::test_seg04_hallazgo_login_limita_intentos_fallidos - HALLAZGO SEG-04-H1: solo /health tiene límite (5/min); /auth/login y POST /consolidacion no limitan peticiones, lo que permite fuerza bruta de contraseñas y gastar la cuota de Gemini con cortes repetidos.
 XFAIL tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_hallazgo_explicacion_que_niega_la_alerta_se_rechaza - HALLAZGO SEG-05-H1: no se valida que la explicación del modelo sea coherente con la alerta; un texto que la niega se muestra igual.
 XFAIL tests/seguridad/test_seg05_inyeccion_prompt.py::test_seg05_hallazgo_correos_y_nombres_ajenos_no_llegan_al_modelo - HALLAZGO SEG-05-H2: los correos y nombres que no son autores de una evidencia no se seudonimizan.
-558 passed, 7 skipped, 3 xfailed in 20.15s
+587 passed, 7 skipped, 3 xfailed, 12 warnings in 27.28s
+/usr/local/lib/python3.13/site-packages/_pytest/unraisableexception.py:33: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f2a12e307c0>
+  gc.collect()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback

@@ -1,0 +1,47 @@
+1
+00:00:01,750 --> 00:00:07,276
+Cada semana, el docente revisa el GitHub, el Notion y el Drive de diecisiete equipos, uno por uno.
+
+2
+00:00:08,326 --> 00:00:10,353
+Y aun así, queda la gran pregunta:
+
+3
+00:00:10,400 --> 00:00:13,537
+¿lo que se marcó como terminado, está realmente hecho?
+
+4
+00:00:15,086 --> 00:00:16,900
+Conoce AgenteSeguimiento:
+
+5
+00:00:16,999 --> 00:00:19,730
+toda la evidencia de tus equipos, en un solo panel.
+
+6
+00:00:21,080 --> 00:00:29,571
+Cinco agentes inteligentes leen GitHub, Notion y Google Drive en paralelo, y calculan el avance de cada proyecto, a la fecha de corte que tú elijas.
+
+7
+00:00:30,621 --> 00:00:38,387
+Si algo se desvía, una tarea vencida, una semana sin commits, o un commit que no hace lo que dice, recibes una alerta clara, con su evidencia.
+
+8
+00:00:39,437 --> 00:00:44,792
+En cada pull request, sabes si el código es de quien lo abrió, y si menciona la tarea que dice cumplir.
+
+9
+00:00:45,842 --> 00:00:51,283
+Compara cortes, imprime tu reporte, y supervisa desde la computadora o desde tu teléfono.
+
+10
+00:00:52,333 --> 00:00:53,784
+AgenteSeguimiento:
+
+11
+00:00:53,878 --> 00:00:56,033
+supervisión clara, con evidencia.
+
+12
+00:00:56,280 --> 00:01:00,291
+Un proyecto del Grupo doce, de la Universidad Privada Antenor Orrego.

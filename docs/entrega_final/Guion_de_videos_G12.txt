@@ -1,0 +1,49 @@
+GUION DEL VIDEO COMERCIAL (1:04), voz femenina promocional
+
+Escena 1 (2 s): Cada semana, el docente revisa el GitHub, el Notion y el Drive de diecisiete equipos, uno por uno.
+
+Escena 2 (8 s): Y aun así, queda la gran pregunta: ¿lo que se marcó como terminado, está realmente hecho?
+
+Escena 3 (15 s): Conoce AgenteSeguimiento: toda la evidencia de tus equipos, en un solo panel.
+
+Escena 4 (21 s): Cinco agentes inteligentes leen GitHub, Notion y Google Drive en paralelo, y calculan el avance de cada proyecto, a la fecha de corte que tú elijas.
+
+Escena 5 (31 s): Si algo se desvía, una tarea vencida, una semana sin commits, o un commit que no hace lo que dice, recibes una alerta clara, con su evidencia.
+
+Escena 6 (39 s): En cada pull request, sabes si el código es de quien lo abrió, y si menciona la tarea que dice cumplir.
+
+Escena 7 (46 s): Compara cortes, imprime tu reporte, y supervisa desde la computadora o desde tu teléfono.
+
+Escena 8 (52 s): AgenteSeguimiento: supervisión clara, con evidencia. Un proyecto del Grupo doce, de la Universidad Privada Antenor Orrego.
+
+
+GUION DEL VIDEO FUNCIONAL (3:08), guía paso a paso con voz femenina
+
+Paso 1. Ingresar a la plataforma: Te damos la bienvenida a AgenteSeguimiento. Para empezar, escribe tu correo institucional y tu contraseña, y pulsa el botón Ingresar.
+
+Paso 2. Ver tus proyectos: Esta es la vista Mis proyectos. Cada tarjeta resume el avance, las alertas abiertas y los integrantes del equipo. Si tienes muchos proyectos, usa el buscador: puedes escribir el nombre del proyecto, o el de un estudiante.
+
+Paso 3. Registrar un proyecto: Para agregar un proyecto nuevo, pulsa Registrar proyecto. Completa el nombre, el repositorio de GitHub, la base de Notion y, si el equipo la usa, su carpeta de Google Drive. Antes de guardar, pulsa Verificar acceso a GitHub, para comprobar que el repositorio se puede leer.
+
+Paso 4. Revisar las fuentes: Ahora abre un proyecto con el botón Ver proyecto. En las pestañas GitHub, Notion y Google Drive verás lo que leyó cada agente: los commits, las tareas y los documentos.
+
+Paso 5. Avance por integrante: En la pestaña Integrantes revisas el avance de cada estudiante. En Verificación, cada tarea marcada como lista se compara con los commits de su responsable. Y en Historia semanal ves lo que hizo cada integrante, semana a semana.
+
+Paso 6. Revisar pull requests: En el proyecto del Grupo doce, abre la pestaña Pull requests. Ahí sabrás si lo que describe cada pull request aparece en su código, y quién escribió ese código.
+
+Paso 7. Ejecutar la supervisión: Para obtener los indicadores, entra al Dashboard. Elige la fecha de corte y pulsa Ejecutar supervisión. En unos segundos, los agentes leen las fuentes y calculan los cuatro indicadores del proyecto.
+
+Paso 8. Entender un indicador: ¿Tienes dudas sobre un indicador? Pulsa el signo de pregunta, y verás su fórmula, las cifras del proyecto y la fecha de corte.
+
+Paso 9. Filtrar las alertas: Más abajo están las alertas. Usa los filtros para ver una sola regla, o pulsa Todas para verlas juntas.
+
+Paso 10. Ver la evidencia de una alerta: Pulsa Ver detalle y evidencia. Aquí se explica por qué se generó la alerta, con la fuente, el responsable y las fechas.
+
+Paso 11. Comparar cortes: En Historial comparas los cortes guardados, y ves cómo evolucionan los indicadores. Si lo necesitas, también puedes imprimir el reporte.
+
+Paso 12. Cambiar tu contraseña: Para cambiar tu clave, entra a la opción Cambiar contraseña.
+
+Paso 13. Usar en el teléfono: Desde el teléfono, la aplicación se adapta a la pantalla. El menú se abre con el botón Menú.
+
+Paso 14. Cerrar sesión: Cuando termines, pulsa Cerrar sesión. Así de fácil es supervisar tus proyectos con AgenteSeguimiento.
+

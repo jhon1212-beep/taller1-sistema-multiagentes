@@ -102,4 +102,5 @@ pytest
 | Autoría del oráculo y revisión independiente | `docs/pruebas/oraculo/` |
 | Resultados de SEG-02, SEG-04 y SEG-05 | `docs/pruebas/seguridad/`, `tests/seguridad/`, `docs/sprint2/seguridad.md` |
 | Cifras unificadas | `docs/cifras_oficiales.md`, `docs/pruebas/regresion_2026-12-15/` |
-| Segunda verificación de las 15 citas | `docs/referencias/verificacion_citas.md` |
+| Segunda verificación de las 15 citas (y tercera para [2], [14] y [15]) | `docs/referencias/verificacion_citas.md` |
+| Toda la evidencia en GitHub | Pruebas y logs en `docs/pruebas/` (incluye `logs/` y `regresion_2026-12-15/`); entregables finales en `docs/entrega_final/` |

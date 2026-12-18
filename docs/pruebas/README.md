@@ -16,6 +16,34 @@ Cada escenario tiene su carpeta con `README.md` (escenario, datos técnicos, sal
 
 Los documentos de funcionalidad y de agentes reutilizan pruebas automatizadas de pytest que también aparecen en unitarias e integración, por eso no se suman en un total único.
 
+### Pruebas agregadas el 14/12/2026 (resultados del 15/12/2026)
+
+| Documento de pruebas | Escenarios | Casos | Resultado |
+| --- | --- | --- | --- |
+| [Caja blanca](caja-blanca/README.md) (camino básico + cobertura de ramas) | 4 funciones críticas del motor | 29 | 29 aprobados; motor y R5 con 100 % de ramas; backend 88,4 % |
+| [Humo](humo/README.md) (`scripts/pruebas_humo.py`) | 1 | 9 | 9 PASS, 0 FAIL |
+| [End-to-End](e2e/README.md) (Playwright) | 2 suites | 40 | 37 aprobados, 3 omitidos (fuentes reales), 0 fallos |
+| [Casos funcionales en Excel](funcionalidad/Casos_de_Prueba_Funcionales_G12.xlsx) | 11 (FUN-01 a FUN-11) | 57 verificaciones | 52 aprobadas, 4 bloqueadas, 1 no aplica |
+| Suite completa del backend (pytest, PostgreSQL 16) | — | 597 | 587 aprobadas, 7 omitidas, 3 hallazgos de seguridad (xfail), 0 fallos ([log](regresion_2026-12-15/log_pytest.txt)) |
+
+Logs de ejecución: [`logs/`](logs/).
+
+## Selección y justificación de las pruebas
+
+| Tipo de prueba | ¿Aplica? | Justificación en este proyecto | Dónde está |
+| --- | --- | --- | --- |
+| Funcionales | Sí | Cada requisito (HU-001 a HU-009, CP-01 a CP-19) debe producir el resultado esperado | [`funcionalidad/`](funcionalidad/) y su Excel |
+| Unitarias | Sí | El motor de indicadores, las reglas, la seudonimización y los adaptadores son funciones que se validan aisladas | [`unitarias/`](unitarias/) y `tests/unit/` |
+| Caja negra | Sí | Formularios y controles del docente: login, registro de proyecto, supervisión, alertas, historial, cambio de contraseña | [`caja-negra/`](caja-negra/) |
+| Caja blanca | Sí | El motor decide qué es una alerta y cuánto vale un indicador: se recorren sus caminos y su cobertura de ramas | [`caja-blanca/`](caja-blanca/) |
+| Carga | Sí | La API atiende al docente y al corte diario; se mide rendimiento y disponibilidad con 50, 100 y 200 usuarios | [`../carga/`](../carga/) |
+| Humo | Sí | Después de cada despliegue en Render y Vercel se comprueba en segundos lo esencial | [`humo/`](humo/) |
+| Integración | Sí | El sistema comunica agentes, API, PostgreSQL y tres APIs externas (GitHub, Notion, Drive) | [`integracion/`](integracion/) y `tests/integration/` |
+| Agentes | Sí | Cinco agentes en LangGraph: se evalúa su objetivo, el uso de sus herramientas, su consistencia y su comportamiento ante fallos | [`agentes/`](agentes/) |
+| End-to-End | Sí | El flujo del docente va de la interfaz a los agentes y la base de datos | [`e2e/`](e2e/) |
+| Usabilidad | Sí (complementaria) | El usuario final es el docente; se midió con tareas guiadas, SUS y Lighthouse | [`../usabilidad/`](../usabilidad/) |
+| Instalación | No | Es una aplicación web; no se instala en la computadora del usuario | — |
+
 ## Pruebas unitarias
 
 | ID | Escenario | Casos | Estado | Carpeta |
@@ -87,5 +115,5 @@ Los documentos de funcionalidad y de agentes reutilizan pruebas automatizadas de
 
 ## Regresión completa
 
-- Informe de funcionalidad (TA-052, 28/11/2026): 377 aprobadas, 22 omitidas, 0 fallidas; Playwright en modo demostración 18 de 18.
+- Informe de funcionalidad (TA-052, 28/11/2026): 377 aprobadas, 22 omitidas, 0 fallidas; Playwright en modo demostración 18 de 18. Son cifras históricas; las vigentes están en [`../cifras_oficiales.md`](../cifras_oficiales.md).
 - Plan de agentes (27/11/2026): 256 aprobadas, 22 omitidas, 0 fallidas de 278 en los componentes de agentes.
